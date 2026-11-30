@@ -1,0 +1,1072 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original.json",
+  "type": "Manifest",
+  "label": {
+    "en": [
+      "La strada, as typed"
+    ]
+  },
+  "summary": {
+    "en": [
+      "Typescript score by Giuseppe Chiari, 1964, dedicated to George Maciunas."
+    ]
+  },
+  "metadata": [
+    {
+      "label": {
+        "en": [
+          "Creator"
+        ]
+      },
+      "value": {
+        "en": [
+          "Giuseppe Chiari"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Date"
+        ]
+      },
+      "value": {
+        "en": [
+          "1964"
+        ]
+      }
+    },
+    {
+      "label": {
+        "en": [
+          "Material Type"
+        ]
+      },
+      "value": {
+        "en": [
+          "Typescript score"
+        ]
+      }
+    }
+  ],
+  "homepage": [
+    {
+      "id": "https://nulib-ds.github.io/chiari/play/la_strada/",
+      "type": "Text",
+      "label": {
+        "en": [
+          "La strada, as typed"
+        ]
+      },
+      "format": "text/html"
+    }
+  ],
+  "provider": [
+    {
+      "id": "https://www.library.northwestern.edu/",
+      "type": "Agent",
+      "label": {
+        "en": [
+          "Northwestern University Libraries"
+        ]
+      }
+    }
+  ],
+  "seeAlso": [
+    {
+      "id": "https://nulib-ds.github.io/chiari/la-strada/manifest.json",
+      "type": "Dataset",
+      "label": {
+        "en": [
+          "La strada"
+        ]
+      },
+      "format": "application/ld+json",
+      "profile": "https://iiif.io/api/presentation/3/context.json"
+    }
+  ],
+  "items": [
+    {
+      "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+      "type": "Canvas",
+      "label": {
+        "en": [
+          "La strada"
+        ]
+      },
+      "duration": 747.18,
+      "items": [
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/cards",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/cards-shuffled.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 38.11
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=0,38.11"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/object-put-down",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/object-put-down.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 15.99
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=38.11,54.1"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/people-upstairs",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/people-upstairs.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 39.18
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=54.1,93.28"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/churchill",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/churchill.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 107.18
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=93.28,200.46"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/oboe",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/oboe.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 30.22
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=200.46,230.68"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/confused-noises-a",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/confused-noises-a.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 12.98
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=230.68,243.66"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/pulse",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/pulse.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 21.58
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=243.66,265.24"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/radio",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/radio.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 37.94
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=265.24,303.18"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/door",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/door.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 4.88
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=303.18,308.06"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/cello",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/cello.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 23.64
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=308.06,331.7"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/confused-noises-b",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/confused-noises-b.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 11.21
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=331.7,342.91"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/cheers",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/cheers.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 65.83
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=342.91,408.74"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/piano",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/piano.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 68.55
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=408.74,477.29"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/writing",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/writing.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 27.27
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=477.29,504.56"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/raincoat",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/raincoat.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 8.44
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=504.56,513"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/pen",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/pen.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 26.25
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=513,539.25"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/detective-story",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/detective-story.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 28.44
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=539.25,567.69"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/strap",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/strap.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 9.6
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=567.69,577.29"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/confused-noises-c",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/confused-noises-c.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 16.14
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=577.29,593.43"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/hand-on-table",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/hand-on-table.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 3.89
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=593.43,597.32"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/pencil",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/pencil.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 37.28
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=597.32,634.6"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/football-crowd",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-1.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 10.37
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=634.6,644.97"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/square-wave",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/square-wave.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 15.17
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=644.97,660.14"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/water-drop",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/water-drop.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 27.3
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=660.14,687.44"
+                }
+              }
+            },
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance/painting/distant-speech",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://nulib-ds.github.io/chiari/la-strada/audio/distant-speech.mp3",
+                "type": "Sound",
+                "format": "audio/mpeg",
+                "duration": 59.74
+              },
+              "target": {
+                "type": "SpecificResource",
+                "source": {
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance",
+                  "type": "Canvas"
+                },
+                "selector": {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "t=687.44,747.18"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/score",
+      "type": "Range",
+      "label": {
+        "en": [
+          "La strada"
+        ]
+      },
+      "items": [
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/cards",
+          "type": "Range",
+          "label": {
+            "en": [
+              "The silence of a room where someone is playing cards\nNoise of cards being skillfully shuffled"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=0,38.11",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/object-put-down",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Some object being put down"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=38.11,54.1",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/people-upstairs",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Noises of the people living in the floor above"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=54.1,93.28",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/churchill",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Voice of Winston Churchill"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=93.28,200.46",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/oboe",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Melancholy sound of an oboe"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=200.46,230.68",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/confused-noises-a",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Confused noises"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=230.68,243.66",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/pulse",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Beating of the pulse"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=243.66,265.24",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/radio",
+          "type": "Range",
+          "label": {
+            "en": [
+              "A song on the radio, reception slightly shifted from the broadcast band."
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=265.24,303.18",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/door",
+          "type": "Range",
+          "label": {
+            "en": [
+              "A door banged"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=303.18,308.06",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/cello",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Melancholy sound of a cello"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=308.06,331.7",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/confused-noises-b",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Confused noises"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=331.7,342.91",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/cheers",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Cheers"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=342.91,408.74",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/piano",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Something on a piano as an amateur touching the keys of a piano\nand playing arpeggios or sketching a tune\nAbsentmindedly"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=408.74,477.29",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/writing",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Writing."
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=477.29,504.56",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/raincoat",
+          "type": "Range",
+          "label": {
+            "en": [
+              "A woman who takes off a nylon raincoat"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=504.56,513",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/pen",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Noise of pen flying on paper"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=513,539.25",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/detective-story",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Reading a detective story (Delaney, Bant Singer) 3′ 22″"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=539.25,567.69",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/strap",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Quick rotation of a strap and exhaust the movement"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=567.69,577.29",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/confused-noises-c",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Confused noises"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=577.29,593.43",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/hand-on-table",
+          "type": "Range",
+          "label": {
+            "en": [
+              "A hand laid on a table."
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=593.43,597.32",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/pencil",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Playing with a pencil held flabbily"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=597.32,634.6",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/football-crowd",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Bellowing of the crowd\nduring a football match"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=634.6,644.97",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/square-wave",
+          "type": "Range",
+          "label": {
+            "en": [
+              "A square sound-wave of 212 cycles every second"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=644.97,660.14",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/water-drop",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Drop of water evaporating on a red-hot plate"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=660.14,687.44",
+              "type": "Canvas"
+            }
+          ]
+        },
+        {
+          "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/range/distant-speech",
+          "type": "Range",
+          "label": {
+            "en": [
+              "Confused and vague sounds of someone speaking not very far away"
+            ]
+          },
+          "items": [
+            {
+              "id": "https://nulib-ds.github.io/chiari/la-strada/playthrough/original/canvas/performance#t=687.44,747.18",
+              "type": "Canvas"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

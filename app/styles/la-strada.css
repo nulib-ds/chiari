@@ -9,8 +9,12 @@
 /* One blank line between the page's words and the controls, whose bar has
  * 0.75rem of its own above them. The marker's drawing is placed by it (see
  * .fx-strada__sketch). */
+/* A column, so the seek bar, which comes first in the page for the keys, can be
+ * drawn after the sheet, where it rests once the sheet is scrolled past (below). */
 .fx-strada {
   position: relative;
+  display: flex;
+  flex-direction: column;
   margin-block: calc(var(--fx-line) - 0.75rem) 4rem;
 }
 
@@ -63,7 +67,7 @@
   box-shadow: inset 0 0 0 1.5px var(--fx-ink);
 }
 
-.fx-strada__button:disabled {
+.fx-strada__button:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.35;
   cursor: default;
 }
@@ -76,6 +80,43 @@
 /* The arrangement the sheet is in. */
 .fx-strada__button--quiet[aria-pressed="true"] {
   box-shadow: inset 0 0 0 3px var(--fx-ink);
+}
+
+/* Original and Variation: one pill in two, as tabs are, edged in ink as the quiet
+ * buttons are, the sheet shown filled in ink. Neither plays, so neither is ever
+ * filled to say Stop, as Clear and Shuffle are. */
+.fx-strada__compare {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--fx-pill);
+  box-shadow: inset 0 0 0 1.5px var(--fx-ink);
+}
+
+.fx-strada__segment {
+  padding: 0.65rem 1.2rem;
+  border: 0;
+  border-radius: var(--fx-pill);
+  background: transparent;
+  color: var(--fx-ink);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fx-strada__segment[aria-pressed="true"] {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+  cursor: default;
+}
+
+.fx-strada__segment:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fx-strada__segment:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 3px;
 }
 
 /* Reset: an icon, drawn in close beside Original, whose sheet it puts back. */
@@ -103,7 +144,7 @@
   stroke-linejoin: round;
 }
 
-.fx-strada__reset:disabled {
+.fx-strada__reset:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.35;
   cursor: default;
 }
@@ -111,6 +152,237 @@
 .fx-strada__reset:focus-visible {
   outline: 2px solid var(--fx-ink);
   outline-offset: 2px;
+}
+
+/* Share: its icon and its word, drawn as Reset is, with no pill round it, so it
+ * takes less of the bar than the three arrangements, which are what the bar is for. */
+.fx-strada__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--fx-pill);
+  background: transparent;
+  color: var(--fx-ink);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fx-strada__share svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fx-strada__share:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fx-strada__share:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+/* Share's dialog: a slip of the page's paper, edged in ink, over the exhibit dimmed
+ * with paper, for a title and a note, both optional, then the link given away. */
+.fx-strada__dialog {
+  /* In the middle of the window, as a browser sets a modal dialog, which the site's
+   * reset of every margin would otherwise undo. */
+  margin: auto;
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1.5px solid var(--fx-ink);
+  border-radius: 0;
+  background: var(--fx-paper);
+  color: var(--fx-ink);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.fx-strada__dialog::backdrop {
+  background: color-mix(in srgb, var(--fx-paper) 75%, transparent);
+}
+
+.fx-strada__dialog-heading {
+  margin: 0 0 0.75rem;
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.fx-strada__field {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0 0.75rem;
+}
+
+.fx-strada__field :is(input, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid var(--fx-ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--fx-ink);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.fx-strada__field textarea {
+  resize: vertical;
+}
+
+/* The title typed as it will appear in the shared note: underlined, as the site's
+ * typed headings are (.fx-strada__words-title). Its placeholder is a hint, not the
+ * title, and is not. */
+.fx-strada__field input[name="title"] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+.fx-strada__field input[name="title"]::placeholder {
+  text-decoration-line: none;
+}
+
+/* A placeholder is all a field shows of what it is for, so it is ink, lightened so
+ * as not to read as typed: #666 on the field's white, 5.7:1 (WCAG 1.4.3), where a
+ * browser's own grey can fall under 4.5:1. */
+.fx-strada__field :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--fx-ink) 60%, #fff);
+  opacity: 1;
+}
+
+.fx-strada__field :is(input, textarea):focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+.fx-strada__dialog-hint {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* The link Copy copies, under the words that go with it: edged in ink as the fields
+ * are, but on the dialog's paper, not white, as it is read only, and a size smaller.
+ * Its start shows (the site, and that it is a link), then an ellipsis. */
+.fx-strada__link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid var(--fx-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fx-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+}
+
+.fx-strada__link:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+.fx-strada__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* The note whoever shared a variation left with it, above the sheet: theirs, not
+ * the exhibit's, so set apart as an alert is, in a black box the width of the
+ * exhibit, the paper's white on ink, headed Shared note. A transparent edge, which
+ * forced colours draw, keeps it a box where they take the black away. */
+.fx-strada__words {
+  position: relative;
+  margin: 0 0 1rem;
+  padding: 0.75rem 3.25rem 0.875rem 1.25rem;
+  border: 1px solid transparent;
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+  line-height: 1.5;
+}
+
+/* In the capitals the site's headings take, a size smaller. Each line takes the box's
+ * white, not the ink the site gives a paragraph in main, which is the box's black. */
+.fx-strada__words-head {
+  margin: 0;
+  color: inherit;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+}
+
+/* As it was typed: not in the capitals the site's headings take, nor their ink, and
+ * set apart as the site's typed headings are, at the one size the typewriter has, by
+ * an underline drawn as theirs is (custom.css, h3). */
+.fx-strada__words-title {
+  margin: 0.25rem 0 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+.fx-strada__words-note {
+  margin: 0.25rem 0 0;
+  color: inherit;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Its cross, as the tip's is, in the paper's white on the black and ringed in it
+ * when focused: 28px square, more than the 24px a target needs (WCAG 2.5.8), at
+ * the top of the box's right edge, level with Shared note. */
+.fx-strada__words-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fx-radius);
+  background: transparent;
+  color: var(--fx-paper);
+  cursor: pointer;
+}
+
+.fx-strada__words-close:hover {
+  background: color-mix(in srgb, var(--fx-paper) 18%, transparent);
+}
+
+.fx-strada__words-close:focus-visible {
+  outline: 2px solid var(--fx-paper);
+  outline-offset: 1px;
+}
+
+.fx-strada__words-close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
 }
 
 /* Playing: filled, and saying Stop. */
@@ -151,25 +423,6 @@
   white-space: nowrap;
 }
 
-/* An action being heard may be three lines long; two is all the bar keeps. The
- * cell can be taller than two lines, where a guide wraps to three, so the line
- * kept is held to two lines' height too, or the third shows under the ellipsis.
- * The guide itself is never cut: it is what to do. */
-.fx-strada__caption > .is-heard {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  align-self: start;
-  max-height: 3em;
-  overflow: hidden;
-}
-
-.fx-strada__caption em {
-  margin-right: 0.5em;
-  color: var(--fx-ink);
-  font-style: normal;
-}
-
 /* The sheet runs the whole width of the window, out past the column the rest of
  * the page keeps to, and is as tall as that makes it, which is taller than any
  * window: it scrolls under the controls above and the seek bar below, which both
@@ -177,8 +430,149 @@
  * between them is how far out the sheet starts. */
 .fx-strada__stage {
   container-type: inline-size;
+}
+
+/* The sheet and its chapters side by side, in Clover's Split (LaStrada.client.tsx),
+ * across the window as the sheet alone was: the sheet takes what the chapters leave,
+ * and gives way as they slide out. */
+.fx-strada__split {
+  position: relative;
   width: 100vw;
   margin-inline-start: calc(50% - 50vw);
+}
+
+.fx-strada__sheet {
+  position: relative;
+}
+
+/* The chapters' button: at the sheet's top right, and held to the window under the
+ * controls as the page scrolls, taking no room of its own. Drawn as Clover's controls
+ * are, dark with its glyph in white, and filled pink under the pointer or on focus,
+ * as play is, ringed in ink. Over the sheet's lines, and over the panel where, in a
+ * narrow window, the panel lies over the sheet. */
+.fx-strada__chapters-toggle {
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: 10;
+  height: var(--fx-strada-sheet-h, 100%);
+  pointer-events: none;
+}
+
+/* Held under the controls as the page scrolls, as far as the foot of the sheet. */
+.fx-strada__chapters-button {
+  --clover-accent-fill: var(--fx-pink);
+  position: sticky;
+  top: calc(var(--fx-strada-controls, 5rem) + 0.618rem);
+  margin: 0.618rem 0.618rem 0 0;
+  pointer-events: auto;
+}
+
+/* Popovers at the window's end, the chapters' button's and mute's: aligned to their
+ * control's end, as Clover aligns those of the controls at its own corners, so none
+ * runs past the window and is cut off there. The chapters' button's opens under it,
+ * as those of Clover's controls along the top of a picture do. */
+.fx-strada__chapters-button .clover-tip,
+.fx-strada__player .clover-canvas-transport-bar [data-button="mute"] .clover-tip {
+  inset-inline: auto 0;
+  translate: none;
+}
+
+.fx-strada__chapters-button .clover-tip {
+  top: calc(100% + var(--clover-space-xs));
+  bottom: auto;
+}
+
+.fx-strada__chapters-button .clover-tip::before {
+  top: auto;
+  bottom: 100%;
+}
+
+.fx-strada__chapters-button:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+.fx-strada__chapters-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The chapters' pane: the page's paper, edged in ink on the sheet's side, its list
+ * held to the window under the controls as the sheet scrolls past, between them and
+ * the bar, and scrolled within itself when it is longer than that. */
+.fx-strada__chapters-pane {
+  position: relative;
+  align-self: flex-start;
+  height: var(--fx-strada-sheet-h, auto);
+  background: var(--fx-paper);
+  border-inline-start: 1.5px solid var(--fx-ink);
+}
+
+
+/* Clover's table of contents, in the marker's pink for the chapter being heard, as
+ * the bar marks it. */
+.fx-strada__chapters {
+  --clover-color-accent: var(--fx-pink);
+  position: sticky;
+  top: var(--fx-strada-controls, 5rem);
+  box-sizing: border-box;
+  max-height: min(calc(100vh - var(--fx-strada-controls, 5rem) - var(--fx-strada-bar)), 100%);
+  max-height: min(calc(100dvh - var(--fx-strada-controls, 5rem) - var(--fx-strada-bar)), 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 0.75rem 1rem;
+}
+
+/* In line with the chapters' words, and clear of the button over its end. */
+.fx-strada__chapters-heading {
+  margin: 0 0 0.5rem;
+  padding-inline: calc(0.382rem + 3px) 3rem;
+  font: inherit;
+}
+
+.fx-strada__chapters-heading:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+.fx-strada__chapters .clover-contents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A chapter as typed: its lines broken where the typescript breaks them. */
+.fx-strada__chapters .clover-cue-text {
+  white-space: pre-line;
+}
+
+/* Its time, in the ink lightened, 8.5:1 on the paper (WCAG 1.4.3). */
+.fx-strada__chapters .clover-contents-time {
+  color: color-mix(in srgb, var(--fx-ink) 70%, var(--fx-paper));
+}
+
+.fx-strada__chapters-empty {
+  margin: 0;
+  padding-inline: calc(0.382rem + 3px) 0;
+}
+
+/* In a window where the chapters could only stand beside the sheet by shrinking it,
+ * a tablet's or a phone's, they lie over it instead, at its end, as tall as it, their
+ * list held in view under the controls as the sheet is scrolled, as beside it, so the
+ * sheet keeps its width and scales as it would without them, and the button that
+ * closes them is always over them. */
+@media (max-width: 64rem) {
+  .fx-strada__chapters-pane {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 9;
+    width: min(85vw, 320px);
+    min-width: 0 !important;
+    max-width: none;
+    box-shadow: -0.5rem 0 1.5rem color-mix(in srgb, var(--fx-ink) 18%, transparent);
+  }
+
 }
 
 /* 100vw counts the room a scrollbar takes, where one does: the sheet's last few
@@ -188,12 +582,22 @@ html:has(.fx-strada) {
   overflow-x: clip;
 }
 
-/* The sheet, and the floor below it for whatever falls. */
+/* The sheet. What falls off it lies on the floor, past the seek bar along the
+ * sheet's foot: drawn below the board, a bar's height lower than its place says
+ * (.fx-slip[data-floor]), over the floor's room, which is kept after the bar
+ * (.fx-strada__floor-room). */
 .fx-strada__board {
   position: relative;
   isolation: isolate;
-  height: calc((var(--page-h) + var(--floor)) * 1cqw);
+  height: calc(var(--page-h) * 1cqw);
   user-select: none;
+}
+
+/* The floor's room, under the bar, as deep as whatever lies on it needs, across the
+ * window, under the chapters too when they are out. Last, after the bar. */
+.fx-strada__floor-room {
+  order: 2;
+  height: var(--fx-strada-floor-h, 0px);
 }
 
 /* The credit stands over the sheet, in the page's column, as far above the sheet
@@ -230,6 +634,11 @@ html:has(.fx-strada) {
   -webkit-user-drag: none;
 }
 
+/* On the floor, past the bar along the sheet's foot: a bar's height lower. */
+.fx-slip[data-floor] {
+  --below: var(--fx-strada-bar);
+}
+
 /* A slip is a window onto the scan: the whole sheet, drawn at page width and
  * shifted so that only its own region shows. It has two faces. Sitting on the
  * sheet it shows the scan, which is exactly what is under it, so it is
@@ -238,7 +647,7 @@ html:has(.fx-strada) {
 .fx-slip {
   position: absolute;
   left: calc(var(--x) * 1cqw);
-  top: calc(var(--y) * 1cqw);
+  top: calc(var(--y) * 1cqw + var(--below, 0px));
   width: calc(var(--w) * 1cqw);
   height: calc(var(--h) * 1cqw);
   z-index: var(--z);
@@ -324,8 +733,12 @@ html:has(.fx-strada) {
   opacity: 0.7;
 }
 
-/* The seek bar is fixed along the foot of the window, where it stays in reach as
- * the sheet scrolls under it. It is drawn as Clover draws its player on the Watch
+/* The seek bar is held to the foot of the window, where it stays in reach as the
+ * sheet scrolls under it, until the foot of the sheet and its chapters comes up: then
+ * it rests there, directly under them, across the window, and goes up with the page,
+ * the floor and whatever has fallen onto it below it, never under it. It is drawn
+ * after them (`order`), though it comes before them in the page, so the keys reach
+ * play and the bar before the sheet's slips. It is drawn as Clover draws its player on the Watch
  * page: a black bar of its own, the rail in white, what has been heard in pink, and
  * play and pause at its head. Like the sheet it keeps to no column: it runs the
  * window's width, what is in it as far in from the sides as it is from the bar's
@@ -338,9 +751,17 @@ html:has(.fx-strada) {
  * the rail and the popover that names the chapter. */
 .fx-strada__foot,
 .fx-strada__timeline {
-  position: fixed;
-  inset: auto 0 0;
+  position: sticky;
+  bottom: 0;
+  order: 1;
+  width: 100vw;
   height: var(--fx-strada-bar);
+  margin-inline-start: calc(50% - 50vw);
+}
+
+/* Over the foot, which comes just before it. */
+.fx-strada__timeline {
+  margin-top: calc(-1 * var(--fx-strada-bar));
 }
 
 .fx-strada__foot {
@@ -387,9 +808,6 @@ html:has(.fx-strada) {
   scroll-padding-block: calc(var(--fx-strada-controls, 5rem) + 0.75rem) calc(var(--fx-strada-bar) + 0.75rem);
 }
 
-body:has(.fx-strada__timeline) {
-  padding-bottom: var(--fx-strada-bar);
-}
 
 /* Play and pause, as Clover draws its player's buttons: a square of the controls'
  * dark fill (Clover's own value), as large as Clover's are, its glyph in the paper's
@@ -492,11 +910,12 @@ body:has(.fx-strada__timeline) {
   }
 }
 
-/* How far in, and of how long, in the paper's white on the bar's black, in the
- * typewriter's figures, which are all one width, so it never jostles the rail. */
+/* How far in, and of how long, in the typewriter's figures, which are all one
+ * width, so it never jostles the rail. Muted, so it stands back from play and the
+ * rail: the paper's white at 70% on the bar's black, #b0b0ae, 9.7:1 (WCAG 1.4.3). */
 .fx-strada__time {
   flex: none;
-  color: var(--fx-paper);
+  color: color-mix(in srgb, var(--fx-paper) 70%, var(--fx-ink));
   font-size: 0.875rem;
   white-space: nowrap;
 }
@@ -587,6 +1006,18 @@ body:has(.fx-strada__timeline) {
   .fx-strada__player .clover-canvas-transport-seek-area::after {
     background-color: CanvasText;
     box-shadow: Canvas 0 0 0 2px;
+  }
+
+  /* Where the system's colours take the ink away, the pill keeps its edge and the
+   * sheet shown is marked in the system's own colour for what is selected. */
+  .fx-strada__compare {
+    border: 1px solid ButtonText;
+  }
+
+  .fx-strada__segment[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }
 
@@ -690,6 +1121,11 @@ body:has(.fx-strada__timeline) {
   pointer-events: none;
 }
 
+/* Shown beside a variation, the original's lines can be heard, not carried. */
+.fx-strada[data-compare][data-phase] .fx-slip {
+  cursor: default;
+}
+
 /* The tip, each time the page opens: a slip of paper on the sheet, just over its action
  * (left, top and its width are set from where the action stands), lifted clear of
  * the action's box. It lies over every slip but the one pointed at or with focus
@@ -735,9 +1171,9 @@ body:has(.fx-strada__timeline) {
 
 /* Start: solid ink, its word in the paper's white (21:1) and struck hard (a <strong>,
  * the one bold the typewriter rules allow), its edge drawn round it by the marker in
- * ink, in the tip's drawing (.fx-strada__tipline). It closes the tip. Pointed at,
- * the ink lifts a little; its focus is ringed in the page's ink, outside the drawn
- * edge, as the controls' is. */
+ * ink, in the tip's drawing (.fx-strada__tipline). It closes the tip. Pointed at, it
+ * stays all ink; its focus is ringed in the page's ink, outside the drawn edge, as the
+ * controls' is. */
 .fx-strada__tip-start {
   min-height: 2rem;
   padding: 0.25rem 1.1rem;
@@ -748,10 +1184,6 @@ body:has(.fx-strada__timeline) {
   font-family: inherit;
   line-height: inherit;
   cursor: pointer;
-}
-
-.fx-strada__tip-start:hover {
-  background: color-mix(in srgb, var(--fx-ink) 82%, var(--fx-paper));
 }
 
 .fx-strada__tip-start:focus-visible {
@@ -849,57 +1281,6 @@ body:has(.fx-strada__timeline) {
   transition: opacity 400ms ease-in-out calc(var(--delay) + var(--dur) * 0.5);
 }
 
-.fx-strada__extract {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  width: min(100%, 62rem);
-  margin: 2rem auto 0;
-}
-
-.fx-strada__extract p {
-  flex: 1 1 14rem;
-  margin: 0;
-  color: var(--fx-ink);
-}
-
-.fx-strada__annotations {
-  width: min(100%, 62rem);
-  margin: 1.25rem auto 0;
-  color: var(--fx-ink);
-}
-
-.fx-strada__annotations summary {
-  cursor: pointer;
-}
-
-.fx-strada__annotations pre {
-  max-height: 26rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  overflow: auto;
-  background: none;
-  color: var(--fx-ink);
-  font: inherit;
-  line-height: 1.5;
-}
-
-.fx-strada__transcription {
-  width: min(100%, 62rem);
-  margin: 2rem auto 0;
-  color: var(--fx-ink);
-}
-
-.fx-strada__transcription summary {
-  cursor: pointer;
-}
-
-.fx-strada__transcription p {
-  margin: 0.75rem 0 0;
-  white-space: pre-line;
-}
-
 /* The demonstration, while the tip is up: a copy of the tip's action, its type alone,
  * as a fallen slip shows it, lifts off it to half strength, goes up and to the left
  * to the left margin over the score's first block (--dx, --dy), stays there a moment
@@ -968,6 +1349,12 @@ body:has(.fx-strada__timeline) {
   78% { translate: 0 var(--dy); }
   79%,
   100% { translate: 0 0; }
+}
+
+/* The demonstration stops where it cannot keep up (data-calm, set by the watchdog over
+ * its drawing in LaStrada.client.tsx), as it does under reduced motion. */
+.fx-strada[data-calm] .fx-strada__ghost {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

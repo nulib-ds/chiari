@@ -3,7 +3,10 @@
   "description": "Giuseppe Chiari at 100: a Canopy IIIF exhibition from Northwestern University Libraries.",
   "private": true,
   "scripts": {
+    "playthrough": "node app/scripts/la-strada/playthrough.mts",
+    "prebuild": "npm run playthrough",
     "build": "canopy build",
+    "predev": "npm run playthrough",
     "dev": "canopy dev"
   },
   "dependencies": {
