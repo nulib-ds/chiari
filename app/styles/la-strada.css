@@ -405,6 +405,8 @@
 
 .fx-strada__caption > * {
   grid-area: 1 / 1;
+  /* Chiari's words, on the lines he typed them on. */
+  white-space: pre-line;
 }
 
 .fx-strada__sizer {

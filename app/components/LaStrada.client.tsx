@@ -2164,14 +2164,19 @@ export default function LaStrada({
   const varied = !!kept || mode !== "original";
   // Anything on the sheet, for Clear to let fall.
   const standing = !!arranged && arranged.performance.actions.length > 0;
-  // What the caption shows: a notice for a moment, or else the guide, once the sheet is
-  // the visitor's own. What is being heard is not said there: the Actions panel marks it.
-  let caption: React.ReactNode = "";
-  if (notice) caption = notice;
-  else if (ready && !kept && mode !== "original") caption = guide;
+  // What the caption shows: Chiari's own words for what the sheet asks, as he typed
+  // them at the head of its instructions ("All these actions / One after the other / In
+  // whatever order"), from the score's frame, in the language they are typed in; a
+  // notice, such as the link copied, for a moment in their place. What is being heard
+  // is not said there: the Actions panel marks it.
+  const instructions = score.frame.find((p) => p.text.includes("All these actions"));
+  const typed = instructions?.text.split("\n") ?? [];
+  const from = typed.findIndex((line) => line.startsWith("All these actions"));
+  const motto = from >= 0 ? typed.slice(from, from + 3).join("\n") : "";
+  const caption = notice ?? motto;
 
   // Everything the caption can say.
-  const widest = [text.fallen, text.arranged, text.linkCopied];
+  const widest = [motto, text.linkCopied];
 
   // What is typed on the sheet besides the actions, in the order it is read.
   const framed = [...score.frame].sort((a, b) => a.y - b.y || a.x - b.x);
@@ -2320,8 +2325,9 @@ export default function LaStrada({
           </svg>
           <span>{text.share}</span>
         </button>
-        {/* The caption is for the eye, and shows the guide only once the sheet is the
-            visitor's own. A screen reader is told the guide in every arrangement, here,
+        {/* The caption is for the eye: Chiari's words from the head of the sheet's
+            instructions, which a screen reader is told with the rest of the sheet's frame
+            (beside the scan). A screen reader is told the guide in every arrangement, here,
             when it changes, the sheet as typed's too, which says how the keys move a
             line: the action heard is already the sound itself, and its text is what a
             screen reader says of its slip on reaching it. While the tip is up it is told
@@ -2331,7 +2337,7 @@ export default function LaStrada({
           {notice ?? (ready ? (tip ? `${text.tip} ${guide}` : guide) : "")}
         </p>
         <p className="fx-strada__caption" aria-hidden="true">
-          <span>{caption}</span>
+          <span lang={notice ? undefined : instructions?.lang}>{caption}</span>
           {widest.map((said) => (
             <span key={said} className="fx-strada__sizer" aria-hidden="true">
               {said}

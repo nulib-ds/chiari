@@ -72,7 +72,7 @@ Two things to know:
 - A painting's target is written as a `SpecificResource` with a `FragmentSelector` (`t=start,end`), not as a fragment on the canvas's id. The Ranges name the same stretches by such ids, and `@iiif/parser`'s upgrade to Presentation 4, which Clover uses, then reads a string target of the same id as the Range's item and loses its time, so Clover would play only the first recording.
 - Seeking inside a recording needs a server that answers byte-range requests, as GitHub Pages does. `canopy dev`'s server does not (it sends each mp3 whole, as `application/octet-stream`), so on localhost a seek into the middle of an action starts that action again from its beginning.
 
-Nothing is listed under the sheet. What is typed on it besides the actions, its instructions and its title, is borne by the scan alone, so it is told to a screen reader beside the scan, in hidden text, each block in the language it is typed in; each action is told by its own slip.
+Over the sheet, beside the controls, are Chiari's own words from the head of its instructions, on the lines he typed them on: "All these actions / One after the other / In whatever order", taken from the score's frame and marked in the language it is typed in. Nothing is listed under the sheet. What is typed on it besides the actions, its instructions and its title, is borne by the scan alone, so it is told to a screen reader beside the scan, in hidden text, each block in the language it is typed in; each action is told by its own slip.
 
 ## The chapters
 
