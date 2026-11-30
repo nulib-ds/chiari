@@ -1365,6 +1365,12 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   margin-top: 3rem;
 }
 
+/* A plate that opens the page needs no extra air above it, only below. */
+.fx-spread > .fx-plate:first-child {
+  margin-top: 0;
+  margin-bottom: 3rem;
+}
+
 .fx-plate {
   display: flex;
   flex-direction: column;
@@ -1552,6 +1558,64 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   margin: 0;
   line-height: inherit;
   color: inherit;
+}
+
+/* Two linked pictures side by side (<PlatePair>), framed like the plates,
+ * with one caption in Chiari's hand under both. Stacked on narrow screens. */
+.fx-pair {
+  margin: 3rem 0 0;
+}
+
+.fx-pair__items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fx-pair__items {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fx-pair__item {
+  display: block;
+  border: 1px solid var(--fx-ink);
+}
+
+.fx-pair__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fx-pair__caption {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  color: var(--fx-ink);
+}
+
+/* A portrait beside a paragraph (<Portrait>): floated left on wide screens so
+ * the text wraps around it, stacked above the text on narrow ones. */
+.fx-portrait {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+  margin: 0 auto 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fx-portrait {
+    float: left;
+    width: clamp(14rem, 32%, 22rem);
+    margin: 0.35rem 2rem 1rem 0;
+  }
+
+  /* Keep whatever follows the floated paragraph below the picture. */
+  .fx-portrait + p + * {
+    clear: left;
+  }
 }
 
 /* Intro copy under the plates: plain print with room to breathe. */
@@ -1805,6 +1869,39 @@ main .fx-specimen p + p {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+
+/* Links in the home page copy: hovering or focusing one circles it in pink
+ * paint marker, the same loops as the language toggle, alternating so
+ * neighbors are drawn differently. They keep their thin underline at rest.
+ * The padding makes room for the loop and the negative margin cancels it,
+ * so the words don't move; a link that wraps gets a loop on each line. */
+.fx-spread p a {
+  padding: 0.4em 0.7em;
+  margin: -0.4em -0.7em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: url("../images/marker/paint-circle-pink-a.svg") center / 0 0 no-repeat;
+}
+
+.fx-spread p a:nth-of-type(even) {
+  background-image: url("../images/marker/paint-circle-pink-b.svg");
+}
+
+.fx-spread p a:hover,
+.fx-spread p a:focus-visible {
+  background-size: 100% 100%;
+}
+
+/* The script in FeaturedWorks.tsx gives the loop a new paint color, at
+ * random, each time a link is hovered or focused; pink is the fallback. */
+.fx-spread p a[data-fx-loop="blue"] { background-image: url("../images/marker/paint-circle-blue-a.svg"); }
+.fx-spread p a[data-fx-loop="green"] { background-image: url("../images/marker/paint-circle-green-a.svg"); }
+.fx-spread p a[data-fx-loop="yellow"] { background-image: url("../images/marker/paint-circle-yellow-a.svg"); }
+.fx-spread p a[data-fx-loop="pink"] { background-image: url("../images/marker/paint-circle-pink-a.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="blue"] { background-image: url("../images/marker/paint-circle-blue-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="green"] { background-image: url("../images/marker/paint-circle-green-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="yellow"] { background-image: url("../images/marker/paint-circle-yellow-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="pink"] { background-image: url("../images/marker/paint-circle-pink-b.svg"); }
 
 /* -------------------------------------------------------------------------
  * Cards: printed thumbnails.

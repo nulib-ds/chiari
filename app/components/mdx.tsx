@@ -10,6 +10,8 @@ export const components = {
   FeaturedWorks: './FeaturedWorks.tsx',
   FeaturedWork: './FeaturedWork.tsx',
   Plate: './Plate.tsx',
+  Portrait: './Portrait.tsx',
+  PlatePair: './PlatePair.tsx',
   Hand: './Hand.tsx',
   Palette: './Palette.tsx',
   LocaleString: './LocaleString.tsx',

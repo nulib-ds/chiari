@@ -46,14 +46,16 @@ export default function Plate({
       ) : (
         <span className="fx-plate__media">{image}</span>
       )}
-      <figcaption className="fx-plate__caption">
-        {to && label ? (
-          <a className="fx-plate__action" href={to}>
-            {label}
-          </a>
-        ) : null}
-        {children ? <div className="fx-plate__note">{children}</div> : null}
-      </figcaption>
+      {(to && label) || children ? (
+        <figcaption className="fx-plate__caption">
+          {to && label ? (
+            <a className="fx-plate__action" href={to}>
+              {label}
+            </a>
+          ) : null}
+          {children ? <div className="fx-plate__note">{children}</div> : null}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
