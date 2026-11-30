@@ -990,6 +990,39 @@ function route(start: Point, end: Point): Point[] {
 }
 
 /**
+ * The marker's line carried on straight down from where it starts, in its chapter on
+ * the seek bar, for 400px, far more than a page moves in a frame: under the rail and
+ * the bar's black from the rail's middle down (.fx-strada__timeline::before), and on
+ * past the window's foot, so out of sight. The bar is
+ * fixed to the window and the line scrolls with the page, and while the page is
+ * scrolled the browser shows it a moment before the line is drawn again, the line
+ * then standing a little higher or lower than it should. Higher, this is what shows
+ * between it and its chapter; lower, its foot goes under the black. Either way it
+ * still comes out of its chapter.
+ */
+function below([x, y]: Point, width: number): string {
+  const half = width * 0.45;
+  const far = y + 400;
+  return `M${(x - half).toFixed(1)} ${y.toFixed(1)}H${(x + half).toFixed(1)}V${far.toFixed(1)}H${(x - half).toFixed(1)}Z`;
+}
+
+/**
+ * Whether the marker's line from the seek bar can arrive at `foot`, the foot of an
+ * action (in the window's pixels), whose typed lines are `line` pixels apart. Only
+ * while its last line is in sight, under the controls that stay at the window's top:
+ * scrolled out of sight above them, the line would run on up the window, over the
+ * floor and the page's foot, to nothing to be seen. Nor while it stands close over the
+ * bar, or under it, where the line would have no room to rise and would only run
+ * sideways across the type between.
+ */
+function reachable(exhibit: HTMLElement | null, foot: number, line: number): boolean {
+  const controls = exhibit?.querySelector(".fx-strada__bar")?.getBoundingClientRect();
+  const ground = exhibit?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
+  if (foot - line < Math.max(0, controls?.bottom ?? 0)) return false;
+  return !ground || ground.top - foot >= Math.max(72, 4 * line);
+}
+
+/**
  * A line of points cut into the dots of a dotted line: runs `dot` pixels long with
  * `gap` pixels between them, each its own short line of points.
  */
@@ -1064,6 +1097,9 @@ function marker(points: Point[], width: number, random: () => number, pinned = f
 // The exhibit
 // ---------------------------------------------------------------------------
 
+/** A time on the bar, in whole seconds, as minutes and seconds: 7:05. */
+const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
 /**
  * The page's language, as Canopy sets it on <html> for each locale. Clover's
  * controls speak it.
@@ -1132,10 +1168,22 @@ export default function LaStrada({
     });
   // What the marker draws between them, in the page's pixels: a line from the chapter
   // to the action, and a box round the action, where the line ends.
+  // They are written straight into the drawing, as the tip's are, rather than through
+  // React: React would draw them a frame after the page has scrolled, and meanwhile
+  // the line, which scrolls with the page, would come away from the chapter on the
+  // bar, which does not.
   const sketch = useRef<SVGSVGElement>(null);
+  const sketchLine = useRef<SVGPathElement>(null);
+  const sketchRing = useRef<SVGPathElement>(null);
+  const sketchWarp = useRef<SVGFEDisplacementMapElement>(null);
   // `aside` is whether the pointer is on another slip than the boxed one, which the
   // box then shows in black, the pink being the line's.
-  const [drawn, setDrawn] = useState<{line: string | null; ringed: string | null; aside: boolean; rough: number} | null>(null);
+  const paint = (drawn: {line: string | null; ringed: string | null; aside: boolean; rough: number} | null) => {
+    sketchLine.current?.setAttribute("d", drawn?.line ?? "");
+    sketchRing.current?.setAttribute("d", drawn?.ringed ?? "");
+    sketchRing.current?.classList.toggle("is-aside", !!drawn?.aside);
+    if (drawn) sketchWarp.current?.setAttribute("scale", drawn.rough.toFixed(2));
+  };
   // The slip that has focus, reached by Tab or by a press: only it is boxed; pointed
   // at otherwise, a slip gets only the line.
   const [focused, setFocused] = useState<string | null>(null);
@@ -1154,6 +1202,9 @@ export default function LaStrada({
   // it and a dotted line up from the action's chapter on the bar to the action.
   const [tip, setTip] = useState(true);
   const tipBox = useRef<HTMLDivElement>(null);
+  // The time beside the bar, written as the performance goes (below).
+  const clock = useRef<HTMLSpanElement>(null);
+  const tipDrawing = useRef<SVGSVGElement>(null);
   const tipPath = useRef<SVGPathElement>(null);
   const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
@@ -1224,19 +1275,134 @@ export default function LaStrada({
   // where it cannot be seen (WCAG 2.4.11). They wrap onto more lines in a narrow
   // window, so the page is told how tall they are as that changes
   // (app/styles/la-strada.css).
+  // They lie over the marker's drawing, which lies over the seek bar's black ground,
+  // so in a short window, where they stand down at the bar before the page is
+  // scrolled (a phone, as the page opens), they would cover the ground and leave the
+  // bar's rail lying across them. While they reach down to the bar the exhibit says
+  // so (`data-low`), and the ground is raised over them. The marker draws nothing
+  // there meanwhile: a line only goes to an action below the controls and well clear
+  // of the bar (`reachable`).
   useLayoutEffect(() => {
     const bar = controls.current;
+    const exhibit = section.current;
+    const ground = exhibit?.querySelector(".fx-strada__foot");
     if (!bar) return;
     const root = document.documentElement;
-    const tell = () => root.style.setProperty("--fx-strada-controls", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    const low = () => ground && exhibit?.toggleAttribute("data-low", bar.getBoundingClientRect().bottom > ground.getBoundingClientRect().top);
+    const tell = () => {
+      root.style.setProperty("--fx-strada-controls", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+      low();
+    };
     tell();
     const watch = new ResizeObserver(tell);
     watch.observe(bar);
+    window.addEventListener("scroll", low, {passive: true});
+    window.addEventListener("resize", low);
     return () => {
       watch.disconnect();
+      window.removeEventListener("scroll", low);
+      window.removeEventListener("resize", low);
       root.style.removeProperty("--fx-strada-controls");
     };
   }, [score]);
+
+  // Clover draws the mark of the current time as its slider's thumb, which the chapter
+  // marked out lies over. The exhibit draws it again over everything on the bar
+  // (app/styles/la-strada.css), at the place the slider gives its thumb, which is
+  // copied here as it changes. Only when it changes: the copy is itself a change of
+  // style under the watch, and copying it again would never end. The time beside
+  // the bar is written here too, from the slider, as YouTube writes it: how far in,
+  // and how long the whole is. It is kept as wide as it will ever be in
+  // this performance, so the rail never shifts as its figures come and go.
+  // And the gaps between the chapters are put on whole pixels. Clover cuts its rail
+  // into chapters with gaps where each one begins, at whatever fraction of a pixel
+  // that falls on, and each gap then smudges into the pixels beside it in its own
+  // way, so that no two look quite alike. Here each is the same number of pixels
+  // wide and stands on whole ones, written as a mask of the exhibit's own in place
+  // of Clover's (--fx-strada-gaps, app/styles/la-strada.css), and the chapter
+  // marked out is drawn from the edge of one gap to the edge of the next.
+  useEffect(() => {
+    const seek = section.current?.querySelector<HTMLElement>(".fx-strada__seek");
+    if (!seek) return;
+    const set = (el: HTMLElement, name: string, value: string) => {
+      if (el.style.getPropertyValue(name) === value) return;
+      if (value) el.style.setProperty(name, value);
+      else el.style.removeProperty(name);
+    };
+    // The fraction of the way along that Clover gives a place on the rail, last in its calc().
+    const along = (calc: string) => Number(/\*\s*([-+0-9.eE]+)\s*\)\s*$/.exec(calc)?.[1]);
+    const snap = (slider: HTMLInputElement | null) => {
+      const spans = seek.querySelectorAll<HTMLElement>(".clover-canvas-transport-chapter-span");
+      if (!slider) return set(seek, "--fx-strada-gaps", "");
+      const style = getComputedStyle(slider);
+      const thumb = parseFloat(style.getPropertyValue("--clover-transport-thumb")) || 12;
+      const ratio = window.devicePixelRatio || 1;
+      const gap = Math.max(1, Math.round((parseFloat(style.getPropertyValue("--clover-transport-gap")) || 2) * ratio)) / ratio;
+      const wide = slider.getBoundingClientRect().width;
+      const whole = (x: number) => Number((Math.round(x * ratio) / ratio).toFixed(3));
+      const place = (f: number) => thumb / 2 + (wide - thumb) * f;
+      // Where the gap at a chapter's start begins.
+      const opens = (f: number) => whole(place(f) - gap / 2);
+      const starts = [...slider.style.getPropertyValue("--clover-transport-gaps").matchAll(/\*\s*([-+0-9.eE]+)\s*-\s*var\(--clover-transport-gap\)/g)].map((m) => Number(m[1]));
+      const cuts = starts.map((f) => `#000 0 ${opens(f)}px, transparent 0 ${whole(opens(f) + gap)}px`);
+      set(seek, "--fx-strada-gaps", cuts.length ? `linear-gradient(to right, ${cuts.join(", ")}, #000 0)` : "");
+      spans.forEach((span) => {
+        const first = along(span.style.left);
+        const last = first + along(span.style.width);
+        if (!Number.isFinite(first) || !Number.isFinite(last)) return span.removeAttribute("data-snapped");
+        const from = first > 1e-6 ? whole(opens(first) + gap) : whole(place(first));
+        const to = last < 1 - 1e-6 ? opens(last) : whole(place(last));
+        set(span, "--fx-strada-left", `${from}px`);
+        set(span, "--fx-strada-width", `${Math.max(0, whole(to - from))}px`);
+        if (!span.hasAttribute("data-snapped")) span.setAttribute("data-snapped", "");
+      });
+    };
+    const follow = () => {
+      const slider = seek.querySelector<HTMLInputElement>(".clover-canvas-transport-seek");
+      // While the tip holds the sheet the rail is held too, as the slips are: not to be
+      // pointed at or reached, so none of its chapters is named or marked out yet.
+      const rail = seek.querySelector<HTMLElement>(".clover-canvas-transport-seek-area");
+      if (rail && rail.inert !== tip) rail.inert = tip;
+      set(seek, "--fx-strada-at", slider?.style.getPropertyValue("--clover-transport-at") ?? "");
+      const total = slider ? Math.floor(Number(slider.max) || 0) : 0;
+      const now = slider ? Math.min(total, Math.floor(Number(slider.value) || 0)) : 0;
+      const told = total > 0 ? `${stamp(now)} / ${stamp(total)}` : "";
+      const face = clock.current;
+      const size = face ? getComputedStyle(face).fontSize : "";
+      if (face && (face.dataset.total !== String(total) || face.dataset.size !== size)) {
+        // As wide as it is at the end, which is as wide as it gets.
+        face.dataset.total = String(total);
+        face.dataset.size = size;
+        face.style.minWidth = "";
+        face.textContent = total > 0 ? `${stamp(total)} / ${stamp(total)}` : "";
+        face.dataset.wide = String(face.getBoundingClientRect().width);
+      }
+      if (face && face.textContent !== told) face.textContent = told;
+      // And a little wider, by less than a pixel, so the rail after it begins on a
+      // whole pixel, and the gaps put on whole pixels of the rail are on the window's.
+      if (face && slider && total > 0) {
+        const ratio = window.devicePixelRatio || 1;
+        const wide = Number(face.dataset.wide) || 0;
+        const left = slider.getBoundingClientRect().left - ((parseFloat(face.style.minWidth) || wide) - wide);
+        const width = `${Number((wide + Math.ceil(left * ratio - 0.001) / ratio - left).toFixed(3))}px`;
+        if (face.style.minWidth !== width) face.style.minWidth = width;
+      }
+      snap(slider);
+    };
+    follow();
+    const watch = new MutationObserver(follow);
+    watch.observe(seek, {subtree: true, childList: true, attributes: true, attributeFilter: ["style"]});
+    // The rail's length, and so where its gaps fall, changes with the window's, and
+    // what a whole pixel is with the screen the window is on.
+    const sized = new ResizeObserver(follow);
+    sized.observe(seek);
+    window.addEventListener("resize", follow);
+    return () => {
+      watch.disconnect();
+      sized.disconnect();
+      window.removeEventListener("resize", follow);
+    };
+  }, [score, tip]);
 
   // The annotation page, the performance and the manifest that carries both are made
   // anew whenever anything moves.
@@ -1469,7 +1635,7 @@ export default function LaStrada({
     const find = (id: string | null) => (id && places[id] ? score?.actions.find((p) => p.id === id) : undefined);
     const pointed = find(pointing);
     const held = find(focused);
-    if (!score || (!pointed && !held) || !sketch.current || !board.current) return void setDrawn(null);
+    if (!score || (!pointed && !held) || !sketch.current || !board.current) return void paint(null);
     const paper = board.current;
     const drawing = sketch.current;
     type At = {x: number; y: number};
@@ -1516,20 +1682,17 @@ export default function LaStrada({
       // middle of its last line, at the foot of its box, drawn or not, turning into and
       // out of the angle round a short curve. With no chapter to start from (the action is off the
       // sheet, or the bar is not drawn yet), no line. Nor is there one while the action
-      // stands close over the bar, or under it: there the line would have no room to
-      // rise, and would only run sideways across the type between.
+      // is out of sight above, or stands close over the bar or under it (`reachable`).
       const chapter = pointed && section.current?.querySelector(".fx-strada__timeline .clover-canvas-transport-chapter-span");
       const from = chapter ? chapter.getBoundingClientRect() : null;
-      const ground = section.current?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
-      const near = Math.max(72, 4 * line);
       let path: Point[] | null = null;
       const {under, foot} = pointed ? around(pointed) : {under: 0, foot: 0};
-      if (pointed && from && from.width > 0 && !(ground && ground.top - box.top - foot < near)) {
+      if (pointed && from && from.width > 0 && reachable(section.current, box.top + foot, line)) {
         const start: Point = [from.left - box.left + from.width / 2, from.top - box.top + from.height / 2];
         path = route(start, [under, foot]);
       }
-      setDrawn({
-        line: path && pointed ? marker(path, ink, seeded(pointed.id), true) : null,
+      paint({
+        line: path && pointed ? marker(path, ink, seeded(pointed.id), true) + below(path[0], ink) : null,
         ringed,
         aside: !!held && !!pointed && held.id !== pointed.id,
         rough: ink * 0.35,
@@ -1602,7 +1765,12 @@ export default function LaStrada({
   }, [tip]);
 
   // Draw the tip's box, and its dotted line up from its action's chapter on the bar
-  // to the action, as the pink line goes, in a drawing fixed to the window.
+  // to the action, as the pink line goes, in a drawing that lies over the exhibit and
+  // scrolls with it, as the tip and its action do. Fixed to the window, the box would
+  // be left behind for a moment wherever the tip had been each time the page was
+  // scrolled, which the browser shows before anything can be drawn again; the dotted
+  // line is carried on down under the bar's black, as the pink line is (`below`), so
+  // it still comes out of its chapter meanwhile.
   useLayoutEffect(() => {
     const tipped = score && (score.actions.find((p) => p.id === tipFor) ?? score.actions[0]);
     if (!tip || !score || !tipped || !tipBox.current || !board.current) return;
@@ -1613,9 +1781,18 @@ export default function LaStrada({
     const homeRank = places[tipped.id] ? arrangement(score, places).indexOf(tipped) : -1;
     let ranked = homeRank;
     const draw = () => {
-      const seek = section.current?.querySelector(".fx-strada__seek")?.getBoundingClientRect();
-      const ground = section.current?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
-      const s = slip?.getBoundingClientRect();
+      const drawing = tipDrawing.current;
+      if (!drawing) return;
+      // Everything is measured in the window and drawn in the drawing's own pixels.
+      const o = drawing.getBoundingClientRect();
+      const local = (b: DOMRect) => ({left: b.left - o.left, right: b.right - o.left, top: b.top - o.top, bottom: b.bottom - o.top, width: b.width, height: b.height});
+      // The rail itself, which mute follows.
+      const seen = (
+        section.current?.querySelector(".fx-strada__seek .clover-canvas-transport-seek") ?? section.current?.querySelector(".fx-strada__seek")
+      )?.getBoundingClientRect();
+      const seek = seen && local(seen);
+      const typed = slip?.getBoundingClientRect();
+      const s = typed && local(typed);
       const paper = sheet.getBoundingClientRect();
       const line = (score.grid.line * paper.width) / 100;
       const ink = Math.max(3, 0.3 * line);
@@ -1624,13 +1801,14 @@ export default function LaStrada({
       // Over its action if the sheet has room for it there, as it has in any window
       // but a narrow one; otherwise just under it, where the dotted line comes to it
       // instead, so that it never stands off the sheet over the credit.
-      if (s) pop.toggleAttribute("data-under", s.top - paper.top < pop.offsetHeight + 16 + 2 * out);
+      if (typed) pop.toggleAttribute("data-under", typed.top - paper.top < pop.offsetHeight + 16 + 2 * out);
       const under = pop.hasAttribute("data-under");
-      const r = pop.getBoundingClientRect();
+      const r = local(pop.getBoundingClientRect());
       const hand = seeded("La strada, the tip");
       let d = marker(roughBox(r.left - out, r.top - out, r.right + out, r.bottom + out, ink * 0.5, hand), ink * 0.7, hand, true);
       // The Start button's edge, drawn by the same hand in a heavier stroke, in ink.
-      const go = pop.querySelector(".fx-strada__tip-start")?.getBoundingClientRect();
+      const pressed = pop.querySelector(".fx-strada__tip-start")?.getBoundingClientRect();
+      const go = pressed && local(pressed);
       const press = seeded("La strada, start");
       tipStart.current?.setAttribute(
         "d",
@@ -1639,13 +1817,15 @@ export default function LaStrada({
       // The line, from the middle of the action's chapter, as the bar marks it out in
       // blue, to arrive under the middle of its last line as the pink line does, a
       // little under its foot. None while the action is off the sheet (it has no
-      // chapter) or close over the bar or under it, where the pink line has none
-      // either. While the demonstration's copy shows, the line follows it all the way,
-      // from the chapter wherever the bar then has it.
+      // chapter), out of sight above, or close over the bar or under it, where the pink
+      // line has none either (`reachable`). While the demonstration's copy shows, the
+      // line follows it all the way, from the chapter wherever the bar then has it, and
+      // goes while the copy is out of sight.
       const exhibit = section.current;
-      const marked = exhibit?.hasAttribute("data-tip-marked")
+      const lit = exhibit?.hasAttribute("data-tip-marked")
         ? exhibit.querySelector(".fx-strada__player .clover-canvas-transport-chapter-span")?.getBoundingClientRect()
         : null;
+      const marked = lit && local(lit);
       const heard = live?.performance.actions.find((a) => a.piece.id === tipped.id);
       const along = heard && live.performance.duration ? (heard.start + heard.end) / 2 / live.performance.duration : null;
       const start: Point | null =
@@ -1680,8 +1860,12 @@ export default function LaStrada({
           under && !shift
             ? [Math.min(Math.max(start[0], r.left + 3 * ink), r.right - 3 * ink), r.bottom + out]
             : [s.left + (shift?.[0] ?? 0) + (s.width * length) / columns / 2, s.bottom + (shift?.[1] ?? 0) + ink * 0.6];
-        if (!ground || ground.top - end[1] >= Math.max(72, 4 * line)) {
-          d += dotted(route(start, end), ink * 1.1, ink * 1.3)
+        if (reachable(exhibit ?? null, end[1] + o.top, line)) {
+          // Carried on down out of sight for a whole number of dots and gaps, about
+          // 400px, so a dot still begins in the chapter, as it would without it.
+          const step = ink * 1.1 + ink * 1.3;
+          const tail = straight([start[0], start[1] + Math.ceil(400 / step) * step], start);
+          d += dotted([...tail.slice(0, -1), ...route(start, end)], ink * 1.1, ink * 1.3)
             .map((dot) => marker(dot, ink * 0.8, hand))
             .join("");
         }
@@ -1823,6 +2007,9 @@ export default function LaStrada({
    */
   const playPause = () => {
     if (media && !media.paused) return media.pause();
+    // Pressed while the tip is up, play lets the sheet go as Start does, and plays.
+    // Focus stays on play, where the visitor is.
+    if (tip) closeTip(false);
     quiet();
     wanted.current = {...wanted.current, play: true};
     fulfil();
@@ -2166,6 +2353,11 @@ export default function LaStrada({
             {playing ? <path d="M4 3h3v10H4zM9 3h3v10H9z" /> : <path d="M5 2.5v11l9-5.5z" />}
           </svg>
         </button>
+        {/* How far in, and of how long (see the effect that writes it). A screen
+            reader hears the time from the slider, which Clover gives how far in and of
+            how long, so this is for the eye only. After the rail comes Clover's own
+            mute, from its row of controls (app/styles/la-strada.css). */}
+        <span ref={clock} className="fx-strada__time" aria-hidden="true" />
         <div className="fx-strada__seek">
           {live?.manifest && (
             <Timeline
@@ -2184,10 +2376,10 @@ export default function LaStrada({
       </div>
 
       {/* The tip's box and dotted line, drawn by the marker in blue (see the effect
-          that draws them), fixed to the window as the bar is. The tip itself is on the
-          sheet, over its action (below). */}
+          that draws them), over the exhibit and scrolling with it, as the pink line's
+          drawing does. The tip itself is on the sheet, over its action (below). */}
       {tip && (
-        <svg className="fx-strada__tipline" aria-hidden="true" focusable="false">
+        <svg ref={tipDrawing} className="fx-strada__tipline" aria-hidden="true" focusable="false">
           <filter id="fx-strada-tip-marker" x="-5%" y="-20%" width="110%" height="140%">
             <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
             <feDisplacementMap ref={tipWarp} in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
@@ -2369,18 +2561,15 @@ export default function LaStrada({
           of the sheet's own stacking, so the line can run over the bar's black ground
           to the chapter it starts from, under the rail and the popover. */}
       <svg ref={sketch} className="fx-strada__sketch" aria-hidden="true" focusable="false">
-        {drawn && (
-          <>
-            <filter id="fx-strada-marker" x="-5%" y="-20%" width="110%" height="140%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
-              <feDisplacementMap in="SourceGraphic" scale={drawn.rough} xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-            <g filter="url(#fx-strada-marker)">
-              {drawn.line && <path d={drawn.line} />}
-              {drawn.ringed && <path className={`fx-strada__ring${drawn.aside ? " is-aside" : ""}`} d={drawn.ringed} />}
-            </g>
-          </>
-        )}
+        <filter id="fx-strada-marker" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
+          <feDisplacementMap ref={sketchWarp} in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        {/* Drawn into by the effect that draws them, which writes their outlines. */}
+        <g filter="url(#fx-strada-marker)">
+          <path ref={sketchLine} />
+          <path ref={sketchRing} className="fx-strada__ring" />
+        </g>
       </svg>
 
       {/* The arrangement, as it stands, ready to take away. */}

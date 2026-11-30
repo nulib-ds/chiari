@@ -348,6 +348,26 @@ html:has(.fx-strada) {
   background: var(--fx-ink);
 }
 
+/* Where the controls reach down to the bar, in a short window before the page is
+ * scrolled, the ground is raised over them (it comes after them in the page), and
+ * what is on the bar stays over it. The marker draws nothing there meanwhile. */
+.fx-strada[data-low] .fx-strada__foot {
+  z-index: 8;
+}
+
+/* The bar's black again, from the middle of the rail down, over the marker's
+ * drawing and under what is on the bar. A line comes up out of its chapter there,
+ * and is drawn on down out of sight under this, so that while the page is scrolled,
+ * which the browser shows a moment before the line can be drawn again, the line
+ * still comes out of its chapter, never short of it nor on past it. */
+.fx-strada__timeline::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  z-index: -1;
+  background: var(--fx-ink);
+}
+
 .fx-strada__timeline {
   --fx-strada-control: calc(1rem + 2 * 0.618rem);
   z-index: 8;
@@ -431,13 +451,64 @@ body:has(.fx-strada__timeline) {
   overflow: visible !important;
 }
 
+/* The rail, and after it Clover's mute, in one row. */
 .fx-strada__player .clover-canvas-player {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.618rem;
+  height: 100%;
   padding: 0;
 }
 
-.fx-strada__player :is(.clover-canvas-player-ground, .clover-canvas-player-art, .clover-canvas-player-cues, .clover-canvas-transport-bar) {
+.fx-strada__player :is(.clover-canvas-player-ground, .clover-canvas-player-art, .clover-canvas-player-cues) {
   display: none;
+}
+
+/* Of Clover's row of controls, only mute, which is the bar's volume: play and pause
+ * are the exhibit's own, at the bar's head, the time is its own too, before the
+ * rail, and the volume is only on or off. It stays in reach while the performance
+ * plays, as the rail does. */
+.fx-strada__player .clover-canvas-transport-bar {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 0.382rem;
+}
+
+.fx-strada__player .clover-canvas-transport-bar > * {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+}
+
+.fx-strada__player .clover-canvas-transport-bar > :is([data-button="play"], [data-button="pause"], .clover-canvas-transport-volume, .clover-canvas-transport-status) {
+  display: none;
+}
+
+/* In a narrow window the rail needs the room, and a phone mutes and sets its volume
+ * with its own buttons, so mute goes, and the time is a size smaller. */
+@media (max-width: 37.5rem) {
+  .fx-strada__player .clover-canvas-transport-bar {
+    display: none;
+  }
+}
+
+/* How far in, and of how long, in the paper's white on the bar's black, in the
+ * typewriter's figures, which are all one width, so it never jostles the rail. */
+.fx-strada__time {
+  flex: none;
+  color: var(--fx-paper);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.fx-strada__time:empty {
+  display: none;
+}
+
+@media (max-width: 37.5rem) {
+  .fx-strada__time {
+    font-size: 0.75rem;
+  }
 }
 
 .fx-strada__player .clover-canvas-player-head {
@@ -454,8 +525,69 @@ body:has(.fx-strada__timeline) {
   display: contents;
 }
 
+/* The chapters stand closer than Clover sets them (.236rem), so the bar reads as one
+ * line of the actions cut into lengths: 2px apart, a whole number of pixels, which
+ * LaStrada.client.tsx puts on whole pixels too, so every gap looks like every other. */
 .fx-strada__player .clover-canvas-transport-seek-area {
+  --clover-transport-gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
+}
+
+/* The gaps as the exhibit puts them, on whole pixels (--fx-strada-gaps), in place of
+ * Clover's, which fall where they may; the disk round the thumb is Clover's own. */
+.fx-strada__player .clover-canvas-transport-seek[data-gaps] {
+  mask-image:
+    radial-gradient(
+      circle at calc(var(--clover-transport-thumb) / 2 + (100% - var(--clover-transport-thumb)) * var(--clover-transport-at, 0)) 50%,
+      #000 var(--clover-transport-disk),
+      transparent var(--clover-transport-disk)
+    ),
+    var(--fx-strada-gaps, var(--clover-transport-gaps));
+}
+
+/* The chapter marked out, from the edge of one gap to the edge of the next, on whole
+ * pixels as they are. Clover places it in its own style attribute, which only an
+ * important rule overrides, and only once the exhibit has placed it (data-snapped). */
+.fx-strada__player .clover-canvas-transport-chapter-span[data-snapped] {
+  left: var(--fx-strada-left) !important;
+  width: var(--fx-strada-width) !important;
+  border-inline-width: 0;
+}
+
+/* The mark of the current time stands over everything on the bar. Clover draws it as
+ * its slider's thumb, which the chapter marked out lies over, so the exhibit draws it
+ * again here, where the slider says it is (--fx-strada-at, which LaStrada.client.tsx
+ * copies from the slider's own --clover-transport-at), and as Clover draws it. The
+ * slider under it still takes the pointer and the keys, and its focus is ringed here
+ * too, as Clover rings the thumb. */
+.fx-strada__player .clover-canvas-transport-seek-area::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: calc(var(--clover-transport-thumb) / 2 + (100% - var(--clover-transport-thumb)) * var(--fx-strada-at, 0));
+  width: var(--clover-transport-thumb);
+  height: var(--clover-transport-thumb);
+  translate: -50% -50%;
+  border-radius: var(--clover-radius-pill, 2rem);
+  background-color: var(--clover-player-text, #fff);
+  pointer-events: none;
+}
+
+.fx-strada__player .clover-canvas-transport-seek-area:has(> .clover-canvas-transport-seek:focus-visible)::after {
+  box-shadow:
+    0 0 0 2px var(--clover-color-accent, #0065c3),
+    0 0 0 4px var(--clover-player-text, #fff),
+    0 0 0 6px #0009;
+}
+
+@media (forced-colors: active) {
+  .fx-strada__player .clover-canvas-transport-seek-area::after {
+    background-color: CanvasText;
+    box-shadow: Canvas 0 0 0 2px;
+  }
 }
 
 /* The popover over the bar names the chapter under the pointer as its action is
@@ -550,8 +682,10 @@ body:has(.fx-strada__timeline) {
   z-index: 85000;
 }
 
-/* While the tip holds the sheet, no slip takes the pointer (they are inert, too). */
-.fx-strada[data-held] .fx-slip {
+/* While the tip holds the sheet, no slip takes the pointer, nor does the rail (they
+ * are inert, too): its chapters are named and marked out only once the sheet is let
+ * go. Play lets it go, as Start does. */
+.fx-strada[data-held] :is(.fx-slip, .fx-strada__player .clover-canvas-transport-seek-area) {
   cursor: default;
   pointer-events: none;
 }
@@ -561,7 +695,7 @@ body:has(.fx-strada__timeline) {
  * the action's box. It lies over every slip but the one pointed at or with focus
  * (z-index 99999), so it never hides a slip with focus. Its box and the dotted line
  * from the seek bar to the action are drawn by the marker, in blue, in a drawing of
- * their own fixed to the window (.fx-strada__tipline), which lies over the sheet and
+ * their own over the exhibit (.fx-strada__tipline), which lies over the sheet and
  * under what is on the bar, as the pink one does. */
 .fx-strada__tip {
   position: absolute;
@@ -664,8 +798,10 @@ body:has(.fx-strada__timeline) {
   stroke-linecap: round;
 }
 
+/* Over the whole exhibit, as the pink drawing is, and scrolling with it, so the box
+ * stays round the tip while the page is scrolled. */
 .fx-strada__tipline {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 7;
   width: 100%;
