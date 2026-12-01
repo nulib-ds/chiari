@@ -516,9 +516,18 @@ main:has(.fx-strada) ~ .canopy-footer {
   text-underline-offset: 0.18em;
 }
 
+/* The day it was shared, typed two lines over the words, as a letter's date is: one
+ * blank line between them, a line being the slip's 1.35 (.fx-strada__words). */
+.fx-strada__words-date {
+  margin: 0 0 1.35em;
+  color: inherit;
+  line-height: inherit;
+}
+
 .fx-strada__words-note {
   margin: 0;
   color: inherit;
+  line-height: inherit;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }

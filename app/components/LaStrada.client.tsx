@@ -146,6 +146,13 @@ const LABELS = {
   linkLabel: "Link to share",
   cancel: "Cancel",
   sharedNote: "Shared note",
+  /**
+   * The locale (a BCP 47 tag) the day a variation was shared is written in, at the
+   * head of its shared note, as it was typed at the head of a letter in the 1960s:
+   * "May 14, 1964" in en-US, "14 maggio 1964" in it-IT. Named in full, region and
+   * all, so it is not left to how a browser reads a bare language.
+   */
+  dateLocale: "en-US",
   dismissNote: "Dismiss the shared note",
   /**
    * The chapters panel, named as Chiari names what is on the sheet ("All these
@@ -667,8 +674,11 @@ const ADDRESS_MS = 250;
 /** The variation the page was opened on, if any: null with none in the address. */
 const askedFor = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(PARAM));
 
-/** The words the page was opened with, if any: a title and a note, from `?title=` and `?note=`. */
-const NO_WORDS: Words = {title: "", note: ""};
+/**
+ * The words the page was opened with, if any: a title and a note, from `?title=` and
+ * `?note=`, and the day they were shared, from `?date=`.
+ */
+const NO_WORDS: Words = {title: "", note: "", date: ""};
 const wordsAsked = (): Words => (typeof window === "undefined" ? NO_WORDS : wordsOf(new URLSearchParams(window.location.search)));
 
 /** An address's query, with a variation and words in it, or with none, keeping whatever else it has. */
@@ -677,7 +687,28 @@ function withVariation(params: URLSearchParams, variation: string | null, words:
   put(PARAM, variation);
   put("title", words.title);
   put("note", words.note);
+  put("date", words.date ?? "");
   return params;
+}
+
+/** Today, as the sharer's own calendar has it: YYYY-MM-DD. */
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
+/**
+ * A day as it was typed at the head of a letter in the 1960s, in the page's locale
+ * (`dateLocale`): "14 maggio 1964", "May 14, 1964". Written as the calendar date it
+ * is, whatever the reader's time zone.
+ */
+function dated(date: string, locale: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  try {
+    return new Intl.DateTimeFormat(locale, {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}).format(Date.UTC(year, month - 1, day));
+  } catch {
+    return date;
+  }
 }
 
 /**
@@ -978,6 +1009,9 @@ export default function LaStrada({
   // (--fx-strada-sheet-h, la-strada.css).
   const stage = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Words>(NO_WORDS);
+  // The link to copy by hand, the day it is shared in it, where the browser has no
+  // clipboard to give it to; until then the dialog's link is remade as it is typed.
+  const [byHand, setByHand] = useState<string | null>(null);
   const uid = useId();
 
   // The tip, shown each time the page is opened, over its action on the sheet, until
@@ -2273,6 +2307,7 @@ export default function LaStrada({
   const openShare = () => {
     if (!ready || tip) return;
     setDraft(NO_WORDS);
+    setByHand(null);
     shareDialog.current?.showModal();
   };
 
@@ -2337,7 +2372,9 @@ export default function LaStrada({
 
   const copyShare = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const left = draftWords();
+    // With the day it is shared, which whoever opens the link sees over the words; the
+    // dialog's link, shown as it is made, leaves it out.
+    const left = {...draftWords(), date: today()};
     setWords(left);
     setReceived(false);
     const url = addressFor(made?.variation ?? null, left);
@@ -2347,6 +2384,10 @@ export default function LaStrada({
       await navigator.clipboard.writeText(url);
     } catch (_) {
       // No clipboard here: the dialog stays, its link selected, to copy by hand.
+      // The link as it was made, the day in it, there at once to be selected; and kept
+      // as the field's own until the words are typed again.
+      setByHand(url);
+      if (shareField.current) shareField.current.value = url;
       shareField.current?.focus();
       shareField.current?.select();
       return;
@@ -2615,6 +2656,12 @@ export default function LaStrada({
             {text.sharedNote}
           </p>
           <div className="fx-strada__words-body">
+            {/* The day it was shared, two lines over the words, as a letter's date is typed. */}
+            {words.date && (
+              <p className="fx-strada__words-date">
+                <time dateTime={words.date}>{dated(words.date, text.dateLocale)}</time>
+              </p>
+            )}
             {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
             {words.note && <p className="fx-strada__words-note">{words.note}</p>}
           </div>
@@ -2820,7 +2867,10 @@ export default function LaStrada({
               maxLength={TITLE_MAX}
               autoComplete="off"
               value={draft.title}
-              onChange={(e) => setDraft((was) => ({...was, title: e.target.value}))}
+              onChange={(e) => {
+                setByHand(null);
+                setDraft((was) => ({...was, title: e.target.value}));
+              }}
             />
           </label>
           <label className="fx-strada__field">
@@ -2831,7 +2881,10 @@ export default function LaStrada({
               rows={4}
               maxLength={NOTE_MAX}
               value={draft.note}
-              onChange={(e) => setDraft((was) => ({...was, note: e.target.value}))}
+              onChange={(e) => {
+                setByHand(null);
+                setDraft((was) => ({...was, note: e.target.value}));
+              }}
             />
           </label>
           <p className="fx-strada__dialog-hint">{text.shareHint}</p>
@@ -2844,7 +2897,7 @@ export default function LaStrada({
             readOnly
             spellCheck={false}
             aria-label={text.linkLabel}
-            value={typeof window === "undefined" ? "" : addressFor(made?.variation ?? null, draftWords())}
+            value={byHand ?? (typeof window === "undefined" ? "" : addressFor(made?.variation ?? null, draftWords()))}
             onFocus={(e) => e.currentTarget.select()}
             onClick={(e) => e.currentTarget.select()}
           />
