@@ -472,7 +472,7 @@ export function perform(score: Score, places: Places, takes: Takes): Performance
 export type Playthrough = {at: string; label: string; homepage?: string; title?: string; note?: string; lang?: string};
 
 /** The words a variation may carry: a title and a note, both optional, and how long each may be. */
-export type Words = {title: string; note: string};
+export type Words = {title: string; note: string; date?: string};
 export const TITLE_MAX = 100;
 export const NOTE_MAX = 500;
 
@@ -498,8 +498,24 @@ export const cleanNote = (text: unknown) =>
     NOTE_MAX
   );
 
-/** The words in a page's address (`title`, `note`), cleaned. */
-export const wordsOf = (params: URLSearchParams): Words => ({title: cleanTitle(params.get("title")), note: cleanNote(params.get("note"))});
+/**
+ * The day a variation was shared, as it is kept: a calendar date, YYYY-MM-DD, the
+ * sharer's own, or nothing if it is not one.
+ */
+export const cleanDate = (text: unknown) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text ?? "").trim());
+  if (!match) return "";
+  const [year, month, day] = match.slice(1).map(Number);
+  const at = new Date(Date.UTC(year, month - 1, day));
+  return at.getUTCFullYear() === year && at.getUTCMonth() === month - 1 && at.getUTCDate() === day ? match[0] : "";
+};
+
+/** The words in a page's address (`title`, `note`, and the day they were shared, `date`), cleaned. */
+export const wordsOf = (params: URLSearchParams): Words => ({
+  title: cleanTitle(params.get("title")),
+  note: cleanNote(params.get("note")),
+  date: cleanDate(params.get("date")),
+});
 
 /** The playthrough of the sheet as typed, which the build publishes at `${at}.json`. */
 export const ORIGINAL = "original";
