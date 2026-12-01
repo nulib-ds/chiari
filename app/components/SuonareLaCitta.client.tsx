@@ -488,7 +488,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
         // Load the context
         const svgContext = await loadSafeSvgGraphicsContext(svgPath);
         // Resolve audiofile path
-        const audioPath = `${audioFilesPath}${audioFile}.mp3`;
+        const audioPath = withBasePath(`${audioFilesPath}${audioFile}.mp3`);
         // Add the entry to sonicObjects
         sonicObjects.push({
           "name": audioFile,
