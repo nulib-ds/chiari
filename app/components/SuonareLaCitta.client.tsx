@@ -1,4 +1,4 @@
-import type { Application, FederatedPointerEvent, Graphics, GraphicsContext } from 'pixi.js';
+import type { Assets, Application, FederatedPointerEvent, Graphics, GraphicsContext, Texture, Sprite } from 'pixi.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { withBasePath } from '@nulib/canopy/base-path';
 import { createAudioManager, type AudioManager } from './SuonareLaCittaAudio';
@@ -130,6 +130,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   // Determine if withBasePath() returns https://*\/chiari\/*, if so, append "/chairi" to the marksPath and audioFilesPath variable
   const isLiveSite = withBasePath('').endsWith('/chiari');
   const marksPath = isLiveSite ? '/chiari/images/marks/' : '/images/marks/';
+  const slcAssetsPath = isLiveSite ? '/chiari/images/slc/' : '/images/slc/';
   const audioFilesPath = isLiveSite ? '/chiari/audio/' : '/suonarelacitta/audio/';
   const colorMap = {
     "b": "#2463E6",
@@ -217,7 +218,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   ];
 
   void (async (): Promise<void> => {
-    const { Application, Graphics } = await import('pixi.js');
+    const { Assets, Application, Graphics, Sprite, Texture } = await import('pixi.js');
     const newApp = new Application();
     await newApp.init({ background: '#acb0be', resizeTo: container });
     const newAudio = await createAudioManager();
@@ -346,29 +347,37 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     app.stage.on('pointerup', onDragEnd);
     app.stage.on('pointerupoutside', onDragEnd);
 
-    // Generate background paper svg.
-    const paperBgContext = await loadSafeSvgGraphicsContext('/images/slc/college_ruled_letter.svg');
+    // Generate background image
+    const backgroundTexture = await Assets.load(withBasePath(`${slcAssetsPath}bg-1.jpg`));
     if (disposed) return;
-    const paperBg = new Graphics(paperBgContext);
-    const bounds = paperBg.getLocalBounds();
-    paperBg.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    paperBg.eventMode = 'none';
-    app.stage.addChild(paperBg);
+    const backgroundSprite = new Sprite(backgroundTexture);
+    backgroundSprite.anchor.set(0.5);
+    backgroundSprite.eventMode = 'none';
+    app.stage.addChild(backgroundSprite);
 
-    let paperScreenWidth = -1;
-    let paperScreenHeight = -1;
-    function updatePaperBg(): void {
+    let backgroundScreenWidth = -1;
+    let backgroundScreenHeight = -1;
+    function updateBackground(): void {
       if (!app) return;
       const { width, height } = app.screen;
-      if (width === paperScreenWidth && height === paperScreenHeight) return;
+      console.log(`Updating Background Image to ${width}x${height}`);
+      if (width === backgroundScreenWidth && height === backgroundScreenHeight) return;
 
-      paperBg.scale.set(height / bounds.height);
-      paperBg.position.set(width / 2, height / 2);
+      const backgroundMargin = 24;
+      // "Contain" scaling inside the margin: the whole image is visible, aspect ratio preserved.
+      const availableWidth = Math.max(0, width - backgroundMargin * 2);
+      const availableHeight = Math.max(0, height - backgroundMargin * 2);
+      console.log(backgroundTexture);
+      console.log(`backgroundTexture: ${backgroundTexture.width}x${backgroundTexture.height}, available ${availableWidth}x${availableHeight}`);
+      backgroundSprite.scale.set(Math.min(availableWidth / backgroundTexture.width, availableHeight / backgroundTexture.height));
+      backgroundSprite.position.set(width / 2, height / 2);
       app.stage.hitArea = app.screen;
-      paperScreenWidth = width;
-      paperScreenHeight = height;
+      backgroundScreenWidth = width;
+      backgroundScreenHeight = height;
+
+      return;
     }
-    updatePaperBg();
+    updateBackground();
 
     // Fetch and repair malformed point-only paths before PixiJS parses SVG geometry.
     try {
@@ -399,7 +408,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     if (disposed) return;
 
     app.ticker.add(() => {
-      updatePaperBg();
+      updateBackground();
       audio?.updateAudio(app!.screen.height, app!.screen.width);
     });
   })().catch((error) => {
