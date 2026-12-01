@@ -2265,13 +2265,14 @@ export default function LaStrada({
 
   /**
    * Share opens a dialog first, for a title and a note to leave with the variation,
-   * both optional, as they last were, over the link they make with it, shown as it
-   * will be copied. Copy puts them in the page's address with the variation, copies
-   * that link, closes the dialog, and the controls say so.
+   * both optional and both empty each time it opens, whatever the page's address or
+   * an earlier share left, over the link they make with it, shown as it will be
+   * copied. Copy puts them in the page's address with the variation, copies that
+   * link, closes the dialog, and the controls say so.
    */
   const openShare = () => {
     if (!ready || tip) return;
-    setDraft(words);
+    setDraft(NO_WORDS);
     shareDialog.current?.showModal();
   };
 
@@ -2599,19 +2600,24 @@ export default function LaStrada({
       data-tip-marked={tipMarked || undefined}
     >
       {/* The note whoever shared this variation left with it, from the page's address:
-          a title, a note, or both. Theirs, not the exhibit's: a black box across the
-          page's column, as an alert is, headed Shared note, first in the exhibit,
-          under the page's own words and over the header, scrolling away with them
-          rather than staying with the header. It comes with the sheet's first
-          drawing, so nothing under it moves. A cross, as the tip has, dismisses it; it
-          comes after the words, so they are read first. */}
+          a title, a note, or both, as a reply to Chiari. Typed on a slip of the
+          sheet's own paper, as he typed his title and dedication at its foot ("La
+          strada" / by Giuseppe Chiari / 1964 / to George Maciunas): the title as it
+          was typed, underlined, the note under it, from the slip's left (la-strada.css). First in the exhibit, under the
+          page's own words and over the header, scrolling away with them rather than
+          staying with the header. It comes with the sheet's first drawing, so nothing
+          under it moves. Named Shared note for a screen reader, which the slip says for
+          the eye. A cross, as the tip has, dismisses it; it comes after the words, so
+          they are read first. */}
       {received && (words.title || words.note) && (
         <aside className="fx-strada__words" aria-labelledby={`${uid}-words`}>
-          <p id={`${uid}-words`} className="fx-strada__words-head">
+          <p id={`${uid}-words`} className="sr-only">
             {text.sharedNote}
           </p>
-          {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
-          {words.note && <p className="fx-strada__words-note">{words.note}</p>}
+          <div className="fx-strada__words-body">
+            {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
+            {words.note && <p className="fx-strada__words-note">{words.note}</p>}
+          </div>
           <button
             type="button"
             className="fx-strada__words-close"

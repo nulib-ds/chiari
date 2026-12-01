@@ -456,38 +456,59 @@ main:has(.fx-strada) ~ .canopy-footer {
 }
 
 /* The note whoever shared a variation left with it, over the header, under the
- * page's words: theirs, not the exhibit's, so set apart as an alert is, in a black
- * box the width of the page's column, the paper's white on ink, headed Shared note.
- * Two blank lines above it, as above the header's controls without it (the
- * exhibit's margin and the header's own 0.75rem), and the same under it, down to the
- * header's controls. A transparent edge, which forced colours draw, keeps it a box
- * where they take the black away. */
+ * page's words: a reply to Chiari, typed on a slip of his own paper. The paper is a
+ * clean piece of the sheet's (paper.webp), browned at its edges as the sheet is
+ * (paper-burn.webp, multiplied over it in a ring: app/scripts/la-strada/paper.sh), and
+ * it lies on the page with the sheet's own shadow. Two blank lines above it, as above
+ * the header's controls without it (the exhibit's margin and the header's own
+ * 0.75rem), and the same under it, down to the header's controls. A transparent
+ * outline, which forced colours draw, keeps it a box where they take the paper away.
+ * Black type on the paper's palest, 14:1, and at the browned edge, where no type is,
+ * still over 11:1 (WCAG 1.4.3). */
 .fx-strada__words {
   position: relative;
+  isolation: isolate;
+  /* A slip of paper, not a band across the column: 500px at most, at the column's left. */
+  max-width: 500px;
   margin: 0.75rem 0 calc(2 * var(--fx-line) - 0.75rem);
-  padding: 0.75rem 3.25rem 0.875rem 1.25rem;
-  border: 1px solid transparent;
-  background: var(--fx-ink);
-  color: var(--fx-paper);
-  line-height: 1.5;
+  padding: 2.75rem 4.5rem 3rem 4rem;
+  border: 0;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  background: var(--fx-paper) url("../la-strada/paper.webp") center / cover;
+  color: var(--fx-ink);
+  line-height: 1.35;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.16)) drop-shadow(0 8px 24px rgb(0 0 0 / 0.1));
 }
 
-/* In the capitals the site's headings take, a size smaller. Each line takes the box's
- * white, not the ink the site gives a paragraph in main, which is the box's black. */
-.fx-strada__words-head {
+/* The burn: the sheet's own edges, browning the paper under them, the corners most. */
+.fx-strada__words::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0 solid transparent;
+  border-image: url("../la-strada/paper-burn.webp") 240 / 3.5rem stretch;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Typed as Chiari typed his title and dedication at the sheet's foot, a block of
+ * short lines, well in from the paper's edges, from its left. */
+@media (max-width: 40rem) {
+  .fx-strada__words {
+    padding: 2.25rem 3rem 2.5rem 2.25rem;
+  }
+}
+
+/* As it was typed: not in the capitals the site's headings take, and set apart as
+ * the site's typed headings are, at the one size the typewriter has, by an underline
+ * drawn as theirs is (custom.css, h3). */
+.fx-strada__words-title {
   margin: 0;
   color: inherit;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-}
-
-/* As it was typed: not in the capitals the site's headings take, nor their ink, and
- * set apart as the site's typed headings are, at the one size the typewriter has, by
- * an underline drawn as theirs is (custom.css, h3). */
-.fx-strada__words-title {
-  margin: 0.25rem 0 0;
-  color: inherit;
   font: inherit;
+  line-height: inherit;
   letter-spacing: normal;
   text-transform: none;
   text-decoration-line: underline;
@@ -496,19 +517,19 @@ main:has(.fx-strada) ~ .canopy-footer {
 }
 
 .fx-strada__words-note {
-  margin: 0.25rem 0 0;
+  margin: 0;
   color: inherit;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-/* Its cross, as the tip's is, in the paper's white on the black and ringed in it
- * when focused: 28px square, more than the 24px a target needs (WCAG 2.5.8), at
- * the top of the box's right edge, level with Shared note. */
+/* Its cross, as the tip's is, in ink on the paper and ringed in it when focused:
+ * 28px square, more than the 24px a target needs (WCAG 2.5.8), in the paper's top
+ * right corner. */
 .fx-strada__words-close {
   position: absolute;
-  top: 0.75rem;
-  right: 0.5rem;
+  top: 0.875rem;
+  right: 0.875rem;
   display: grid;
   place-items: center;
   width: 1.75rem;
@@ -517,16 +538,16 @@ main:has(.fx-strada) ~ .canopy-footer {
   border: 0;
   border-radius: var(--fx-radius);
   background: transparent;
-  color: var(--fx-paper);
+  color: var(--fx-ink);
   cursor: pointer;
 }
 
 .fx-strada__words-close:hover {
-  background: color-mix(in srgb, var(--fx-paper) 18%, transparent);
+  background: color-mix(in srgb, var(--fx-ink) 8%, transparent);
 }
 
 .fx-strada__words-close:focus-visible {
-  outline: 2px solid var(--fx-paper);
+  outline: 2px solid var(--fx-ink);
   outline-offset: 1px;
 }
 
