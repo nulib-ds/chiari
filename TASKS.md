@@ -60,4 +60,13 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 - [ ] Manuscripts? Original documents?		Documents
 
 ### Suonare la citta / Mixable Soundscape
-- [ ] Sound bank of field recordings of Chicago-Evanston
+- [ ] Instructions Text
+- [ ] Flavor summary Text
+fix url
+fix svg render bug on zig-zag.
+fix low-res svg
+text annotation on drag
+b&w photo background
+map glyph to sound to color
+addition of sonic object selector
+labeled axes

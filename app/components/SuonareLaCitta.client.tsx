@@ -121,8 +121,11 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   const unlockAudio = (): void => {
     void audio?.start().catch((error: unknown) => console.error('Unable to start audio:', error));
   };
-  const marksPath = '/images/marks/';
-  const audioFilesPath = '/suonarelacitta/audio/';
+  // TODO this is a hack, as withBasePath doesn't handle the website root being website.com/chiari well.
+  // Determine if withBasePath() returns https://*\/chiari\/*, if so, append "/chairi" to the marksPath and audioFilesPath variable
+  const isLiveSite = withBasePath('').endsWith('/chiari');
+  const marksPath = isLiveSite ? '/chiari/images/marks/' : '/images/marks/';
+  const audioFilesPath = isLiveSite ? '/chiari/audio/' : '/suonarelacitta/audio/';
   const audioFiles = [
     'airshow.mp3',
     'beethovencarspeaker.mp3',
@@ -270,7 +273,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     app.stage.on('pointerupoutside', onDragEnd);
 
     // Generate background paper svg.
-    const paperBgContext = await loadSafeSvgGraphicsContext('/suonarelacitta/college_ruled_letter.svg');
+    const paperBgContext = await loadSafeSvgGraphicsContext('/images/slc/college_ruled_letter.svg');
     if (disposed) return;
     const paperBg = new Graphics(paperBgContext);
     const bounds = paperBg.getLocalBounds();
