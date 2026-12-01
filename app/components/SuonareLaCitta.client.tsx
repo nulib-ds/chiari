@@ -9,9 +9,7 @@ import { colorizeMark, loadSafeSvgGraphicsContext, saturatedColor } from './Suon
 // ---------------------------------------------------------------------------
 // TODO
 // Rework ../scripts/glyphs/annotations.py to accept an aspect ratio param.
-// Implement 'dock' threshold of 0 volume.
 // Test out effects for making audio sound 'far' away or through a wall at low volume.
-// Test out blur as a visual indicator of the volume level, instead of alpha.
 // Add background 'circle' to annotations, making it significantly easier to drag.
 // Test out visual response to eq.
 // Test out tempo instead of pitch.
@@ -133,23 +131,6 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   const isLiveSite = withBasePath('').endsWith('/chiari');
   const marksPath = isLiveSite ? '/chiari/images/marks/' : '/images/marks/';
   const audioFilesPath = isLiveSite ? '/chiari/audio/' : '/suonarelacitta/audio/';
-  // const audioFiles = [
-  //   'airshow.mp3',
-  //   'beethovencarspeaker.mp3',
-  //   'birdsbugsplanes.mp3',
-  //   'churchbellsflorence.mp3',
-  //   'classicaloutdoors.mp3',
-  //   'comedyclub.mp3',
-  //   'construction.mp3',
-  //   'ctabrownline.mp3',
-  //   'folkfestival.mp3',
-  //   'lakemichiganwaves.mp3',
-  //   'percussion.mp3',
-  //   'policesirens.mp3',
-  //   'radioad.mp3',
-  //   'sirenchicago.mp3',
-  //   'streetnoises.mp3',
-  // ];
   const colorMap = {
     "b": "#2463E6",
     "g": "#00885A",
@@ -256,7 +237,6 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     let dragTarget: Graphics | null = null;
     const contexts = new WeakMap<Graphics, GraphicsContext>();
     const graphicsMap = new Set<Graphics>();
-    // let svgContexts: GraphicsContext[] = [];
 
     function onDragMove(event: FederatedPointerEvent): void {
       if (!dragTarget || !dragTarget.parent || !app || getMode() !== 'move') return;
@@ -291,16 +271,9 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       sonicObject: VirtualSonicObject,
     ): void {
       console.log(`Instantancing...`);
-      // type VirtualSonicObject = {
-      //   name: string;
-      //   audioPath: string;
-      //   svgContext: GraphicsContext;
-      //   color: number;
-      // };
       const { audioPath, svgContext, color } = sonicObject;
       console.log(`Instantiating ${audioPath} at ${x}, ${y} (${color}).`);
       const objInstance = new Graphics();
-      // const color = saturatedColor(Math.random() * 360);
       colorizeMark(objInstance, svgContext, color);
 
       // Graphics has no `anchor` property: center using its geometry bounds.
@@ -310,7 +283,6 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       objInstance.scale.set(0.5);
       objInstance.eventMode = 'static';
       objInstance.cursor = 'pointer';
-      // Do not use blendMode='screen': it washes saturated colors out on light backgrounds.
 
       contexts.set(objInstance, svgContext);
       graphicsMap.add(objInstance);
@@ -357,13 +329,11 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
 
       if (getMode() === 'pencil') {
         console.log("Pencil click");
-        // if (svgContexts.length === 0) return;
-        // createSonicObject(x, y, context, withBasePath(`${audioFilesPath}${audioFile}`));
+        // Generate random index
         const randomIndex = Math.floor(Math.random() * sonicObjects.length);
         console.log(`Picked index ${randomIndex}`);
+        // instantiate sonicObject
         instantiateSonicObject(x, y, sonicObjects[randomIndex]);
-        // pull a random sonicObject
-        // pull it's associated svg
       } else if (getMode() === 'eraser') {
         console.log("Eraser click");
         eraseClosestSonicObject(x, y);
@@ -421,29 +391,12 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
         });
       });
       console.log('sonicObjects:', sonicObjects);
-      // svgContexts = await Promise.all(
-      //   selectedMarks.map((filename) =>
-      //     loadSafeSvgGraphicsContext(
-      //       withBasePath(`${marksPath}${encodeURIComponent(filename)}`)
-      //     )
-      //   ),
-      // );
     } catch (error) {
       console.error('Unable to load SVG marks:', error);
       return;
     }
 
     if (disposed) return;
-
-    // audioFiles.forEach((audioFile, index) => {
-    //   createSonicObject(
-    //     Math.floor(Math.random() * app!.screen.width),
-    //     // Keep the docked-at-bottom initial placement from the uploaded file.
-    //     app!.screen.height,
-    //     svgContexts[index % svgContexts.length],
-    //     withBasePath(`${audioFilesPath}${audioFile}`),
-    //   );
-    // });
 
     app.ticker.add(() => {
       updatePaperBg();
