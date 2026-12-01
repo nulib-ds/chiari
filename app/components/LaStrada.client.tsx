@@ -2265,13 +2265,14 @@ export default function LaStrada({
 
   /**
    * Share opens a dialog first, for a title and a note to leave with the variation,
-   * both optional, as they last were, over the link they make with it, shown as it
-   * will be copied. Copy puts them in the page's address with the variation, copies
-   * that link, closes the dialog, and the controls say so.
+   * both optional and both empty each time it opens, whatever the page's address or
+   * an earlier share left, over the link they make with it, shown as it will be
+   * copied. Copy puts them in the page's address with the variation, copies that
+   * link, closes the dialog, and the controls say so.
    */
   const openShare = () => {
     if (!ready || tip) return;
-    setDraft(words);
+    setDraft(NO_WORDS);
     shareDialog.current?.showModal();
   };
 
