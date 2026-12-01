@@ -122,6 +122,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   let disposed = false;
   let app: Application | null = null;
   let audio: AudioManager | null = null;
+  let resizeObserver: ResizeObserver | null = null;
 
   const unlockAudio = (): void => {
     void audio?.start().catch((error: unknown) => console.error('Unable to start audio:', error));
@@ -167,7 +168,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     },
     {
       "audioFile": "comedyclub",
-      "svg": "06",
+      "svg": "16", // Would be 06, but that SVG seems messed up.
       "color": "g"
     },
     {
@@ -241,6 +242,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
 
     // Hover effects: blur plus a name label.
     const hoverBlur = new BlurFilter({ strength: 5, quality: 4 });
+    const defaultBlur = new BlurFilter({ strength: 0.25, quality: 4 });
     const names = new WeakMap<Graphics, string>();
     let hovered: Graphics | null = null;
 
@@ -252,7 +254,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
         fontSize: 16,
         fontWeight: '600',
         fill: 0x2b2d35,
-        stroke: { color: 0xffffff, width: 4 },
+        stroke: { color: 0xffffff, width: 2 },
       },
     });
     nameLabel.anchor.set(0.5, 1);
@@ -286,7 +288,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     }
 
     function onHoverEnd(this: Graphics): void {
-      this.filters = null;
+      this.filters = [defaultBlur];
       if (hovered === this) hideLabel();
     }
     function onDragMove(event: FederatedPointerEvent): void {
@@ -337,6 +339,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       objInstance.eventMode = 'static';
       objInstance.cursor = 'pointer';
       objInstance.hitArea = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
+      objInstance.filters = [defaultBlur];
       names.set(objInstance, name);
 
       contexts.set(objInstance, svgContext);
@@ -411,16 +414,51 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     backgroundSprite.anchor.set(0.5);
     backgroundSprite.eventMode = 'none';
     app.stage.addChild(backgroundSprite);
+    // Axis labels, centered in the margin around the paper.
+    const axisStyle = {
+      fontFamily: 'sans-serif',
+      fontSize: 14,
+      fontWeight: '600',
+      letterSpacing: 2,
+      fill: 0x2b2d35,
+    } as const;
+
+    const volumeLabel = new Text({ text: '<--volume-->', style: axisStyle });
+    volumeLabel.anchor.set(0.5);
+    volumeLabel.rotation = -Math.PI / 2; // reads bottom to top
+    volumeLabel.eventMode = 'none';
+    app.stage.addChild(volumeLabel);
+
+    const pitchLabel = new Text({ text: '<--pitch-->', style: axisStyle });
+    pitchLabel.anchor.set(0.5);
+    pitchLabel.eventMode = 'none';
+    app.stage.addChild(pitchLabel);
 
     let backgroundScreenWidth = -1;
     let backgroundScreenHeight = -1;
     function updateBackground(): void {
       if (!app) return;
       const { width, height } = app.screen;
-      console.log(`Updating Background Image to ${width}x${height}`);
       if (width === backgroundScreenWidth && height === backgroundScreenHeight) return;
+      console.log(`Updating Background Image to ${width}x${height}`);
 
-      const backgroundMargin = 24;
+      const backgroundMargin = 48;
+      // Make the app's height follow the image's aspect ratio, keeping the width as it is.
+      const host = container.parentElement as HTMLElement; // the <section>
+      let lastFitWidth = -1;
+      function fitHeightToBackground(): void {
+        const width = container.clientWidth;
+        if (!app || width === 0 || width === lastFitWidth) return;
+        lastFitWidth = width;
+
+        const scale = (width - backgroundMargin * 2) / backgroundTexture.width;
+        host.style.height = `${Math.round(backgroundTexture.height * scale + backgroundMargin * 2)}px`;
+        app.resize(); // have Pixi re-read the container size now
+      }
+      fitHeightToBackground();
+
+      resizeObserver = new ResizeObserver(fitHeightToBackground);
+      resizeObserver.observe(container);
       // "Contain" scaling inside the margin: the whole image is visible, aspect ratio preserved.
       const availableWidth = Math.max(0, width - backgroundMargin * 2);
       const availableHeight = Math.max(0, height - backgroundMargin * 2);
@@ -428,6 +466,9 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       console.log(`backgroundTexture: ${backgroundTexture.width}x${backgroundTexture.height}, available ${availableWidth}x${availableHeight}`);
       backgroundSprite.scale.set(Math.min(availableWidth / backgroundTexture.width, availableHeight / backgroundTexture.height));
       backgroundSprite.position.set(width / 2, height / 2);
+      // Reposition Labels
+      volumeLabel.position.set(backgroundMargin / 2, height / 2);
+      pitchLabel.position.set(width / 2, height - backgroundMargin / 2);
       app.stage.hitArea = app.screen;
       backgroundScreenWidth = width;
       backgroundScreenHeight = height;
@@ -477,6 +518,8 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     container.removeEventListener('pointerdown', unlockAudio);
     audio?.dispose();
     audio = null;
+    resizeObserver?.disconnect();
+    resizeObserver = null;
     if (app) {
       app.destroy(true, { children: true });
       app = null;
