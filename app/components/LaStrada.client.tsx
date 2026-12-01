@@ -1,9 +1,8 @@
 import {withBasePath} from "@nulib/canopy/base-path";
-import {PanelGlyph, Split, SplitPane, Timeline, Tip, chaptersOf, initCloverI18n} from "./clover";
+import {PanelGlyph, Split, SplitPane, Timeline, chaptersOf, initCloverI18n} from "./clover";
 import React, {useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {
   annotationPage,
-  arrangement,
   arrangementId,
   between,
   cell,
@@ -36,8 +35,10 @@ import type {Performance, Piece, Places, Score, Takes, Words} from "./la-strada/
 
 /**
  * La strada (Giuseppe Chiari, 1964) as something to play with. The typescript
- * is shown whole; on Clear its actions fall off the sheet, and the visitor
- * puts them back anywhere, in whatever order, then has them performed.
+ * is shown whole; on Clear its actions go off the sheet into a tray beside it, at
+ * the head of the Actions panel, and the visitor puts them back anywhere, in
+ * whatever order, then has them performed. A line can be taken off the sheet by
+ * hand too: carried off it, or with Delete.
  *
  * Everything comes from a IIIF Presentation 3 manifest (see
  * app/scripts/la-strada): canvas 1 is the sheet, canvas 2 the same sheet with
@@ -51,7 +52,7 @@ import type {Performance, Piece, Places, Score, Takes, Words} from "./la-strada/
  * of those times. The original order is the order of the manifest's own times.
  * Original and Variation show the score as typed or the sheet as arranged, one or
  * the other, as tabs do, the arrangement kept while the original is compared with
- * it; Reset puts every action back where it was typed, Clear lets them fall, and
+ * it; Reset puts every action back where it was typed, Clear takes them all off, and
  * Shuffle lays them on the sheet at random and plays them, saying Stop while it
  * does. Play, on the bar, plays whichever sheet is shown.
  * The annotation's Sound bodies are what is performed, one after another, and a
@@ -91,7 +92,7 @@ import type {Performance, Piece, Places, Score, Takes, Words} from "./la-strada/
  * recordings one after another as one. While a slip is carried the bar already
  * shows the chapters of the playthrough as it would be, the slip's own marked
  * out, so where it would land is seen before it is put down. Only what stands on
- * the sheet is in the playthrough and on the bar: an action on the floor is in
+ * the sheet is in the playthrough and on the bar: an action in the tray is in
  * neither, and with the sheet clear the bar is empty.
  *
  * Every arrangement is also a variation, a few characters that say where each
@@ -123,13 +124,16 @@ const LABELS = {
   variation: "Variation",
   reset: "Reset",
   shuffle: "Shuffle",
-  /** What each of the four says of itself under the pointer. */
+  /** The menu that drops down under Variation, holding Reset, Clear and Shuffle: its button's name. */
+  variationMenu: "Variation options",
+  /** What Original and Variation say of themselves under the pointer, and the menu's
+   * items under their names. */
   originalTitle: "The score as it was typed",
   variationTitle: "The sheet as it has been arranged",
   /** What a screen reader calls Original and Variation together. */
   compare: "Compare",
   resetTitle: "Put every action back where it was typed",
-  clearTitle: "Let the actions fall off the sheet",
+  clearTitle: "Take every action off the sheet, into the panel beside it",
   shuffleTitle: "Lay the actions on the sheet in a random order, and play them",
   share: "Share",
   shareTitle: "Share a link to the sheet as it stands",
@@ -142,6 +146,13 @@ const LABELS = {
   linkLabel: "Link to share",
   cancel: "Cancel",
   sharedNote: "Shared note",
+  /**
+   * The locale (a BCP 47 tag) the day a variation was shared is written in, at the
+   * head of its shared note, as it was typed at the head of a letter in the 1960s:
+   * "May 14, 1964" in en-US, "14 maggio 1964" in it-IT. Named in full, region and
+   * all, so it is not left to how a browser reads a bare language.
+   */
+  dateLocale: "en-US",
   dismissNote: "Dismiss the shared note",
   /**
    * The chapters panel, named as Chiari names what is on the sheet ("All these
@@ -149,11 +160,13 @@ const LABELS = {
    */
   actions: "Actions",
   noActions: "Nothing on the sheet to play.",
-  intro: "Drag a line, or move it with the arrow keys.",
-  fallen: "Drag them onto the sheet, then press play.",
+  /** The tray, at the head of the Actions panel: what is off the sheet, and how to put a line back. */
+  offSheet: "Off the sheet",
+  trayHint: "Press Enter to put it back on the sheet, or drag it there.",
+  intro: "Drag a line, or move it with the arrow keys. Delete takes it off the sheet.",
+  fallen: "They are off the sheet, in the panel beside it. Drag them onto the sheet, or press Enter on one, then press play.",
   arranged: "In a new order. Move them as you like.",
   by: "by",
-  source: "Source",
   rights: "Rights",
   copy: "Copy",
   failed: "The score could not be loaded.",
@@ -167,11 +180,8 @@ type Mode = "original" | "fallen" | "shuffled";
 
 type Phase = "intact" | "falling" | "free" | "rising" | "shuffling";
 
-/**
- * Room under the sheet for the fallen actions until the score is read and its
- * own is measured (`floorFor`).
- */
-const FLOOR = 62;
+/** A place in page-width units on the board, as a slip's or a tray card's top left. */
+type At = {x: number; y: number};
 
 // ---------------------------------------------------------------------------
 // Sounds
@@ -343,31 +353,52 @@ function shuffled<T>(items: T[]): T[] {
 }
 
 /**
- * Room under the sheet for whatever falls: as deep as the deepest of many
- * scatterings, so the board almost never has to grow when the actions fall,
- * and is no deeper than they need while the sheet is whole.
+ * Every action off the sheet, in no order: into the tray, beside the sheet. Each is
+ * given a place past the sheet's foot, as `arrangement` counts off the sheet (and as
+ * a variation lays out what it leaves off), and goes in the order of its `z`, the
+ * newest first in the tray.
  */
-function floorFor(score: Score): number {
-  let deepest = 0;
-  for (let i = 0; i < 400; i++) deepest = Math.max(deepest, rows(score, shuffled(score.actions)).floor);
-  return deepest;
-}
-
-/** Strew the actions over the floor in rows, in no order, as upright as they were typed. */
-function scatter(score: Score, z: number): {places: Places; floor: number} {
+function scatter(score: Score, z: number): Places {
   const places: Places = {};
-  const laid = rows(score, shuffled(score.actions));
-  for (const {p, x, y} of laid.at) {
+  for (const {p, x, y} of rows(score, shuffled(score.actions)).at) {
     places[p.id] = {
-      x: x + between(0, 1.2),
-      y: y + between(0, 0.8),
+      x,
+      y,
       z: z++,
-      // The lower the line sat on the sheet, the sooner it lets go.
-      delay: (1 - p.y / score.pageH) * 700 + between(0, 500),
-      dur: between(900, 1300),
+      // The lower the line sat on the sheet, the sooner it goes.
+      delay: (1 - p.y / score.pageH) * 600 + between(0, 400),
+      dur: between(650, 900),
     };
   }
-  return {places, floor: laid.floor};
+  return places;
+}
+
+/** Whether an action stands off the sheet, its middle past the sheet's edges, as `arrangement` has it: in the tray. */
+const offSheet = (score: Score, piece: Piece, at: At) => {
+  const x = at.x + piece.w / 2;
+  const y = at.y + piece.h / 2;
+  return x < 0 || x > 100 || y < 0 || y > score.pageH;
+};
+
+/**
+ * Where the tip's foot rests, in page widths: on the foot of the line typed last above
+ * its action, if that is within three lines of it, so that the tip lines up with the
+ * lines beside it (on the sheet as typed, "Noises of the people living in the floor
+ * above"), a line or so over its action. Null with none so near, and the tip stands
+ * just over its action.
+ */
+function footAbove(score: Score, places: Places, piece: Piece): number | null {
+  const at = places[piece.id];
+  if (!at) return null;
+  let foot = -Infinity;
+  for (const p of [...score.actions, ...score.frame]) {
+    if (p.id === piece.id) continue;
+    const where = places[p.id] ?? p;
+    if (offSheet(score, p, where)) continue;
+    const bottom = where.y + p.h;
+    if (bottom <= at.y + 0.01 && bottom > foot) foot = bottom;
+  }
+  return foot > -Infinity && at.y - foot <= 3 * score.grid.line ? foot : null;
 }
 
 /**
@@ -543,8 +574,8 @@ function runOn(exhibit: HTMLElement | null, rail: number): number {
  * Whether the marker's line from the seek bar can arrive at `foot`, the foot of an
  * action (in the window's pixels), whose typed lines are `line` pixels apart. Only
  * while its last line is in sight, under the controls that stay at the window's top:
- * scrolled out of sight above them, the line would run on up the window, over the
- * floor and the page's foot, to nothing to be seen. Nor while it stands close over the
+ * scrolled out of sight above them, the line would run on up the window, to nothing
+ * to be seen. Nor while it stands close over the
  * bar, or under it, where the line would have no room to rise and would only run
  * sideways across the type between.
  */
@@ -643,8 +674,11 @@ const ADDRESS_MS = 250;
 /** The variation the page was opened on, if any: null with none in the address. */
 const askedFor = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(PARAM));
 
-/** The words the page was opened with, if any: a title and a note, from `?title=` and `?note=`. */
-const NO_WORDS: Words = {title: "", note: ""};
+/**
+ * The words the page was opened with, if any: a title and a note, from `?title=` and
+ * `?note=`, and the day they were shared, from `?date=`.
+ */
+const NO_WORDS: Words = {title: "", note: "", date: ""};
 const wordsAsked = (): Words => (typeof window === "undefined" ? NO_WORDS : wordsOf(new URLSearchParams(window.location.search)));
 
 /** An address's query, with a variation and words in it, or with none, keeping whatever else it has. */
@@ -653,7 +687,28 @@ function withVariation(params: URLSearchParams, variation: string | null, words:
   put(PARAM, variation);
   put("title", words.title);
   put("note", words.note);
+  put("date", words.date ?? "");
   return params;
+}
+
+/** Today, as the sharer's own calendar has it: YYYY-MM-DD. */
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
+/**
+ * A day as it was typed at the head of a letter in the 1960s, in the page's locale
+ * (`dateLocale`): "14 maggio 1964", "May 14, 1964". Written as the calendar date it
+ * is, whatever the reader's time zone.
+ */
+function dated(date: string, locale: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  try {
+    return new Intl.DateTimeFormat(locale, {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}).format(Date.UTC(year, month - 1, day));
+  } catch {
+    return date;
+  }
 }
 
 /**
@@ -727,26 +782,24 @@ const AS_MADE = "La strada, in the order made";
 /** A time on the bar, in whole seconds, as minutes and seconds: 7:05. */
 const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-/**
- * The seek bar lies along the sheet's foot, between the sheet and the floor, so the
- * floor is drawn a bar's height lower than its places say: how tall the bar is, in
- * pixels, and whether a slip `h` deep at `y` lies on the floor, its middle past the
- * sheet's foot, as `arrangement` has it.
- */
-const barOf = (exhibit: HTMLElement | null) => exhibit?.querySelector(".fx-strada__foot")?.getBoundingClientRect().height ?? 0;
-const floored = (score: Score, y: number, h: number) => y + h / 2 > score.pageH;
 
 /** Whether the visitor has asked for less motion. */
 const motionless = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** How the chapters panel slides, and the sheet with it: how long, and how it eases. */
+const SLIDE_MS = 260;
+const SLIDE_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+
 /**
- * The chapters panel sliding out from the window's end, or back. The sheet makes room
- * for it at once, in one layout, rather than as it comes: drawn again at every width
+ * The chapters panel sliding out from the window's end, or back. The sheet takes its
+ * new width in one layout rather than as the panel comes: drawn again at every width
  * on the way, the scan and its twenty-five slips would make every frame of the slide
- * a slow one. So only the panel moves, by a transform, which costs a frame nothing.
- * Under reduced motion it is there, or gone, at once. `done` follows either way, once,
- * and never waits on the animation: a browser holds animations back in a page it is
- * not showing, and the panel would be left half closed until it showed it again.
+ * a slow one. So the panel moves by a transform, and the sheet is scaled by one from
+ * the width it had to the width it has, paper and type as one picture (`scaleSheet`),
+ * its end going with the panel's edge; neither costs a frame anything. Under reduced
+ * motion it is there, or gone, at once. `done` follows either way, once, and never
+ * waits on the animation: a browser holds animations back in a page it is not
+ * showing, and the panel would be left half closed until it showed it again.
  */
 function slide(pane: HTMLElement | null, opening: boolean, done?: () => void) {
   let over = false;
@@ -760,11 +813,30 @@ function slide(pane: HTMLElement | null, opening: boolean, done?: () => void) {
     {transform: "translateX(100%)", opacity: 0},
     {transform: "none", opacity: 1},
   ];
-  const run = pane.animate(opening ? frames : [...frames].reverse(), {duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)"});
+  const run = pane.animate(opening ? frames : [...frames].reverse(), {duration: SLIDE_MS, easing: SLIDE_EASE});
   run.onfinish = finish;
   run.oncancel = finish;
   window.setTimeout(finish, 400);
 }
+
+/**
+ * The sheet scaled, as one picture, from one width to another as the panel slides:
+ * from as wide as `from` to as it is laid out, or (`to`) from as it is laid out to as
+ * wide as `to`, held there until let go. Anchored at its top left, its end keeps to the
+ * panel's edge all the way, both easing alike. Not under reduced motion, nor in a page
+ * not shown.
+ */
+function scaleSheet(sheet: HTMLElement | null, widths: {from?: number; to?: number}): Animation | null {
+  if (!sheet || motionless() || typeof sheet.animate !== "function" || document.visibilityState === "hidden") return null;
+  const laid = laidWidth(sheet);
+  const from = (widths.from ?? laid) / laid;
+  const to = (widths.to ?? laid) / laid;
+  if (!laid || Math.abs(from - to) < 0.001) return null;
+  return sheet.animate([{transform: `scale(${from})`}, {transform: `scale(${to})`}], {duration: SLIDE_MS, easing: SLIDE_EASE, fill: "forwards"});
+}
+
+/** The sheet's width as it is laid out, to the fraction of a pixel, whatever scales it meanwhile. */
+const laidWidth = (sheet: HTMLElement) => parseFloat(getComputedStyle(sheet).width) || 0;
 
 /**
  * The page's language, as Canopy sets it on <html> for each locale. Clover's
@@ -802,7 +874,6 @@ export default function LaStrada({
   const [failed, setFailed] = useState(false);
   const [phase, setPhase] = useState<Phase>("intact");
   const [places, setPlaces] = useState<Places>({});
-  const [floor, setFloor] = useState(FLOOR);
   const [lifted, setLifted] = useState<string | null>(null);
   // The take each part with several has in the performance: another after each
   // performance, so that none repeats itself.
@@ -866,12 +937,42 @@ export default function LaStrada({
   const [notice, setNotice] = useState<string | null>(null);
   // The words left with the variation, a title and a note, both optional: from the
   // address the page was opened on, and from whoever shares it here (the Share dialog).
+  // Shown, as the shared note, only as they came with the address: to whoever opens a
+  // link someone shared, not to the one who has just shared it, whose words go into
+  // the link and the address and stay out of sight.
   const [words, setWords] = useState<Words>(wordsAsked);
+  const [received, setReceived] = useState(true);
   const shareDialog = useRef<HTMLDialogElement>(null);
   const shareButton = useRef<HTMLButtonElement>(null);
   const shareField = useRef<HTMLInputElement>(null);
+  // Variation's menu, dropping down under it in the header: what makes a variation of
+  // the sheet below, or lets it go (Reset, Clear, Shuffle). Open or not; where focus
+  // goes in it as it opens (its first item, or from ArrowUp its last); and its button,
+  // which focus comes back to as it closes.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuFrom = useRef<"first" | "last">("first");
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuList = useRef<HTMLDivElement>(null);
+  const menuItems = () => [...(menuList.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    const items = menuItems();
+    (menuFrom.current === "last" ? items[items.length - 1] : items[0])?.focus();
+    // A press anywhere else, Variation beside it too, closes it, leaving focus where the
+    // press puts it.
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.(".fx-strada__menu-button, .fx-strada__menu-list")) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [menuOpen]);
   // The chapters panel, beside the sheet: open or not, and the parts of it handled here.
-  const [chaptersOpen, setChaptersOpen] = useState(false);
+  // Out from the start wherever it stands beside the sheet (a window wider than 64rem,
+  // app/styles/la-strada.css); in a narrower one, where it would lie over the sheet,
+  // only when asked for.
+  const [chaptersOpen, setChaptersOpen] = useState(
+    () => typeof window !== "undefined" && !!window.matchMedia?.("(min-width: 64.0625rem)").matches,
+  );
   const chaptersPane = useRef<HTMLElement>(null);
   const chaptersList = useRef<HTMLElement>(null);
   const chaptersButton = useRef<HTMLButtonElement>(null);
@@ -881,10 +982,36 @@ export default function LaStrada({
   const focusChapters = useRef(false);
   // While it slides back, a press waits for it to have gone.
   const closingChapters = useRef(false);
-  // The sheet as the scan is, without the floor under it: the chapters pane, and the
-  // button over the sheet, stand as tall as it (--fx-strada-sheet-h, la-strada.css).
+  // The sheet's width as the panel was asked out, to scale it from as the panel comes;
+  // and the sheet's scaling as the panel goes, let go of once the sheet is laid out at
+  // the width it was growing to.
+  const sheetFrom = useRef<number | null>(null);
+  const sheetGrow = useRef<Animation | null>(null);
+  // As the sheet's width changes, its lines go with the paper, at once, rather than in
+  // their own short step after it (data-resizing, la-strada.css), for the next two
+  // frames: their places are in page widths, which the width changes. Not while they are
+  // on their way somewhere or carried, when that is theirs to do.
+  const holdFrame = useRef(0);
+  const holdLines = () => {
+    const exhibit = section.current;
+    if (!exhibit) return;
+    const settled = exhibit.dataset.phase === "free" || exhibit.dataset.phase === "intact";
+    if (!settled || exhibit.querySelector(".fx-slip:is([data-flying], [data-launch], .is-lifted)")) return;
+    exhibit.setAttribute("data-resizing", "");
+    // Taken up now, so that no line already setting off goes on.
+    void getComputedStyle(exhibit.querySelector(".fx-slip") ?? exhibit).left;
+    cancelAnimationFrame(holdFrame.current);
+    holdFrame.current = requestAnimationFrame(() => {
+      holdFrame.current = requestAnimationFrame(() => exhibit.removeAttribute("data-resizing"));
+    });
+  };
+  // The sheet as the scan is: the chapters pane stands as tall as it
+  // (--fx-strada-sheet-h, la-strada.css).
   const stage = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Words>(NO_WORDS);
+  // The link to copy by hand, the day it is shared in it, where the browser has no
+  // clipboard to give it to; until then the dialog's link is remade as it is typed.
+  const [byHand, setByHand] = useState<string | null>(null);
   const uid = useId();
 
   // The tip, shown each time the page is opened, over its action on the sheet, until
@@ -903,20 +1030,36 @@ export default function LaStrada({
   const tipDots = useRef<SVGPathElement>(null);
   const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
+  // Where the tip's box is cut off: at the top of the seek bar's black, under which the
+  // tip itself goes as the sheet scrolls.
+  const tipClip = useRef<SVGRectElement>(null);
   const dismissTip = () => setTip(false);
-  // While the tip is up, a faded copy of its action shows every few seconds how a line
-  // is moved; closing the tip stops it (WCAG 2.2.2). `demoPlace` is where the copy
-  // stands on its way, whenever that puts the action somewhere else in the order: the
-  // seek bar then shows the order as it would be, as it does while a slip is carried,
-  // changing as the copy passes other lines.
+  // While the tip is up, its action itself shows over and over how a line is moved,
+  // lifting off the paper and going to the margin, then back in its place to go again;
+  // closing the tip stops it (WCAG 2.2.2). The seek bar stays as the sheet is
+  // meanwhile: its blue chapter, where the dotted line starts, does not move.
   const demo = tip;
-  const [demoPlace, setDemoPlace] = useState<{x: number; y: number} | null>(null);
-  const demoCache = useRef<{key: string; chapters: any[]} | null>(null);
+  // Where the demonstration had the line as the tip was closed: it goes home from there
+  // rather than jumping (the effect below).
+  const demoWas = useRef<{id: string; translate: string; transform: string; paper: string; ink: string} | null>(null);
+  const catchDemo = () => {
+    const slip = board.current?.querySelector<HTMLElement>(".fx-slip.is-demo");
+    if (!slip) return;
+    const style = getComputedStyle(slip);
+    demoWas.current = {
+      id: slip.dataset.action!,
+      translate: style.translate,
+      transform: style.transform,
+      paper: getComputedStyle(slip, "::before").opacity,
+      ink: getComputedStyle(slip, "::after").opacity,
+    };
+  };
   // Closed from the keyboard, focus would be left on nothing: it goes on to the sheet's
   // first line, which is what the tip is about, once the sheet is let go (below).
   const focusAfterTip = useRef(false);
   const closeTip = (keyed: boolean) => {
     focusAfterTip.current = keyed;
+    catchDemo();
     dismissTip();
   };
 
@@ -931,10 +1074,28 @@ export default function LaStrada({
   const controls = useRef<HTMLDivElement>(null);
   const session = useRef(new Date().toISOString().replace(/\D/g, "").slice(0, 14));
   const board = useRef<HTMLDivElement>(null);
-  // A press on a slip: where it started, where the pointer is, whether it has moved, and
-  // whether the slip is held fast (on the sheet as typed, which is only to be heard).
-  // `dx` is in page-width units, `dy` in pixels from the slip's top as it is drawn (a bar lower on the floor).
-  const drag = useRef<{id: string; dx: number; dy: number; x: number; y: number; from: number[]; moved: boolean} | null>(null);
+  // A press on a slip, or on its card in the tray (`tray`): where it started, where the
+  // pointer is, and whether it has moved. `dx` is in page-width units, `dy` in pixels
+  // from the slip's top.
+  const drag = useRef<{id: string; dx: number; dy: number; x: number; y: number; from: number[]; moved: boolean; tray?: boolean} | null>(
+    null,
+  );
+  // A card carried out of the tray is not pressed as well, as the click that follows
+  // the drag would have it.
+  const carried = useRef(false);
+  // The tray's list, and what is to have focus once it is drawn: a card, sent off the
+  // sheet from the keyboard, or a slip, put back on it.
+  const tray = useRef<HTMLUListElement>(null);
+  const focusNext = useRef<{card?: string; slip?: string} | null>(null);
+  // Lines going between the sheet and the tray, as they go: where everything stood
+  // (`before`), where the cards stood in the tray as it began, for those coming out of
+  // it (`launch`), and where their cards stand now, for those going into it (`land`).
+  const [before, setBefore] = useState<Places | null>(null);
+  const [launch, setLaunch] = useState<Record<string, At> | null>(null);
+  const [land, setLand] = useState<Record<string, At> | null>(null);
+  // The panel opened for lines going into its tray opens at once, without sliding, so
+  // their cards are where they are to land.
+  const openAtOnce = useRef(false);
   const top = useRef(100);
   // An action being heard alone.
   const current = useRef<Playing | null>(null);
@@ -964,7 +1125,6 @@ export default function LaStrada({
         const shared = decodeVariation(next, asked);
         const sharing = !!shared && !isOriginal(next, shared);
         setScore(next);
-        setFloor(floorFor(next));
         setPlaces(sharing ? shared : origin(next));
         setTakes(draw(next));
         if (sharing) {
@@ -1218,38 +1378,56 @@ export default function LaStrada({
     return () => window.clearTimeout(timer);
   }, [made, lifted, words]);
 
-  // How tall the sheet stands, and the floor under the bar below it: the sheet's width,
-  // which the chapters pane and the window decide, times the scan's own proportion and
-  // the floor's depth (--fx-strada-sheet-h, --fx-strada-floor-h, la-strada.css).
+  // How tall the sheet stands: the sheet's width, which the chapters pane and the
+  // window decide, times the scan's own proportion (--fx-strada-sheet-h, la-strada.css).
+  // As that width changes, by the window, its lines are held to the paper (`holdLines`),
+  // before the page is drawn; the panel holds them before it changes the width itself.
   useLayoutEffect(() => {
     const sheet = stage.current;
     const exhibit = section.current;
     if (!sheet || !exhibit || !score) return;
-    // Its width to the fraction of a pixel, as the scan is drawn at, not rounded.
+    let was = 0;
+    // Its width to the fraction of a pixel, as the scan is drawn at, not rounded, and as
+    // it is laid out, whatever scales it as the panel slides.
     const tell = () => {
-      const unit = sheet.getBoundingClientRect().width / 100;
-      exhibit.style.setProperty("--fx-strada-sheet-h", `${unit * score.pageH}px`);
-      exhibit.style.setProperty("--fx-strada-floor-h", `${unit * floor}px`);
+      const width = laidWidth(sheet);
+      exhibit.style.setProperty("--fx-strada-sheet-h", `${(width / 100) * score.pageH}px`);
+      if (was && Math.abs(width - was) > 0.5) holdLines();
+      was = width;
     };
     tell();
     const watch = new ResizeObserver(tell);
     watch.observe(sheet);
-    return () => watch.disconnect();
-  }, [score, floor]);
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(holdFrame.current);
+    };
+  }, [score]);
 
   // Opened, the panel slides out; opened from the keyboard, focus goes into it, to the
-  // chapter playing or else the first, since the sheet's lines come between its button
-  // and it in the order of the page.
+  // chapter playing or else the first (with nothing on the sheet, the words saying
+  // so), since the sheet's lines come between its button and it in the order of the
+  // page.
   useLayoutEffect(() => {
+    const from = sheetFrom.current;
+    sheetFrom.current = null;
     if (!chaptersOpen) return;
-    slide(chaptersPane.current, true);
+    if (openAtOnce.current) openAtOnce.current = false;
+    else {
+      slide(chaptersPane.current, true);
+      // From as wide as it was, the sheet narrows as the panel comes.
+      if (from) {
+        const run = scaleSheet(stage.current, {from});
+        if (run) run.onfinish = () => run.cancel();
+      }
+    }
     if (!focusChapters.current) return;
     focusChapters.current = false;
     const list = chaptersList.current;
     const to =
       list?.querySelector<HTMLElement>('[aria-current="true"]') ??
       list?.querySelector<HTMLElement>(".clover-contents-button") ??
-      list?.querySelector<HTMLElement>(".fx-strada__chapters-heading");
+      list?.querySelector<HTMLElement>(".fx-strada__chapters-empty");
     to?.focus({preventScroll: true});
   }, [chaptersOpen]);
 
@@ -1411,8 +1589,9 @@ export default function LaStrada({
     []
   );
 
-  // While a slip is held, follow the pointer, and scroll when it nears the
-  // edge: the sheet is taller than the window, and the floor is further down.
+  // While a slip is held, follow the pointer wherever it goes, over the panel too, and
+  // scroll when it nears the edge: the sheet is taller than the window. Where it is let
+  // go decides where it goes (`drop`).
   useEffect(() => {
     if (!lifted || !score || !board.current) return;
     const piece = score.actions.find((p) => p.id === lifted)!;
@@ -1425,20 +1604,79 @@ export default function LaStrada({
         else if (d.y > window.innerHeight - edge) window.scrollBy(0, Math.min(28, 2 + (d.y - (window.innerHeight - edge)) / 3));
         const rect = board.current!.getBoundingClientRect();
         const unit = rect.width / 100;
-        // Drawn with its top here, it stands here: on the sheet as drawn, on the floor a
-        // bar higher, and while it is over the bar, just past the sheet's foot.
-        const drawn = d.y - rect.top - d.dy;
-        const sheetY = drawn / unit;
-        const y = floored(score, sheetY, piece.h)
-          ? Math.max((drawn - barOf(section.current)) / unit, score.pageH - piece.h / 2 + 1e-3)
-          : sheetY;
-        move(piece, (d.x - rect.left) / unit - d.dx, y);
+        const x = (d.x - rect.left) / unit - d.dx;
+        const y = (d.y - rect.top - d.dy) / unit;
+        setPlaces((prev) => ({...prev, [piece.id]: {...prev[piece.id], x, y}}));
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [lifted, score, floor]);
+  }, [lifted, score]);
+
+  // Where the cards in the tray stand, in page-width units on the board: where a line
+  // going into it lands, and where one coming out of it sets off from. A card scrolled
+  // out of sight in the panel is taken to be at the edge of what is in sight of it, so
+  // the line still goes into the panel, or comes out of it, where it is seen. None
+  // while the panel is closed.
+  const cardsAt = useCallback(() => {
+    const out: Record<string, At> = {};
+    const sheet = board.current?.getBoundingClientRect();
+    const list = chaptersList.current?.getBoundingClientRect();
+    if (!sheet || !tray.current || !list) return out;
+    const unit = sheet.width / 100;
+    const top = Math.max(list.top, 0);
+    const bottom = Math.min(list.bottom, window.innerHeight);
+    for (const card of tray.current.querySelectorAll<HTMLElement>("[data-card]")) {
+      const r = card.getBoundingClientRect();
+      if (!r.width) continue;
+      const y = Math.min(Math.max(r.top, top), Math.max(top, bottom - r.height));
+      out[card.dataset.card!] = {x: (r.left - sheet.left) / unit, y: (y - sheet.top) / unit};
+    }
+    return out;
+  }, []);
+
+  // As lines go between the sheet and the tray: drawn first where they set off from (a
+  // card's place, for those coming out of the tray, or where they stood, for those going
+  // into it), then given where they go, the cards of those going in being drawn by now.
+  useLayoutEffect(() => {
+    if (!before || !score) return;
+    // The slips as they set off, for their moves to start from.
+    board.current?.getBoundingClientRect();
+    const cards = cardsAt();
+    const going: Record<string, At> = {};
+    for (const p of score.actions) {
+      if (!offSheet(score, p, before[p.id]) && offSheet(score, p, places[p.id]) && cards[p.id]) going[p.id] = cards[p.id];
+    }
+    setLaunch(null);
+    setLand(going);
+  }, [before]);
+
+  // Once the sheet settles from moving, no line is on its way anywhere. Not as it goes
+  // from as typed to free, which a line sent off from the sheet as typed does, on its
+  // way into the tray.
+  const phaseWas = useRef(phase);
+  useEffect(() => {
+    const was = phaseWas.current;
+    phaseWas.current = phase;
+    const settled = (p: Phase) => p === "free" || p === "intact";
+    if (!settled(phase) || settled(was)) return;
+    setBefore(null);
+    setLand(null);
+    setLaunch(null);
+  }, [phase]);
+
+  // Focus goes on to a card sent into the tray from the keyboard, or to a slip put back
+  // on the sheet from its card, once it is drawn.
+  useLayoutEffect(() => {
+    const next = focusNext.current;
+    if (!next) return;
+    focusNext.current = null;
+    const to = next.card
+      ? tray.current?.querySelector<HTMLElement>(`[data-card="${next.card}"]`)
+      : board.current?.querySelector<HTMLElement>(`[data-action="${next.slip}"]`);
+    to?.focus({preventScroll: !next.card});
+  }, [places]);
 
   useEffect(() => {
     const resize = () => setResized((n) => n + 1);
@@ -1462,7 +1700,6 @@ export default function LaStrada({
     if (!score || (!pointed && !held) || !sketch.current || !board.current) return void paint(null);
     const paper = board.current;
     const drawing = sketch.current;
-    type At = {x: number; y: number};
     const drawAt = (where: (piece: Piece) => At) => {
       const box = drawing.getBoundingClientRect();
       const sheet = paper.getBoundingClientRect();
@@ -1524,11 +1761,7 @@ export default function LaStrada({
     };
     // A slip nudged by the keys slides to its new place (left and top, 140ms): the
     // marker goes with it, drawn each frame from where the slip stands on the way.
-    const placed = (piece: Piece): At => {
-      const at = places[piece.id];
-      if (!floored(score, at.y, piece.h)) return at;
-      return {x: at.x, y: at.y + barOf(section.current) / (paper.getBoundingClientRect().width / 100)};
-    };
+    const placed = (piece: Piece): At => places[piece.id];
     const standing = (piece: Piece): At => {
       const slip = paper.querySelector<HTMLElement>(`[data-action="${piece.id}"]`);
       if (!slip) return placed(piece);
@@ -1575,20 +1808,39 @@ export default function LaStrada({
       if (e.key !== "Escape") return;
       e.preventDefault();
       focusAfterTip.current = true;
+      catchDemo();
       setTip(false);
     };
     exhibit.addEventListener("keydown", escape);
     return () => exhibit.removeEventListener("keydown", escape);
   }, [tip, score]);
 
-  // Once the tip goes, the bar shows the sheet as it is again, and, closed from the
-  // keyboard, focus goes on to the sheet's first line, now that it can have it.
+  // Once the tip goes, closed from the keyboard, focus goes on to the sheet's first
+  // line, now that it can have it.
   useEffect(() => {
     if (tip) return;
-    setDemoPlace(null);
     if (focusAfterTip.current) {
       focusAfterTip.current = false;
       board.current?.querySelector<HTMLElement>(".fx-slip")?.focus();
+    }
+  }, [tip]);
+
+  // Closed while the demonstration had its line away, the line goes home from where it
+  // was, in a third of a second, and takes its paper again as it arrives.
+  useLayoutEffect(() => {
+    const was = demoWas.current;
+    if (tip || !was) return;
+    demoWas.current = null;
+    const slip = board.current?.querySelector<HTMLElement>(`[data-action="${was.id}"]`);
+    if (!slip || motionless() || typeof slip.animate !== "function") return;
+    if (was.translate === "none" && was.transform === "none") return;
+    const timing = {duration: 320, easing: "cubic-bezier(0.2, 0, 0.2, 1)"};
+    slip.animate([{translate: was.translate, transform: was.transform}, {translate: "0px 0px", transform: "none"}], timing);
+    try {
+      slip.animate([{opacity: was.paper}, {opacity: was.paper, offset: 0.7}, {opacity: 1}], {...timing, pseudoElement: "::before"});
+      slip.animate([{opacity: was.ink}, {opacity: was.ink, offset: 0.7}, {opacity: 0}], {...timing, pseudoElement: "::after"});
+    } catch {
+      // A browser that cannot animate the slip's layers puts its paper back at once.
     }
   }, [tip]);
 
@@ -1605,9 +1857,6 @@ export default function LaStrada({
     const pop = tipBox.current;
     const sheet = board.current;
     const slip = sheet.querySelector<HTMLElement>(`[data-action="${tipped.id}"]`);
-    // The action's place in the order as it stands, and as the copy last had it.
-    const homeRank = places[tipped.id] ? arrangement(score, places).indexOf(tipped) : -1;
-    let ranked = homeRank;
     const draw = () => {
       const drawing = tipDrawing.current;
       if (!drawing) return;
@@ -1626,10 +1875,16 @@ export default function LaStrada({
       const ink = Math.max(3, 0.3 * line);
       // The box stands a little out from the tip.
       const out = ink * 0.8;
+      // Where the action stands, which the demonstration does not change.
+      const home = places[tipped.id];
+      const unit = paper.width / 100;
       // Over its action if the sheet has room for it there, as it has in any window
-      // but a narrow one; otherwise just under it, where the dotted line comes to it
-      // instead, so that it never stands off the sheet over the credit.
-      if (typed) pop.toggleAttribute("data-under", typed.top - paper.top < pop.offsetHeight + 16 + 2 * out);
+      // but a narrow one, its box's foot on the foot of the line typed last above the
+      // action (`footAbove`); otherwise just under it, where the dotted line comes to
+      // it instead, so that it never stands off the sheet over the credit.
+      const foot = home ? footAbove(score, places, tipped) : null;
+      const lift = home && foot !== null ? (home.y - foot) * unit + out : 16;
+      if (home) pop.toggleAttribute("data-under", home.y * unit < pop.offsetHeight + lift + 2 * out);
       const under = pop.hasAttribute("data-under");
       const r = local(pop.getBoundingClientRect());
       const hand = seeded("La strada, the tip");
@@ -1647,9 +1902,9 @@ export default function LaStrada({
       // blue, to arrive under the middle of its last line as the pink line does, a
       // little under its foot. None while the action is off the sheet (it has no
       // chapter), out of sight above, or close over the bar or under it, where the pink
-      // line has none either (`reachable`). While the demonstration's copy shows, the
-      // line follows it all the way, from the chapter wherever the bar then has it, and
-      // goes while the copy is out of sight.
+      // line has none either (`reachable`). While the demonstration has the action away,
+      // the line follows it all the way from the chapter, which stays where it is, and
+      // goes while the action is out of sight.
       const exhibit = section.current;
       const lit = exhibit?.hasAttribute("data-tip-marked")
         ? exhibit.querySelector(".fx-strada__player .clover-canvas-transport-chapter-span")?.getBoundingClientRect()
@@ -1663,32 +1918,16 @@ export default function LaStrada({
           : seek && along !== null
             ? [seek.left + seek.width * along, seek.top + seek.height / 2]
             : null;
-      // Where the copy is on its way: how far its two layers have taken it, as they
-      // now stand (app/styles/la-strada.css).
-      const ghost = sheet.querySelector<HTMLElement>(".fx-strada__ghost");
-      const across = ghost?.firstElementChild as HTMLElement | null;
-      const shift: Point | null =
-        ghost && across && +getComputedStyle(ghost).opacity > 0.05
-          ? [parseFloat(getComputedStyle(across).translate) || 0, parseFloat(getComputedStyle(across, "::after").translate.split(" ")[1] ?? "") || 0]
-          : null;
-      // Where that puts the action in the order: when it is somewhere else than it is,
-      // the bar is given the order as it would be, once each time that changes.
-      const home = places[tipped.id];
-      if (home) {
-        const at = shift ? {x: home.x + (shift[0] * 100) / paper.width, y: home.y + (shift[1] * 100) / paper.width} : home;
-        const rank = arrangement(score, {...places, [tipped.id]: {...home, ...at}}).indexOf(tipped);
-        if (rank !== ranked) {
-          ranked = rank;
-          setDemoPlace(rank === homeRank ? null : {x: at.x, y: at.y});
-        }
-      }
+      // Whether the demonstration has the action away from its place: the slip as drawn
+      // (which its moves are part of) somewhere else than where it stands.
+      const away = !!typed && !!home && Math.hypot(typed.left - (paper.left + home.x * unit), typed.top - (paper.top + home.y * unit)) > 1;
       if (start && s) {
         const columns = Math.round(tipped.w / score.grid.char);
         const length = tipped.text.includes("\n") ? Math.min(columns, tipped.text.split("\n").pop()!.length) : columns;
         const end: Point =
-          under && !shift
+          under && !away
             ? [Math.min(Math.max(start[0], r.left + 3 * ink), r.right - 3 * ink), r.bottom + out]
-            : [s.left + (shift?.[0] ?? 0) + (s.width * length) / columns / 2, s.bottom + (shift?.[1] ?? 0) + ink * 0.6];
+            : [s.left + (s.width * length) / columns / 2, s.bottom + ink * 0.6];
         if (reachable(exhibit ?? null, end[1] + o.top, line)) {
           // Carried on down out of sight for a whole number of dots and gaps, about
           // 400px, so a dot still begins in the chapter, as it would without it; with
@@ -1707,6 +1946,10 @@ export default function LaStrada({
       // filter would have to be worked out afresh, every frame, over everything the
       // line spans, which in a wide window is most of the sheet.
       tipPath.current?.setAttribute("d", d);
+      // The box, and Start's edge, go under the seek bar's black with the tip, rather
+      // than over it; the dotted line comes up out of the bar, as the pink line does.
+      const ground = exhibit?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
+      tipClip.current?.setAttribute("height", String(Math.max(0, (ground ? ground.top - o.top : 1e5) + 1e5)));
       tipDots.current?.setAttribute("d", dots);
       tipWarp.current?.setAttribute("scale", (ink * 0.35).toFixed(2));
     };
@@ -1719,7 +1962,7 @@ export default function LaStrada({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(draw);
     };
-    // While the demonstration runs, every frame, so the line keeps up with the copy.
+    // While the demonstration runs, every frame, so the line keeps up with the action.
     // A watchdog stands over it, timing the drawing itself, which is all of the work
     // that is the demonstration's own: should one frame's take more than 200ms, or
     // twenty running take more than a frame's worth (16ms) on average once the first
@@ -1785,19 +2028,15 @@ export default function LaStrada({
       [piece.id]: {
         ...prev[piece.id],
         x: Math.min(Math.max(x, 0), 100 - piece.w),
-        y: Math.min(Math.max(y, 0), score.pageH + floor - piece.h),
+        y: Math.min(Math.max(y, 0), score.pageH - piece.h),
       },
     }));
 
-  /**
-   * Whether a slip may stand here: on the board, wholly on the sheet or wholly on the
-   * floor, never across the bar between them, and its type over no one else's.
-   */
+  /** Whether a slip may stand here: wholly on the sheet, and its type over no one else's. */
   const fits = (piece: Piece, x: number, y: number) => {
     const slack = 0.01;
     if (x < -slack || x > 100 - piece.w + slack) return false;
-    if (y < -slack || y > score.pageH + floor - piece.h + slack) return false;
-    if (y < score.pageH - slack && y + piece.h > score.pageH + slack) return false;
+    if (y < -slack || y > score.pageH - piece.h + slack) return false;
     const box = {x, y, w: piece.w, h: piece.h};
     return (
       score.frame.every((f) => !overlaps(score.grid, box, f)) &&
@@ -1831,7 +2070,7 @@ export default function LaStrada({
     for (let n = 1; n < 400; n++) {
       const at = nudge(score.grid, from.x, from.y, columns * n, lines * n);
       if (at.x < -0.01 || at.x > 100 - piece.w + 0.01) return null;
-      if (at.y < -0.01 || at.y > score.pageH + floor - piece.h + 0.01) return null;
+      if (at.y < -0.01 || at.y > score.pageH - piece.h + 0.01) return null;
       if (fits(piece, at.x, at.y)) return at;
     }
     return null;
@@ -1890,7 +2129,7 @@ export default function LaStrada({
    * aside, as it was left, and Variation brings it back, so the two can be compared
    * as often as liked; meanwhile the original's lines can be heard but not moved, so
    * nothing is lost to a stray drag. Neither plays: play, on the bar, plays whichever
-   * is shown. Clear lets every action fall off the sheet, and Shuffle lays them on it
+   * is shown. Clear takes every action off the sheet, and Shuffle lays them on it
    * in a random order and plays them, saying Stop while it does; each makes the
    * variation, in place of any kept. Clear has nothing to do with nothing on the
    * sheet. Reset puts every action back where it was typed, and keeps no variation.
@@ -1900,14 +2139,43 @@ export default function LaStrada({
   const COMPARE_MS = 380;
   const COMPARE_STAGGER = 100;
 
+  /**
+   * Everything to where `next` has it. Those coming out of the tray set off from their
+   * cards, and those going into it land on theirs (the effects above), the panel
+   * opening at once for them if it is closed; then the sheet takes the phase `to`, if
+   * given, in which they move. Moved in a settled sheet, as one line is by hand, its
+   * slip goes in the sheet's own short step, and the journey is over a moment later.
+   */
+  const relay = (next: Places, to?: Phase) => {
+    const goingIn = score.actions.some((p) => !offSheet(score, p, places[p.id]) && offSheet(score, p, next[p.id]));
+    if (goingIn && !chaptersOpen) {
+      openAtOnce.current = true;
+      setChaptersOpen(true);
+    }
+    setLaunch(cardsAt());
+    setBefore(places);
+    setLand(null);
+    setPlaces(next);
+    if (to) setPhase(to);
+    else
+      awhile(
+        "journey",
+        450,
+        () => {},
+        () => {
+          setBefore(null);
+          setLand(null);
+        },
+      );
+  };
+
   const showOriginal = () => {
     if (!ready || tip || mode === "original") return;
     stop();
     setKept({places, mode});
     setMode("original");
     const home = origin(score, COMPARE_STAGGER, COMPARE_MS);
-    setPlaces(home);
-    setPhase("rising");
+    relay(home, "rising");
     later(() => setPhase("intact"), settles(home));
   };
 
@@ -1916,10 +2184,9 @@ export default function LaStrada({
     stop();
     const back: Places = {};
     for (const [id, at] of Object.entries(kept.places)) back[id] = {...at, delay: between(0, COMPARE_STAGGER), dur: COMPARE_MS};
-    setPlaces(back);
     setMode(kept.mode);
     setKept(null);
-    setPhase("shuffling");
+    relay(back, "shuffling");
     later(() => setPhase("free"), settles(back));
   };
 
@@ -1929,8 +2196,7 @@ export default function LaStrada({
     setKept(null);
     setMode("original");
     const home = origin(score, 350, 800);
-    setPlaces(home);
-    setPhase("rising");
+    relay(home, "rising");
     later(() => {
       setPhase("intact");
       then?.();
@@ -1952,10 +2218,8 @@ export default function LaStrada({
     setMode("fallen");
     const fallen = scatter(score, ++top.current);
     top.current += score.actions.length;
-    setFloor((room) => Math.max(room, fallen.floor));
-    setPlaces(fallen.places);
-    setPhase("falling");
-    later(() => setPhase("free"), settles(fallen.places));
+    relay(fallen, "falling");
+    later(() => setPhase("free"), settles(fallen));
   };
 
   const shuffleSheet = () => {
@@ -1966,8 +2230,7 @@ export default function LaStrada({
     setMode("shuffled");
     const next = arrange(score, top.current + 1);
     top.current += score.actions.length;
-    setPlaces(next);
-    setPhase("shuffling");
+    relay(next, "shuffling");
     later(() => {
       setPhase("free");
       start();
@@ -1997,13 +2260,28 @@ export default function LaStrada({
     if (tip || closingChapters.current) return;
     if (chaptersOpen) return closeChapters(false);
     focusChapters.current = keyed;
+    if (stage.current) sheetFrom.current = laidWidth(stage.current);
+    holdLines();
     setChaptersOpen(true);
   };
 
   const closeChapters = (refocus: boolean) => {
     if (closingChapters.current) return;
     closingChapters.current = true;
-    slide(chaptersPane.current, false, () => {
+    const pane = chaptersPane.current;
+    // Beside the sheet (not over it, in a narrow window), the panel leaves the sheet
+    // the whole of their row: the sheet grows to that as the panel goes.
+    const row = section.current?.querySelector<HTMLElement>(".fx-strada__split");
+    if (pane && row && getComputedStyle(pane).position !== "absolute") {
+      sheetGrow.current = scaleSheet(stage.current, {to: laidWidth(row)});
+    }
+    slide(pane, false, () => {
+      // Gone, at once, in the same frame as the sheet is let go of at the width it grew
+      // to, so that neither the panel nor the narrower sheet shows again meanwhile.
+      holdLines();
+      if (pane) pane.hidden = true;
+      sheetGrow.current?.cancel();
+      sheetGrow.current = null;
       closingChapters.current = false;
       setChaptersOpen(false);
       overChapters.current = false;
@@ -2021,14 +2299,61 @@ export default function LaStrada({
 
   /**
    * Share opens a dialog first, for a title and a note to leave with the variation,
-   * both optional, as they last were, over the link they make with it, shown as it
-   * will be copied. Copy puts them in the page's address with the variation, copies
-   * that link, closes the dialog, and the controls say so.
+   * both optional and both empty each time it opens, whatever the page's address or
+   * an earlier share left, over the link they make with it, shown as it will be
+   * copied. Copy puts them in the page's address with the variation, copies that
+   * link, closes the dialog, and the controls say so.
    */
   const openShare = () => {
     if (!ready || tip) return;
-    setDraft(words);
+    setDraft(NO_WORDS);
+    setByHand(null);
     shareDialog.current?.showModal();
+  };
+
+  /**
+   * Variation's menu, as a menu button is (WAI-ARIA APG): Enter, Space or ArrowDown on
+   * its button opens it on its first item, ArrowUp on its last; in it, the arrows go
+   * round its items, Home and End to the ends, Escape closes it back to its button,
+   * and Tab closes it and goes on from its button. An item waiting (aria-disabled)
+   * can be reached but does nothing.
+   */
+  const openMenu = (from: "first" | "last") => {
+    menuFrom.current = from;
+    setMenuOpen(true);
+  };
+  const closeMenu = () => {
+    menuButton.current?.focus();
+    setMenuOpen(false);
+  };
+  const menuButtonKeys = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    openMenu(e.key === "ArrowUp" ? "last" : "first");
+  };
+  const menuKeys = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = menuItems();
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const go = (i: number) => items[(i + items.length) % items.length]?.focus();
+    if (e.key === "ArrowDown") go(at + 1);
+    else if (e.key === "ArrowUp") go(at - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(items.length - 1);
+    else if (e.key === "Escape") {
+      e.stopPropagation();
+      closeMenu();
+    } else if (e.key === "Tab") {
+      // Focus on the button first, so the browser's Tab goes on from there.
+      closeMenu();
+      return;
+    } else return;
+    e.preventDefault();
+  };
+  // An item chosen closes the menu, focus back on its button, then does what it says.
+  const choose = (waiting: boolean, act: () => void) => {
+    if (waiting) return;
+    closeMenu();
+    act();
   };
 
   const draftWords = (): Words => ({title: cleanTitle(draft.title), note: cleanNote(draft.note)});
@@ -2037,22 +2362,21 @@ export default function LaStrada({
    * The words left with a variation, dismissed: off the page, and off its address and
    * its playthrough too, so a reload does not bring them back and a share of the sheet
    * starts with none. Dismissed from the keyboard, focus would be left on nothing: it
-   * goes on to what comes next, the sheet's first line, or Start while the tip is up
-   * and the lines are held.
+   * goes on to what comes next, the header's first link or control.
    */
   const dismissWords = (keyed: boolean) => {
     setWords(NO_WORDS);
     if (!keyed) return;
-    const next = tip
-      ? section.current?.querySelector<HTMLElement>(".fx-strada__tip-start")
-      : board.current?.querySelector<HTMLElement>(".fx-slip");
-    next?.focus();
+    controls.current?.querySelector<HTMLElement>("a[href], button:not(:disabled)")?.focus();
   };
 
   const copyShare = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const left = draftWords();
+    // With the day it is shared, which whoever opens the link sees over the words; the
+    // dialog's link, shown as it is made, leaves it out.
+    const left = {...draftWords(), date: today()};
     setWords(left);
+    setReceived(false);
     const url = addressFor(made?.variation ?? null, left);
     writeAddress(url);
     try {
@@ -2060,6 +2384,10 @@ export default function LaStrada({
       await navigator.clipboard.writeText(url);
     } catch (_) {
       // No clipboard here: the dialog stays, its link selected, to copy by hand.
+      // The link as it was made, the day in it, there at once to be selected; and kept
+      // as the field's own until the words are typed again.
+      setByHand(url);
+      if (shareField.current) shareField.current.value = url;
       shareField.current?.focus();
       shareField.current?.select();
       return;
@@ -2082,7 +2410,7 @@ export default function LaStrada({
     drag.current = {
       id: piece.id,
       dx: (e.clientX - rect.left) / unit - at.x,
-      dy: e.clientY - rect.top - (at.y * unit + (floored(score, at.y, piece.h) ? barOf(section.current) : 0)),
+      dy: e.clientY - rect.top - at.y * unit,
       x: e.clientX,
       y: e.clientY,
       from: [e.clientX, e.clientY],
@@ -2094,6 +2422,31 @@ export default function LaStrada({
     setLifted(piece.id);
   };
 
+  /**
+   * A press on a card in the tray: carried, its line comes out of the tray under the
+   * pointer, held where its card was taken hold of, as far as the slip's own size goes.
+   * Only once it moves; a press that goes nowhere is the card's click, which puts the
+   * line back on the sheet (`placeBack`).
+   */
+  const pick = (e: React.PointerEvent<HTMLButtonElement>, piece: Piece) => {
+    carried.current = false;
+    if (!touchable || kept || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const unit = board.current!.getBoundingClientRect().width / 100;
+    const card = e.currentTarget.getBoundingClientRect();
+    drag.current = {
+      id: piece.id,
+      dx: Math.min(Math.max((e.clientX - card.left) / unit, 0), piece.w),
+      dy: Math.min(Math.max(e.clientY - card.top, 0), piece.h * unit),
+      x: e.clientX,
+      y: e.clientY,
+      from: [e.clientX, e.clientY],
+      moved: false,
+      tray: true,
+    };
+  };
+
   const drift = (e: React.PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     if (!d) return;
@@ -2101,8 +2454,13 @@ export default function LaStrada({
     d.y = e.clientY;
     if (d.moved || Math.hypot(e.clientX - d.from[0], e.clientY - d.from[1]) <= 4) return;
     d.moved = true;
-    // Carried off the sheet as typed, a line comes away from it: lift it.
-    if (phase === "intact") {
+    // Carried off the sheet as typed, or out of the tray, a line comes away: lift it.
+    // Out of the tray, its card keeps its place there until the line is let go (the
+    // card holds the pointer, and moved in the list, or gone, would let it go): it is
+    // not raised meanwhile, as it would go first in the tray, but drawn over the rest
+    // while carried (la-strada.css).
+    if (d.tray) setLifted(d.id);
+    else if (phase === "intact") {
       setPhase("free");
       raise(score.actions.find((p) => p.id === d.id)!);
       setLifted(d.id);
@@ -2112,17 +2470,61 @@ export default function LaStrada({
   /** A move by hand makes the arrangement the visitor's own, which is Clear's: the variation. */
   const moved = () => setMode("fallen");
 
-  const drop = (piece: Piece, touched: boolean) => {
+  /** Whether the pointer is over the sheet, and not over the panel where it lies over the sheet's end. */
+  const overSheet = (x: number, y: number) => {
+    const sheet = board.current?.getBoundingClientRect();
+    if (!sheet || x < sheet.left || x > sheet.right || y < sheet.top || y > sheet.bottom) return false;
+    const panel = chaptersOpen ? chaptersPane.current?.getBoundingClientRect() : null;
+    return !(panel && panel.width && x >= panel.left && x <= panel.right && y >= panel.top && y <= panel.bottom);
+  };
+
+  /**
+   * Let go of: over the sheet, a line settles onto the grid there; anywhere else, over
+   * the panel or off the sheet's edges, it goes into the tray. A press that goes nowhere
+   * only focuses the slip (Enter or Space plays it).
+   */
+  const drop = (piece: Piece) => {
     const d = drag.current;
     drag.current = null;
     setLifted(null);
-    // A press that goes nowhere only focuses the slip (Enter or Space plays it); a slip that
-    // has been carried somewhere settles onto the grid.
-    if (d?.moved && touched) {
-      const at = settle(piece, places[piece.id].x, places[piece.id].y);
-      move(piece, at.x, at.y);
-      moved();
+    if (!d?.moved) return;
+    if (d.tray) carried.current = true;
+    if (!overSheet(d.x, d.y)) {
+      sendOff(piece);
+      return;
     }
+    const at = places[piece.id];
+    const to = settle(piece, Math.min(Math.max(at.x, 0), 100 - piece.w), Math.min(Math.max(at.y, 0), score.pageH - piece.h));
+    move(piece, to.x, to.y);
+    if (d.tray) raise(piece);
+    moved();
+  };
+
+  /** A line off the sheet, into the tray, the first there; from the keyboard, focus goes with it to its card. */
+  const sendOff = (piece: Piece, keyed = false) => {
+    const off = {...places[piece.id], ...cell(score.grid, 0, 0), y: score.pageH + 4, z: ++top.current, delay: 0, dur: 0};
+    relay({...places, [piece.id]: off});
+    moved();
+    if (keyed) focusNext.current = {card: piece.id};
+  };
+
+  /**
+   * A card pressed (or Enter or Space on it): its line back on the sheet where it was
+   * typed, or on the nearest clear place to that, setting off from its card. From the
+   * keyboard, focus goes with it to its slip, which the arrow keys then move.
+   */
+  const placeBack = (piece: Piece, keyed: boolean) => {
+    if (!keyed && carried.current) {
+      carried.current = false;
+      return;
+    }
+    if (!touchable || kept) return;
+    // Exactly where it was typed, off the grid as the typing is, if that is clear, so a
+    // sheet put back line by line is the sheet as typed again.
+    const to = fits(piece, piece.x, piece.y) ? {x: piece.x, y: piece.y} : settle(piece, piece.x, piece.y);
+    relay({...places, [piece.id]: {...places[piece.id], x: to.x, y: to.y, z: ++top.current, delay: 0, dur: 0}});
+    moved();
+    if (keyed) focusNext.current = {slip: piece.id};
   };
 
   const key = (e: React.KeyboardEvent<HTMLButtonElement>, piece: Piece) => {
@@ -2137,6 +2539,11 @@ export default function LaStrada({
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       hear(piece);
+    } else if ((e.key === "Delete" || e.key === "Backspace") && !kept) {
+      // Off the sheet, into the tray.
+      e.preventDefault();
+      if (phase === "intact") setPhase("free");
+      sendOff(piece, true);
     } else if (by[e.key]) {
       e.preventDefault();
       if (kept) return; // the original, shown to compare: heard, not moved
@@ -2155,28 +2562,14 @@ export default function LaStrada({
   // settled, and not while the tip holds the sheet.
   const touchable = ready && !tip;
   // What the sheet asks of the visitor in each arrangement: all a screen reader is told
-  // as the arrangement changes, how to move a line with the keys among it, and shown in
-  // the caption once the sheet is the visitor's own. On the sheet as typed it is not
-  // shown, nor while the original is compared, where the controls say enough.
-  const onFloor = !!score && !!arranged && arranged.performance.actions.length < score.actions.length;
-  const guide = kept ? "" : mode === "original" ? text.intro : onFloor ? text.fallen : text.arranged;
+  // as the arrangement changes, how to move a line with the keys among it. Nothing is
+  // said while the original is compared, where the controls say enough.
+  const someOff = !!score && !!arranged && arranged.performance.actions.length < score.actions.length;
+  const guide = kept ? "" : mode === "original" ? text.intro : someOff ? text.fallen : text.arranged;
   // A variation to show: kept aside while the original is shown, or on the sheet.
   const varied = !!kept || mode !== "original";
   // Anything on the sheet, for Clear to let fall.
   const standing = !!arranged && arranged.performance.actions.length > 0;
-  // What the caption shows: Chiari's own words for what the sheet asks, as he typed
-  // them at the head of its instructions ("All these actions / One after the other / In
-  // whatever order"), from the score's frame, in the language they are typed in; a
-  // notice, such as the link copied, for a moment in their place. What is being heard
-  // is not said there: the Actions panel marks it.
-  const instructions = score.frame.find((p) => p.text.includes("All these actions"));
-  const typed = instructions?.text.split("\n") ?? [];
-  const from = typed.findIndex((line) => line.startsWith("All these actions"));
-  const motto = from >= 0 ? typed.slice(from, from + 3).join("\n") : "";
-  const caption = notice ?? motto;
-
-  // Everything the caption can say.
-  const widest = [motto, text.linkCopied];
 
   // What is typed on the sheet besides the actions, in the order it is read.
   const framed = [...score.frame].sort((a, b) => a.y - b.y || a.x - b.x);
@@ -2187,6 +2580,7 @@ export default function LaStrada({
   // last. The sheet is as wide as the window, and drawn again as that changes.
   const tipped = score.actions.find((p) => p.id === tipFor) ?? score.actions[0];
   const tipAt = tipped ? places[tipped.id] : undefined;
+  const tipFoot = tipped && tipAt ? footAbove(score, places, tipped) : null;
   const sheetWidth = board.current?.clientWidth ?? document.documentElement.clientWidth;
   const opensRight = !!tipAt && ((100 - tipAt.x) / 100) * sheetWidth - 16 >= 224;
   // The chapter Clover marks out on the seek bar: the one pointed at, in pink, or
@@ -2196,36 +2590,45 @@ export default function LaStrada({
   const marked = pointing ?? (tipMarked ? tipped.id : null);
   // The chapters, as the bar has them: the sheet shown, in the order it is heard.
   const chapterList = arranged?.performance.actions ?? [];
-  // Where the demonstration carries the copy of the tip's action: to the left margin
-  // (the grid's first column), three lines above the first action typed, on the bare
-  // paper over the block that begins the score; or the nearest clear place to that.
+  // What is off the sheet, in the tray: the newest first; and a line being carried out
+  // of it, whose card stays where it is until the line is let go.
+  const fromTray = lifted && drag.current?.tray && drag.current.id === lifted ? lifted : null;
+  const trayed = score.actions
+    .filter((p) => p.id === fromTray || offSheet(score, p, places[p.id]))
+    .sort((a, b) => places[b.id].z - places[a.id].z);
+  // Where the demonstration carries the tip's action: to the left margin (the grid's
+  // first column), three lines above the first action typed, on the bare paper over
+  // the block that begins the score; or the nearest clear place to that.
   const shown = tip && demo && ready && !!tipped && !!tipAt && tipAt.y < score.pageH;
   const margin = cell(score.grid, 0, -3);
   const demoTo = shown ? (fits(tipped, margin.x, margin.y) ? margin : settle(tipped, margin.x, margin.y)) : null;
-  // The order as it would be with the action where the copy now is: its chapters, as
-  // the bar shows them while a slip is carried (`ahead`). Made anew only as the sheet,
-  // the performance or the copy's place changes.
-  let demoChapters: any[] | undefined;
-  if (shown && demoPlace && tipped && live?.manifest) {
-    const key = `${live.performance.key}|${arranged?.performance.key}|${tipped.id}|${demoPlace.x}|${demoPlace.y}`;
-    if (demoCache.current?.key !== key) {
-      const moved = {...places, [tipped.id]: {...places[tipped.id], x: demoPlace.x, y: demoPlace.y}};
-      const played = perform(score, moved, takes);
-      const manifest = playthroughManifest(score, played, {at: arrangementId(score, session.current), label: AS_MADE});
-      const share = played.duration ? live.performance.duration / played.duration : 1;
-      demoCache.current = {
-        key,
-        chapters: chaptersOf(manifest, performanceId(score, session.current), played.duration).map((chapter) => ({
-          id: chapter.id,
-          label: (Object.values(chapter.label ?? {}).flat() as string[]).join("\n"),
-          start: chapter.start * share,
-          end: (chapter.end ?? played.duration) * share,
-        })),
-      };
-    }
-    demoChapters = demoCache.current.chapters;
-  }
-  const demoing = !!demoPlace && !!demoChapters;
+
+  // One of Variation's menu's items: its glyph and its name, and what it does under the
+  // pointer (title).
+  const menuItem = (
+    key: string,
+    label: string,
+    note: string | null,
+    waiting: boolean,
+    act: () => void,
+    glyph: React.ReactNode,
+  ) => (
+    <button
+      key={key}
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      className="fx-strada__menu-item"
+      aria-disabled={waiting || undefined}
+      title={note ?? undefined}
+      onClick={() => choose(waiting, act)}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        {glyph}
+      </svg>
+      {label}
+    </button>
+  );
 
   return (
     <section
@@ -2237,112 +2640,204 @@ export default function LaStrada({
       data-compare={kept ? "" : undefined}
       data-tip-marked={tipMarked || undefined}
     >
-      {/* The same buttons in every state, and a caption sized for the longest thing it
-          can say, so the bar never changes height and nothing under it moves. Original
-          and Variation are one control in two, as tabs are: the score as typed, or the
-          sheet as arranged, the arrangement kept while the original is shown, to
-          compare. Reset, beside them, puts the sheet back as it was typed and keeps no
-          variation. Clear and Shuffle make the sheet a variation of their own; Shuffle
-          plays its own, and says Stop while it does. Held by the tip, they are disabled; while the sheet
-          moves they only say they wait (aria-disabled) and ignore a press, so the one
-          pressed from the keyboard keeps its focus, which a disabled button loses. */}
-      <div ref={controls} className="fx-strada__bar">
-        <div className="fx-strada__compare" role="group" aria-label={text.compare}>
+      {/* The note whoever shared this variation left with it, from the page's address:
+          a title, a note, or both, as a reply to Chiari. Typed on a slip of the
+          sheet's own paper, as he typed his title and dedication at its foot ("La
+          strada" / by Giuseppe Chiari / 1964 / to George Maciunas): the title as it
+          was typed, underlined, the note under it, from the slip's left (la-strada.css). First in the exhibit, under the
+          page's own words and over the header, scrolling away with them rather than
+          staying with the header. It comes with the sheet's first drawing, so nothing
+          under it moves. Named Shared note for a screen reader, which the slip says for
+          the eye. A cross, as the tip has, dismisses it; it comes after the words, so
+          they are read first. */}
+      {received && (words.title || words.note) && (
+        <aside className="fx-strada__words" aria-labelledby={`${uid}-words`}>
+          <p id={`${uid}-words`} className="sr-only">
+            {text.sharedNote}
+          </p>
+          <div className="fx-strada__words-body">
+            {/* The day it was shared, two lines over the words, as a letter's date is typed. */}
+            {words.date && (
+              <p className="fx-strada__words-date">
+                <time dateTime={words.date}>{dated(words.date, text.dateLocale)}</time>
+              </p>
+            )}
+            {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
+            {words.note && <p className="fx-strada__words-note">{words.note}</p>}
+          </div>
           <button
             type="button"
-            className="fx-strada__segment"
-            aria-pressed={mode === "original"}
+            className="fx-strada__words-close"
+            aria-label={text.dismissNote}
+            title={text.dismissNote}
+            onClick={(e) => dismissWords(e.detail === 0)}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </aside>
+      )}
+
+      {/* The header, over the sheet and staying at the window's top as the sheet
+          scrolls under it: the work's credit, then what changes the sheet below,
+          together at the end of the row. Original and Variation are one control in
+          two, as tabs are: the score as typed, or the sheet as arranged, the
+          arrangement kept while the original is shown, to compare. In Variation's
+          pill, its menu, a menu button dropping down under it: Reset puts the sheet
+          back as it was typed and keeps no variation; Clear and Shuffle make the sheet
+          a variation of their own, and Shuffle plays its own, and says Stop while it
+          does. Each says what it does under the pointer. Then Share, which gives a link
+          to the sheet as it stands, and last the Actions panel's button. Held by the
+          tip, the controls are disabled; while the sheet moves the menu's items and
+          Share only say they wait (aria-disabled) and ignore a press. The same
+          controls in every state, so the header never changes height and nothing
+          under it moves; a notice, such as the link copied, stands for a moment just
+          under it. */}
+      <div ref={controls} className="fx-strada__bar">
+        {/* Credit for the original, in the manner of Creative Commons: the title,
+            linked to its item, who made it, when, and any rights. */}
+        <p className="fx-strada__credit">
+          {work || score.credit.link ? (
+            <a href={work ? withBasePath(work) : score.credit.link}>“{score.credit.title}”</a>
+          ) : (
+            <>“{score.credit.title}”</>
+          )}
+          {score.credit.creator && ` ${text.by} ${score.credit.creator}`}
+          {score.credit.date && `, ${score.credit.date}`}
+          {score.credit.rights && (
+            <>
+              . {text.rights}: <a href={score.credit.rights}>{score.credit.rights.replace(/^https?:\/\/(www\.)?/, "")}</a>
+            </>
+          )}
+          .
+        </p>
+        <div className="fx-strada__tools">
+          <div className="fx-strada__compare" role="group" aria-label={text.compare}>
+            <button
+              type="button"
+              className="fx-strada__segment"
+              aria-pressed={mode === "original"}
+              disabled={tip}
+              aria-disabled={!ready || undefined}
+              title={text.originalTitle}
+              onClick={showOriginal}
+            >
+              {text.original}
+            </button>
+            {/* Variation, and beside it in the same pill, its menu's button (a split
+                button): what makes a variation of the sheet, or lets it go, dropping
+                down under Variation. Variation itself shows the variation, as it did. */}
+            <div className={`fx-strada__variation fx-strada__menu${mode !== "original" ? " is-pressed" : ""}`}>
+              <button
+                type="button"
+                className="fx-strada__segment"
+                aria-pressed={mode !== "original"}
+                disabled={tip}
+                aria-disabled={!ready || !varied || undefined}
+                title={text.variationTitle}
+                onClick={showVariation}
+              >
+                {text.variation}
+              </button>
+              <button
+                ref={menuButton}
+                id={`${uid}-menu-button`}
+                type="button"
+                className="fx-strada__menu-button"
+                aria-label={text.variationMenu}
+                title={text.variationMenu}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-controls={`${uid}-menu`}
+                disabled={tip}
+                onClick={() => (menuOpen ? closeMenu() : openMenu("first"))}
+                onKeyDown={menuButtonKeys}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M4 6.2 8 10.2l4-4" />
+                </svg>
+              </button>
+              <div
+                ref={menuList}
+                id={`${uid}-menu`}
+                className="fx-strada__menu-list"
+                role="menu"
+                aria-labelledby={`${uid}-menu-button`}
+                hidden={!menuOpen}
+                onKeyDown={menuKeys}
+              >
+                {menuItem("reset", text.reset, text.resetTitle, !ready || !varied, reset, (
+                  <>
+                    <path d="M3.2 6.2A5 5 0 1 1 3 9.5" />
+                    <path d="M2.8 2.6v3.8h3.8" />
+                  </>
+                ))}
+                {menuItem("clear", text.clear, text.clearTitle, !ready || !standing, clearSheet, (
+                  <>
+                    <path d="M2.5 2.8h11M2.5 5.6h7" />
+                    <path d="M8 8.2v5.4M5.7 11.3 8 13.6l2.3-2.3" />
+                  </>
+                ))}
+                {performing === "shuffled"
+                  ? menuItem("shuffle", text.stop, null, !ready, shuffleSheet, <path d="M4.5 4.5h7v7h-7z" />)
+                  : menuItem("shuffle", text.shuffle, text.shuffleTitle, !ready, shuffleSheet, (
+                      <>
+                        <path d="M2 4.5h2.2c3.2 0 4.4 7 7.6 7H14M2 11.5h2.2c1.3 0 2.2-1.1 3-2.4M9 6.8c.8-1.3 1.6-2.3 2.8-2.3H14" />
+                        <path d="M12.2 2.7 14 4.5l-1.8 1.8M12.2 9.7l1.8 1.8-1.8 1.8" />
+                      </>
+                    ))}
+              </div>
+            </div>
+          </div>
+          <button
+            ref={shareButton}
+            type="button"
+            className="fx-strada__share"
+            title={text.shareTitle}
+            aria-haspopup="dialog"
             disabled={tip}
             aria-disabled={!ready || undefined}
-            title={text.originalTitle}
-            onClick={showOriginal}
+            onClick={openShare}
           >
-            {text.original}
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 10V2.4" />
+              <path d="M5.2 5.2 8 2.4l2.8 2.8" />
+              <path d="M5.6 7H4.6a1.1 1.1 0 0 0-1.1 1.1v5.3a1.1 1.1 0 0 0 1.1 1.1h6.8a1.1 1.1 0 0 0 1.1-1.1V8.1A1.1 1.1 0 0 0 11.4 7h-1" />
+            </svg>
+            <span>{text.share}</span>
           </button>
+          {/* The chapters panel's button, last, at the header's end over the sheet's,
+              where the panel comes out: Clover's panel glyph, filled while the panel is
+              out, and its name. */}
           <button
+            ref={chaptersButton}
             type="button"
-            className="fx-strada__segment"
-            aria-pressed={mode !== "original"}
+            className="fx-strada__chapters-button"
+            aria-expanded={chaptersOpen}
+            aria-controls={`${uid}-chapters`}
             disabled={tip}
-            aria-disabled={!ready || !varied || undefined}
-            title={text.variationTitle}
-            onClick={showVariation}
+            onClick={(e) => toggleChapters(e.detail === 0)}
           >
-            {text.variation}
+            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 512 512">
+              <PanelGlyph open={chaptersOpen} />
+            </svg>
+            <span>{text.actions}</span>
           </button>
+          {notice && (
+            <p className="fx-strada__caption" aria-hidden="true">
+              {notice}
+            </p>
+          )}
         </div>
-        <button
-          type="button"
-          className="fx-strada__reset"
-          aria-label={text.reset}
-          title={text.resetTitle}
-          disabled={tip}
-          aria-disabled={!ready || !varied || undefined}
-          onClick={reset}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M3.2 6.2A5 5 0 1 1 3 9.5" />
-            <path d="M2.8 2.6v3.8h3.8" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="fx-strada__button fx-strada__button--quiet"
-          disabled={tip}
-          aria-disabled={!ready || !standing || undefined}
-          title={text.clearTitle}
-          onClick={clearSheet}
-        >
-          {text.clear}
-        </button>
-        <button
-          type="button"
-          className={`fx-strada__button fx-strada__button--quiet${performing === "shuffled" ? " is-playing" : ""}`}
-          disabled={tip}
-          aria-disabled={!ready || undefined}
-          title={text.shuffleTitle}
-          onClick={shuffleSheet}
-        >
-          {performing === "shuffled" ? text.stop : text.shuffle}
-        </button>
-        {/* Share, after the others: a link to the sheet as it stands, held with the rest
-            while the tip is up. Its icon and its word, drawn as Reset is rather than as
-            a pill, so it takes less of the bar than the arrangements do. */}
-        <button
-          ref={shareButton}
-          type="button"
-          className="fx-strada__share"
-          title={text.shareTitle}
-          aria-haspopup="dialog"
-          disabled={tip}
-          aria-disabled={!ready || undefined}
-          onClick={openShare}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M8 10V2.4" />
-            <path d="M5.2 5.2 8 2.4l2.8 2.8" />
-            <path d="M5.6 7H4.6a1.1 1.1 0 0 0-1.1 1.1v5.3a1.1 1.1 0 0 0 1.1 1.1h6.8a1.1 1.1 0 0 0 1.1-1.1V8.1A1.1 1.1 0 0 0 11.4 7h-1" />
-          </svg>
-          <span>{text.share}</span>
-        </button>
-        {/* The caption is for the eye: Chiari's words from the head of the sheet's
-            instructions, which a screen reader is told with the rest of the sheet's frame
-            (beside the scan). A screen reader is told the guide in every arrangement, here,
-            when it changes, the sheet as typed's too, which says how the keys move a
-            line: the action heard is already the sound itself, and its text is what a
-            screen reader says of its slip on reaching it. While the tip is up it is told
-            the tip first, once the sheet is ready. A notice, such as the link copied, is
-            said and shown in place of the guide for a moment. */}
+        {/* The caption above is for the eye. A screen reader is told the guide in every
+            arrangement, here, when it changes, the sheet as typed's too, which says how
+            the keys move a line: the action heard is already the sound itself, and its
+            text is what a screen reader says of its slip on reaching it. While the tip
+            is up it is told the tip first, once the sheet is ready. A notice, such as
+            the link copied, is said and shown in place of the guide for a moment. */}
         <p className="fx-strada__said" aria-live="polite">
           {notice ?? (ready ? (tip ? `${text.tip} ${guide}` : guide) : "")}
-        </p>
-        <p className="fx-strada__caption" aria-hidden="true">
-          <span lang={notice ? undefined : instructions?.lang}>{caption}</span>
-          {widest.map((said) => (
-            <span key={said} className="fx-strada__sizer" aria-hidden="true">
-              {said}
-            </span>
-          ))}
         </p>
       </div>
 
@@ -2372,7 +2867,10 @@ export default function LaStrada({
               maxLength={TITLE_MAX}
               autoComplete="off"
               value={draft.title}
-              onChange={(e) => setDraft((was) => ({...was, title: e.target.value}))}
+              onChange={(e) => {
+                setByHand(null);
+                setDraft((was) => ({...was, title: e.target.value}));
+              }}
             />
           </label>
           <label className="fx-strada__field">
@@ -2383,7 +2881,10 @@ export default function LaStrada({
               rows={4}
               maxLength={NOTE_MAX}
               value={draft.note}
-              onChange={(e) => setDraft((was) => ({...was, note: e.target.value}))}
+              onChange={(e) => {
+                setByHand(null);
+                setDraft((was) => ({...was, note: e.target.value}));
+              }}
             />
           </label>
           <p className="fx-strada__dialog-hint">{text.shareHint}</p>
@@ -2396,7 +2897,7 @@ export default function LaStrada({
             readOnly
             spellCheck={false}
             aria-label={text.linkLabel}
-            value={typeof window === "undefined" ? "" : addressFor(made?.variation ?? null, draftWords())}
+            value={byHand ?? (typeof window === "undefined" ? "" : addressFor(made?.variation ?? null, draftWords()))}
             onFocus={(e) => e.currentTarget.select()}
             onClick={(e) => e.currentTarget.select()}
           />
@@ -2427,9 +2928,6 @@ export default function LaStrada({
           bar's black ground is an element of its own (the foot), so that line can lie
           over the ground and under what is on it. */}
       <div className="fx-strada__foot" aria-hidden="true" />
-      {/* The floor's room, under the bar: what falls off the sheet lies here, past the
-          bar along the sheet's foot (drawn after the bar, la-strada.css). */}
-      <div className="fx-strada__floor-room" aria-hidden="true" />
       <div className="fx-strada__timeline">
         <button
           type="button"
@@ -2456,7 +2954,7 @@ export default function LaStrada({
               className="fx-strada__player"
               controls={false}
               options={TIMELINE}
-              chapters={demoing ? demoChapters : ahead}
+              chapters={ahead}
               highlightedChapter={marked ? rangeId(score, session.current, marked) : null}
               onChapterHighlight={mark}
               onMediaElement={hold}
@@ -2474,94 +2972,27 @@ export default function LaStrada({
             <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
             <feDisplacementMap ref={tipWarp} in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
           </filter>
-          <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
-          <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          <clipPath id="fx-strada-tip-clip">
+            <rect ref={tipClip} x="-100000" y="-100000" width="200000" height="200000" />
+          </clipPath>
+          <g clipPath="url(#fx-strada-tip-clip)">
+            <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
+            <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          </g>
           {/* The dotted line, unfiltered (see the effect that draws it). */}
           <path ref={tipDots} />
         </svg>
       )}
 
-      {/* Credit for the original, in the manner of Creative Commons, over the sheet:
-          the title, linked to its item, who made it, where it is from, and any rights.
-          It is shown only while the sheet is as typed, but keeps its room. */}
-      <div className="fx-strada__credit">
-        {work || score.credit.link ? (
-          <a href={work ? withBasePath(work) : score.credit.link}>“{score.credit.title}”</a>
-        ) : (
-          <>“{score.credit.title}”</>
-        )}
-        {score.credit.creator && ` ${text.by} ${score.credit.creator}`}
-        {score.credit.date && `, ${score.credit.date}`}
-        {score.credit.source && (
-          <>
-            . {text.source}:{" "}
-            {score.credit.sourceLink ? <a href={score.credit.sourceLink}>{score.credit.source}</a> : score.credit.source}
-          </>
-        )}
-        {score.credit.rights && (
-          <>
-            . {text.rights}: <a href={score.credit.rights}>{score.credit.rights.replace(/^https?:\/\/(www\.)?/, "")}</a>
-          </>
-        )}
-        .
-      </div>
-
-      {/* The note whoever shared this variation left with it, from the page's address:
-          a title, a note, or both. Theirs, not the exhibit's: a black box across the
-          exhibit, as an alert is, headed Shared note. It comes with the sheet's first
-          drawing, so nothing under it moves. A cross, as the tip has, dismisses it; it
-          comes after the words, so they are read first. */}
-      {(words.title || words.note) && (
-        <aside className="fx-strada__words" aria-labelledby={`${uid}-words`}>
-          <p id={`${uid}-words`} className="fx-strada__words-head">
-            {text.sharedNote}
-          </p>
-          {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
-          {words.note && <p className="fx-strada__words-note">{words.note}</p>}
-          <button
-            type="button"
-            className="fx-strada__words-close"
-            aria-label={text.dismissNote}
-            title={text.dismissNote}
-            onClick={(e) => dismissWords(e.detail === 0)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </button>
-        </aside>
-      )}
-
       {/* The sheet, and beside it, asked for, its chapters: Clover's Split, the sheet in
           one pane and the chapters in the other, 320px wide and not resized. Its
-          button stands at the sheet's top right, held to the window under the
-          controls as the page scrolls, as the panel is, drawn as Clover's panel
-          toggle is: its glyph, filled while the panel is out, and its popover. The
-          panel is Clover's table of contents, drawn as it draws a recording's
-          chapters, of the playthrough as it stands: the chapter being heard marked,
+          button is the header's last (above). The panel is Clover's table of
+          contents, drawn as it draws a recording's chapters, of the playthrough as it stands: the chapter being heard marked,
           and each chosen to play from its start, pointed at as the bar's chapters are,
           with its line to its action. In a window too narrow to give it room without
           shrinking the sheet, it lies over the sheet's end instead. */}
       <Split className="fx-strada__split">
         <SplitPane className="fx-strada__sheet" min="16rem">
-          <div className="fx-strada__chapters-toggle">
-            <button
-              ref={chaptersButton}
-              type="button"
-              className="clover-canvas-button fx-strada__chapters-button"
-              data-button="panel"
-              aria-label={text.actions}
-              aria-expanded={chaptersOpen}
-              aria-controls={`${uid}-chapters`}
-              disabled={tip}
-              onClick={(e) => toggleChapters(e.detail === 0)}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 512 512">
-                <PanelGlyph open={chaptersOpen} />
-              </svg>
-              <Tip label={text.actions} />
-            </button>
-          </div>
           <div ref={stage} className="fx-strada__stage" style={{"--page-h": score.pageH} as React.CSSProperties}>
             <div
               ref={board}
@@ -2586,9 +3017,9 @@ export default function LaStrada({
               </div>
               {/* While the tip is up, the score is veiled in the page's paper, clear round
                   the tip's action and fading out from it, and the veil lifts once the tip is
-                  closed. The tip, its action, the demonstration's copy and any slip pointed
-                  at or with focus stand over it; it takes no presses, so every slip can still
-                  be carried through it. */}
+                  closed. The tip, its action and any slip pointed at or with focus stand
+                  over it; it takes no presses, so every slip can still be carried through
+                  it. */}
               {tipped && tipAt && (
                 <div
                   className={`fx-strada__veil${tip ? " is-on" : ""}`}
@@ -2615,6 +3046,12 @@ export default function LaStrada({
                         : {right: `${100 - tipAt.x - tipped.w}cqw`, maxWidth: `min(21rem, calc(${tipAt.x + tipped.w}cqw - 1rem))`}),
                       top: `${tipAt.y}cqw`,
                       "--slip-h": `${tipped.h}cqw`,
+                      // How far out from it the marker draws its box (`out`, in the effect
+                      // that draws it), which its paper runs out to.
+                      "--tip-out": `max(2.4px, ${0.24 * score.grid.line}cqw)`,
+                      // Over the action, its box's foot on the foot of the line typed last
+                      // above (`footAbove`), or just over it.
+                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + var(--tip-out))`} : {}),
                     } as React.CSSProperties
                   }
                 >
@@ -2639,40 +3076,33 @@ export default function LaStrada({
                   </button>
                 </div>
               )}
-              {/* The demonstration: a faded copy of the tip's action, its type alone, lifts
-                  off it every few seconds, drifts up and to the left to a clear place, and
-                  fades, as if moved there, while the action itself stays where it is. It is
-                  for the eye only, goes with the tip when that is closed (WCAG 2.2.2), and
-                  does not run at all under reduced motion. */}
-              {shown && demoTo && (
-                <div
-                  className="fx-strada__ghost"
-                  aria-hidden="true"
-                  style={
-                    {
-                      "--x": tipAt.x,
-                      "--y": tipAt.y,
-                      "--w": tipped.w,
-                      "--h": tipped.h,
-                      "--bx": tipped.x,
-                      "--by": tipped.y,
-                      "--dx": `${demoTo.x - tipAt.x}cqw`,
-                      "--dy": `${demoTo.y - tipAt.y}cqw`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <span />
-                </div>
-              )}
               {score.actions.map((piece) => {
-                const at = places[piece.id];
+                // Where it is drawn: where it stands, or on its way between the sheet and
+                // the tray, setting off from its card or landing on it. Off the sheet, and
+                // neither carried nor on its way, it is not drawn: its card is in the tray.
+                const stood = places[piece.id];
+                const off = offSheet(score, piece, stood);
+                const carriedNow = lifted === piece.id;
+                const launching = !off && !carriedNow && !!launch?.[piece.id];
+                const flying = off && !carriedNow && !!before && !offSheet(score, piece, before[piece.id]);
+                const at = launching ? {...stood, ...launch![piece.id]} : flying ? {...stood, ...(land?.[piece.id] ?? before![piece.id])} : stood;
+                const away = off && !flying && !carriedNow;
+                const reachable = touchable && !away && !flying;
+                // The demonstration, on the tip's action itself: it lifts off the paper, goes
+                // up and to the left to a clear place, and is put down there; a second later
+                // it is back in its place and goes again (la-strada.css). For the eye only:
+                // it goes with the tip when that is closed (WCAG 2.2.2), and does not run at
+                // all under reduced motion.
+                const demoing = shown && !!demoTo && piece.id === tipped?.id;
                 return (
                   <button
                     key={piece.id}
                     type="button"
-                    className={`fx-slip${lifted === piece.id ? " is-lifted" : ""}${pointing === piece.id && !lifted ? " is-pointed" : ""}${tip && piece.id === tipped?.id ? " is-tipped" : ""}`}
+                    className={`fx-slip${lifted === piece.id ? " is-lifted" : ""}${pointing === piece.id && !lifted ? " is-pointed" : ""}${tip && piece.id === tipped?.id ? " is-tipped" : ""}${demoing ? " is-demo" : ""}`}
                     data-action={piece.id}
-                    data-floor={floored(score, at.y, piece.h) ? "" : undefined}
+                    data-off={away ? "" : undefined}
+                    data-launch={launching ? "" : undefined}
+                    data-flying={flying ? "" : undefined}
                     style={
                       {
                         "--x": at.x,
@@ -2684,18 +3114,19 @@ export default function LaStrada({
                         "--z": at.z,
                         "--delay": `${at.delay}ms`,
                         "--dur": `${at.dur}ms`,
+                        ...(demoing ? {"--dx": `${demoTo!.x - at.x}cqw`, "--dy": `${demoTo!.y - at.y}cqw`} : {}),
                       } as React.CSSProperties
                     }
                     aria-label={piece.text.replace(/\n/g, " ")}
                     lang={piece.lang}
                     // Held while the tip is up: not to be carried, reached, pointed at or heard.
                     inert={tip}
-                    aria-hidden={touchable ? undefined : true}
-                    tabIndex={touchable ? 0 : -1}
+                    aria-hidden={reachable ? undefined : true}
+                    tabIndex={reachable ? 0 : -1}
                     onPointerDown={(e) => grab(e, piece)}
                     onPointerMove={drift}
-                    onPointerUp={() => drop(piece, true)}
-                    onPointerCancel={() => drop(piece, false)}
+                    onPointerUp={() => drop(piece)}
+                    onPointerCancel={() => drop(piece)}
                     onKeyDown={(e) => key(e, piece)}
                     onPointerEnter={() => !tip && setPointing(piece.id)}
                     onPointerLeave={() => unpoint(piece.id)}
@@ -2727,6 +3158,8 @@ export default function LaStrada({
             id={`${uid}-chapters`}
             className="fx-strada__chapters clover-contents"
             aria-labelledby={`${uid}-chapters-heading`}
+            // Held with the sheet while the tip is up: not to be reached or pointed at.
+            inert={tip}
             onPointerEnter={() => (overChapters.current = true)}
             onPointerLeave={() => (overChapters.current = false)}
             onKeyDown={(e) => {
@@ -2735,9 +3168,50 @@ export default function LaStrada({
               closeChapters(true);
             }}
           >
-            <h2 id={`${uid}-chapters-heading`} className="fx-strada__chapters-heading" tabIndex={-1}>
+            {/* Its name, for a screen reader alone: the panel's button, just above it,
+                says it for the eye. */}
+            <h2 id={`${uid}-chapters-heading`} className="fx-strada__chapters-heading sr-only">
               {text.actions}
             </h2>
+            {/* The tray: what is off the sheet, at the panel's head, the newest first, each
+                line a card to carry back onto the sheet, or to press (or Enter) to put it
+                back where it was typed. Each comes in as its slip lands on it. */}
+            {trayed.length > 0 && (
+              <section className="fx-strada__tray" aria-labelledby={`${uid}-tray`}>
+                <h3 id={`${uid}-tray`} className="fx-strada__tray-head">
+                  {text.offSheet}
+                </h3>
+                <p id={`${uid}-tray-hint`} className="sr-only">
+                  {text.trayHint}
+                </p>
+                <ul ref={tray} className="fx-strada__tray-list">
+                  {trayed.map((piece) => {
+                    const at = places[piece.id];
+                    const arriving = !!before && !offSheet(score, piece, before[piece.id]);
+                    return (
+                      <li key={piece.id}>
+                        <button
+                          type="button"
+                          className={`fx-strada__card${lifted === piece.id ? " is-out" : ""}`}
+                          data-card={piece.id}
+                          lang={piece.lang}
+                          aria-describedby={`${uid}-tray-hint`}
+                          aria-disabled={!touchable || undefined}
+                          style={{"--arrive": `${arriving ? at.delay + at.dur : 0}ms`} as React.CSSProperties}
+                          onPointerDown={(e) => pick(e, piece)}
+                          onPointerMove={drift}
+                          onPointerUp={() => drop(piece)}
+                          onPointerCancel={() => drop(piece)}
+                          onClick={(e) => placeBack(piece, e.detail === 0)}
+                        >
+                          {piece.text}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
             {chapterList.length ? (
               <ol className="clover-contents-list">
                 {chapterList.map(({piece, start}) => (
@@ -2766,7 +3240,9 @@ export default function LaStrada({
                 ))}
               </ol>
             ) : (
-              <p className="fx-strada__chapters-empty">{text.noActions}</p>
+              <p className="fx-strada__chapters-empty" tabIndex={-1}>
+                {text.noActions}
+              </p>
             )}
           </nav>
         </SplitPane>
