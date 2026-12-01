@@ -1,4 +1,4 @@
-import type { Assets, Application, FederatedPointerEvent, Graphics, GraphicsContext, Texture, Sprite } from 'pixi.js';
+import type { Assets, Application, BlurFilter, FederatedPointerEvent, Graphics, GraphicsContext, Text, Texture, Sprite } from 'pixi.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { withBasePath } from '@nulib/canopy/base-path';
 import { createAudioManager, type AudioManager } from './SuonareLaCittaAudio';
@@ -218,7 +218,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   ];
 
   void (async (): Promise<void> => {
-    const { Assets, Application, Graphics, Sprite, Texture } = await import('pixi.js');
+    const { Assets, Application, BlurFilter, Graphics, Rectangle, Sprite, Text, Texture } = await import('pixi.js');
     const newApp = new Application();
     await newApp.init({ background: '#acb0be', resizeTo: container });
     const newAudio = await createAudioManager();
@@ -239,10 +239,62 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     const contexts = new WeakMap<Graphics, GraphicsContext>();
     const graphicsMap = new Set<Graphics>();
 
+    // Hover effects: blur plus a name label.
+    const hoverBlur = new BlurFilter({ strength: 5, quality: 4 });
+    const names = new WeakMap<Graphics, string>();
+    let hovered: Graphics | null = null;
+
+    // One shared label, kept on the stage so it isn't scaled, faded or blurred with the object.
+    const nameLabel = new Text({
+      text: '',
+      style: {
+        fontFamily: 'sans-serif',
+        fontSize: 16,
+        fontWeight: '600',
+        fill: 0x2b2d35,
+        stroke: { color: 0xffffff, width: 4 },
+      },
+    });
+    nameLabel.anchor.set(0.5, 1);
+    nameLabel.eventMode = 'none';
+    nameLabel.visible = false;
+    app.stage.addChild(nameLabel);
+
+    function positionLabel(target: Graphics): void {
+      const box = target.getBounds();
+      // Centered above the object, clamped so it never leaves the top of the canvas.
+      // nameLabel.position.set(box.x + box.width / 2, Math.max(nameLabel.height + 4, box.y - 6));
+      nameLabel.position.set(
+        box.x + box.width / 2,
+        box.y + box.height / 2
+      );
+    }
+
+    function hideLabel(): void {
+      hovered = null;
+      nameLabel.visible = false;
+    }
+
+    function onHoverStart(this: Graphics): void {
+      this.filters = [hoverBlur];
+      hovered = this;
+      nameLabel.text = names.get(this) ?? '';
+      nameLabel.visible = true;
+      // Re-adding moves the label to the top of the stage, above every object.
+      app?.stage.addChild(nameLabel);
+      positionLabel(this);
+    }
+
+    function onHoverEnd(this: Graphics): void {
+      this.filters = null;
+      if (hovered === this) hideLabel();
+    }
     function onDragMove(event: FederatedPointerEvent): void {
       if (!dragTarget || !dragTarget.parent || !app || getMode() !== 'move') return;
 
       dragTarget.parent.toLocal(event.global, undefined, dragTarget.position);
+      // Retain label on drag.
+      if (hovered === dragTarget) positionLabel(dragTarget);
 
       const x = Math.min(1, Math.max(0, dragTarget.x / app.screen.width));
       const y = Math.min(1, Math.max(0, dragTarget.y / app.screen.height));
@@ -272,7 +324,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       sonicObject: VirtualSonicObject,
     ): void {
       console.log(`Instantancing...`);
-      const { audioPath, svgContext, color } = sonicObject;
+      const { name, audioPath, svgContext, color } = sonicObject;
       console.log(`Instantiating ${audioPath} at ${x}, ${y} (${color}).`);
       const objInstance = new Graphics();
       colorizeMark(objInstance, svgContext, color);
@@ -284,10 +336,14 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       objInstance.scale.set(0.5);
       objInstance.eventMode = 'static';
       objInstance.cursor = 'pointer';
+      objInstance.hitArea = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
+      names.set(objInstance, name);
 
       contexts.set(objInstance, svgContext);
       graphicsMap.add(objInstance);
       objInstance.on('pointerdown', onDragStart, objInstance);
+      objInstance.on('pointerenter', onHoverStart, objInstance);
+      objInstance.on('pointerleave', onHoverEnd, objInstance);
       app?.stage.addChild(objInstance);
       audio?.attach(objInstance, audioPath);
     }
@@ -321,6 +377,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       if (dragTarget === closest) onDragEnd();
       graphicsMap.delete(closest);
       audio?.remove(closest);
+      if (hovered === closest) hideLabel();
       closest.destroy();
     }
 
