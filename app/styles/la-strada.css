@@ -64,8 +64,12 @@ main:has(.fx-strada) ~ .canopy-footer {
   inset: 0;
   z-index: -1;
   border-bottom: 1.5px solid var(--fx-ink);
-  background: color-mix(in srgb, var(--fx-paper) 92%, transparent);
-  backdrop-filter: blur(6px);
+  /* The page's own paper and its light, fixed to the window as the page's are
+   * (custom.css), so the header is the page itself, with nothing laid behind it,
+   * and the sheet scrolls away under it, out of the way of what is on it. */
+  background-color: var(--fx-paper);
+  background-image: var(--fx-paper-light);
+  background-attachment: fixed;
 }
 
 /* The credit, first in the row, taking what the controls leave. */
@@ -568,6 +572,14 @@ main:has(.fx-strada) ~ .canopy-footer {
  * between them is how far out the sheet starts. */
 .fx-strada__stage {
   container-type: inline-size;
+  /* Scaled from its top left as the chapters panel slides (scaleSheet, LaStrada.client.tsx). */
+  transform-origin: 0 0;
+}
+
+/* As the sheet's width changes, its lines go with the paper at once, rather than in
+ * their own short step after it (LaStrada.client.tsx). */
+.fx-strada[data-resizing] .fx-slip {
+  transition: none !important;
 }
 
 /* The sheet and its chapters side by side, in Clover's Split (LaStrada.client.tsx),
@@ -1270,12 +1282,16 @@ html:has(.fx-strada) {
   align-items: flex-start;
   gap: 0.25rem;
   width: max-content;
-  padding: 0.5rem 0.25rem 0.5rem 0.875rem;
+  padding: 0.875rem 0.5rem 0.875rem 1.25rem;
   background: var(--fx-paper);
   color: var(--fx-ink);
   font-size: 0.875rem;
   line-height: 1.5;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.14);
+  /* Its paper runs out to the box the marker draws round it, a little out from it
+   * (--tip-out, LaStrada.client.tsx), so no sheet shows between them. */
+  box-shadow:
+    0 0 0 var(--tip-out, 0px) var(--fx-paper),
+    0 6px 16px var(--tip-out, 0px) rgb(0 0 0 / 0.14);
 }
 
 /* In a window too narrow for it over its action, just under it instead (set by

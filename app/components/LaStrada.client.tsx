@@ -755,14 +755,20 @@ const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 /** Whether the visitor has asked for less motion. */
 const motionless = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** How the chapters panel slides, and the sheet with it: how long, and how it eases. */
+const SLIDE_MS = 260;
+const SLIDE_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+
 /**
- * The chapters panel sliding out from the window's end, or back. The sheet makes room
- * for it at once, in one layout, rather than as it comes: drawn again at every width
+ * The chapters panel sliding out from the window's end, or back. The sheet takes its
+ * new width in one layout rather than as the panel comes: drawn again at every width
  * on the way, the scan and its twenty-five slips would make every frame of the slide
- * a slow one. So only the panel moves, by a transform, which costs a frame nothing.
- * Under reduced motion it is there, or gone, at once. `done` follows either way, once,
- * and never waits on the animation: a browser holds animations back in a page it is
- * not showing, and the panel would be left half closed until it showed it again.
+ * a slow one. So the panel moves by a transform, and the sheet is scaled by one from
+ * the width it had to the width it has, paper and type as one picture (`scaleSheet`),
+ * its end going with the panel's edge; neither costs a frame anything. Under reduced
+ * motion it is there, or gone, at once. `done` follows either way, once, and never
+ * waits on the animation: a browser holds animations back in a page it is not
+ * showing, and the panel would be left half closed until it showed it again.
  */
 function slide(pane: HTMLElement | null, opening: boolean, done?: () => void) {
   let over = false;
@@ -776,11 +782,30 @@ function slide(pane: HTMLElement | null, opening: boolean, done?: () => void) {
     {transform: "translateX(100%)", opacity: 0},
     {transform: "none", opacity: 1},
   ];
-  const run = pane.animate(opening ? frames : [...frames].reverse(), {duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)"});
+  const run = pane.animate(opening ? frames : [...frames].reverse(), {duration: SLIDE_MS, easing: SLIDE_EASE});
   run.onfinish = finish;
   run.oncancel = finish;
   window.setTimeout(finish, 400);
 }
+
+/**
+ * The sheet scaled, as one picture, from one width to another as the panel slides:
+ * from as wide as `from` to as it is laid out, or (`to`) from as it is laid out to as
+ * wide as `to`, held there until let go. Anchored at its top left, its end keeps to the
+ * panel's edge all the way, both easing alike. Not under reduced motion, nor in a page
+ * not shown.
+ */
+function scaleSheet(sheet: HTMLElement | null, widths: {from?: number; to?: number}): Animation | null {
+  if (!sheet || motionless() || typeof sheet.animate !== "function" || document.visibilityState === "hidden") return null;
+  const laid = laidWidth(sheet);
+  const from = (widths.from ?? laid) / laid;
+  const to = (widths.to ?? laid) / laid;
+  if (!laid || Math.abs(from - to) < 0.001) return null;
+  return sheet.animate([{transform: `scale(${from})`}, {transform: `scale(${to})`}], {duration: SLIDE_MS, easing: SLIDE_EASE, fill: "forwards"});
+}
+
+/** The sheet's width as it is laid out, to the fraction of a pixel, whatever scales it meanwhile. */
+const laidWidth = (sheet: HTMLElement) => parseFloat(getComputedStyle(sheet).width) || 0;
 
 /**
  * The page's language, as Canopy sets it on <html> for each locale. Clover's
@@ -926,6 +951,29 @@ export default function LaStrada({
   const focusChapters = useRef(false);
   // While it slides back, a press waits for it to have gone.
   const closingChapters = useRef(false);
+  // The sheet's width as the panel was asked out, to scale it from as the panel comes;
+  // and the sheet's scaling as the panel goes, let go of once the sheet is laid out at
+  // the width it was growing to.
+  const sheetFrom = useRef<number | null>(null);
+  const sheetGrow = useRef<Animation | null>(null);
+  // As the sheet's width changes, its lines go with the paper, at once, rather than in
+  // their own short step after it (data-resizing, la-strada.css), for the next two
+  // frames: their places are in page widths, which the width changes. Not while they are
+  // on their way somewhere or carried, when that is theirs to do.
+  const holdFrame = useRef(0);
+  const holdLines = () => {
+    const exhibit = section.current;
+    if (!exhibit) return;
+    const settled = exhibit.dataset.phase === "free" || exhibit.dataset.phase === "intact";
+    if (!settled || exhibit.querySelector(".fx-slip:is([data-flying], [data-launch], .is-lifted)")) return;
+    exhibit.setAttribute("data-resizing", "");
+    // Taken up now, so that no line already setting off goes on.
+    void getComputedStyle(exhibit.querySelector(".fx-slip") ?? exhibit).left;
+    cancelAnimationFrame(holdFrame.current);
+    holdFrame.current = requestAnimationFrame(() => {
+      holdFrame.current = requestAnimationFrame(() => exhibit.removeAttribute("data-resizing"));
+    });
+  };
   // The sheet as the scan is: the chapters pane stands as tall as it
   // (--fx-strada-sheet-h, la-strada.css).
   const stage = useRef<HTMLDivElement>(null);
@@ -948,6 +996,9 @@ export default function LaStrada({
   const tipDots = useRef<SVGPathElement>(null);
   const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
+  // Where the tip's box is cut off: at the top of the seek bar's black, under which the
+  // tip itself goes as the sheet scrolls.
+  const tipClip = useRef<SVGRectElement>(null);
   const dismissTip = () => setTip(false);
   // While the tip is up, its action itself shows over and over how a line is moved,
   // lifting off the paper and going to the margin, then back in its place to go again;
@@ -1295,19 +1346,28 @@ export default function LaStrada({
 
   // How tall the sheet stands: the sheet's width, which the chapters pane and the
   // window decide, times the scan's own proportion (--fx-strada-sheet-h, la-strada.css).
+  // As that width changes, by the window, its lines are held to the paper (`holdLines`),
+  // before the page is drawn; the panel holds them before it changes the width itself.
   useLayoutEffect(() => {
     const sheet = stage.current;
     const exhibit = section.current;
     if (!sheet || !exhibit || !score) return;
-    // Its width to the fraction of a pixel, as the scan is drawn at, not rounded.
+    let was = 0;
+    // Its width to the fraction of a pixel, as the scan is drawn at, not rounded, and as
+    // it is laid out, whatever scales it as the panel slides.
     const tell = () => {
-      const unit = sheet.getBoundingClientRect().width / 100;
-      exhibit.style.setProperty("--fx-strada-sheet-h", `${unit * score.pageH}px`);
+      const width = laidWidth(sheet);
+      exhibit.style.setProperty("--fx-strada-sheet-h", `${(width / 100) * score.pageH}px`);
+      if (was && Math.abs(width - was) > 0.5) holdLines();
+      was = width;
     };
     tell();
     const watch = new ResizeObserver(tell);
     watch.observe(sheet);
-    return () => watch.disconnect();
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(holdFrame.current);
+    };
   }, [score]);
 
   // Opened, the panel slides out; opened from the keyboard, focus goes into it, to the
@@ -1315,9 +1375,18 @@ export default function LaStrada({
   // so), since the sheet's lines come between its button and it in the order of the
   // page.
   useLayoutEffect(() => {
+    const from = sheetFrom.current;
+    sheetFrom.current = null;
     if (!chaptersOpen) return;
     if (openAtOnce.current) openAtOnce.current = false;
-    else slide(chaptersPane.current, true);
+    else {
+      slide(chaptersPane.current, true);
+      // From as wide as it was, the sheet narrows as the panel comes.
+      if (from) {
+        const run = scaleSheet(stage.current, {from});
+        if (run) run.onfinish = () => run.cancel();
+      }
+    }
     if (!focusChapters.current) return;
     focusChapters.current = false;
     const list = chaptersList.current;
@@ -1843,6 +1912,10 @@ export default function LaStrada({
       // filter would have to be worked out afresh, every frame, over everything the
       // line spans, which in a wide window is most of the sheet.
       tipPath.current?.setAttribute("d", d);
+      // The box, and Start's edge, go under the seek bar's black with the tip, rather
+      // than over it; the dotted line comes up out of the bar, as the pink line does.
+      const ground = exhibit?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
+      tipClip.current?.setAttribute("height", String(Math.max(0, (ground ? ground.top - o.top : 1e5) + 1e5)));
       tipDots.current?.setAttribute("d", dots);
       tipWarp.current?.setAttribute("scale", (ink * 0.35).toFixed(2));
     };
@@ -2153,13 +2226,28 @@ export default function LaStrada({
     if (tip || closingChapters.current) return;
     if (chaptersOpen) return closeChapters(false);
     focusChapters.current = keyed;
+    if (stage.current) sheetFrom.current = laidWidth(stage.current);
+    holdLines();
     setChaptersOpen(true);
   };
 
   const closeChapters = (refocus: boolean) => {
     if (closingChapters.current) return;
     closingChapters.current = true;
-    slide(chaptersPane.current, false, () => {
+    const pane = chaptersPane.current;
+    // Beside the sheet (not over it, in a narrow window), the panel leaves the sheet
+    // the whole of their row: the sheet grows to that as the panel goes.
+    const row = section.current?.querySelector<HTMLElement>(".fx-strada__split");
+    if (pane && row && getComputedStyle(pane).position !== "absolute") {
+      sheetGrow.current = scaleSheet(stage.current, {to: laidWidth(row)});
+    }
+    slide(pane, false, () => {
+      // Gone, at once, in the same frame as the sheet is let go of at the width it grew
+      // to, so that neither the panel nor the narrower sheet shows again meanwhile.
+      holdLines();
+      if (pane) pane.hidden = true;
+      sheetGrow.current?.cancel();
+      sheetGrow.current = null;
       closingChapters.current = false;
       setChaptersOpen(false);
       overChapters.current = false;
@@ -2825,8 +2913,13 @@ export default function LaStrada({
             <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
             <feDisplacementMap ref={tipWarp} in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
           </filter>
-          <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
-          <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          <clipPath id="fx-strada-tip-clip">
+            <rect ref={tipClip} x="-100000" y="-100000" width="200000" height="200000" />
+          </clipPath>
+          <g clipPath="url(#fx-strada-tip-clip)">
+            <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
+            <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          </g>
           {/* The dotted line, unfiltered (see the effect that draws it). */}
           <path ref={tipDots} />
         </svg>
@@ -2894,9 +2987,12 @@ export default function LaStrada({
                         : {right: `${100 - tipAt.x - tipped.w}cqw`, maxWidth: `min(21rem, calc(${tipAt.x + tipped.w}cqw - 1rem))`}),
                       top: `${tipAt.y}cqw`,
                       "--slip-h": `${tipped.h}cqw`,
-                      // Over the action, its box's foot (drawn a little out from it) on the
-                      // foot of the line typed last above (`footAbove`), or just over it.
-                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + max(2.4px, ${0.24 * score.grid.line}cqw))`} : {}),
+                      // How far out from it the marker draws its box (`out`, in the effect
+                      // that draws it), which its paper runs out to.
+                      "--tip-out": `max(2.4px, ${0.24 * score.grid.line}cqw)`,
+                      // Over the action, its box's foot on the foot of the line typed last
+                      // above (`footAbove`), or just over it.
+                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + var(--tip-out))`} : {}),
                     } as React.CSSProperties
                   }
                 >
