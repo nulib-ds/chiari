@@ -484,7 +484,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
         // Fetch the sonicObject's SVG context
         const { svg, audioFile, color } = sonicObject;
         // Get the sonicObject's SVG's path
-        const svgPath = `${marksPath}annotate-${svg}.svg`;
+        const svgPath = withBasePath(`${marksPath}annotate-${svg}.svg`);
         // Load the context
         const svgContext = await loadSafeSvgGraphicsContext(svgPath);
         // Resolve audiofile path
