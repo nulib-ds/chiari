@@ -10,8 +10,11 @@ export const components = {
   FeaturedWorks: './FeaturedWorks.tsx',
   FeaturedWork: './FeaturedWork.tsx',
   Plate: './Plate.tsx',
+  Portrait: './Portrait.tsx',
+  PlatePair: './PlatePair.tsx',
   Hand: './Hand.tsx',
   Palette: './Palette.tsx',
+  LocaleString: './LocaleString.tsx',
 };
 
 // Map browser-only components to their source files; the builder bundles
@@ -22,5 +25,6 @@ export const clientComponents = {
   StoryMapJS: './StoryMapJS.client.tsx',
   LaStrada: './LaStrada.client.tsx',
   LaStradaDebug: './LaStradaDebug.client.tsx',
-  SuonareLaCitta: './SuonareLaCitta.client.tsx'
+  SuonareLaCitta: './SuonareLaCitta.client.tsx',
+  Projector: './Projector.client.tsx',
 };

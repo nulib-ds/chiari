@@ -27,6 +27,20 @@ const FLIP_SCRIPT = `(function () {
     }
     return list;
   }
+  // Loops around links in the copy: a new paint color on every hover or
+  // focus, never the same one twice running (styles in custom.css).
+  var loopColors = ["pink", "blue", "green", "yellow"];
+  function recolor(event) {
+    var link = event.target.closest && event.target.closest(".fx-spread p a");
+    if (!link || (event.relatedTarget && link.contains(event.relatedTarget))) return;
+    var prev = link.getAttribute("data-fx-loop");
+    var next;
+    do { next = loopColors[Math.floor(Math.random() * loopColors.length)]; } while (next === prev);
+    link.setAttribute("data-fx-loop", next);
+  }
+  document.addEventListener("mouseover", recolor);
+  document.addEventListener("focusin", recolor);
+
   var gestures = shuffle(Array.apply(null, Array(20)).map(function (_, i) { return String(i + 1); }));
   var colors = ["pink", "blue", "green", "yellow"];
   var last = "";

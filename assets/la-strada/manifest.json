@@ -408,7 +408,7 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1440.4",
+              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2",
               "type": "Canvas"
             }
           ]
@@ -658,7 +658,7 @@
               "body": [
                 {
                   "type": "TextualBody",
-                  "value": "A song on the radio,\nreception slightly shifted from the broadcast band.",
+                  "value": "A song on the radio, reception slightly shifted from the broadcast band.",
                   "format": "text/plain",
                   "language": "en"
                 },
@@ -758,7 +758,7 @@
               "body": [
                 {
                   "type": "TextualBody",
-                  "value": "Something on a piano as an amateur touching\nthe keys of a piano and playing arpeggios\nor sketching a tune\nAbsentmindedly",
+                  "value": "Something on a piano as an amateur touching the keys of a piano\nand playing arpeggios or sketching a tune\nAbsentmindedly",
                   "format": "text/plain",
                   "language": "en"
                 },
@@ -838,7 +838,7 @@
               "body": [
                 {
                   "type": "TextualBody",
-                  "value": "Reading a detective story (Delaney, Bant Singer)\n3′ 22″",
+                  "value": "Reading a detective story (Delaney, Bant Singer) 3′ 22″",
                   "format": "text/plain",
                   "language": "en"
                 },
@@ -949,30 +949,13 @@
                   "language": "en"
                 },
                 {
-                  "type": "Choice",
-                  "items": [
-                    {
-                      "type": "Sound",
-                      "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-1.mp3",
-                      "format": "audio/mpeg",
-                      "duration": 10.37
-                    },
-                    {
-                      "type": "Sound",
-                      "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-2.mp3",
-                      "format": "audio/mpeg",
-                      "duration": 17.61
-                    },
-                    {
-                      "type": "Sound",
-                      "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-3.mp3",
-                      "format": "audio/mpeg",
-                      "duration": 11.49
-                    }
-                  ]
+                  "type": "Sound",
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-1.mp3",
+                  "format": "audio/mpeg",
+                  "duration": 10.37
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1440.4"
+              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2"
             },
             {
               "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/square-wave",
@@ -1021,7 +1004,7 @@
               "body": [
                 {
                   "type": "TextualBody",
-                  "value": "Confused and vague sounds of someone speaking\nnot very far away",
+                  "value": "Confused and vague sounds of someone speaking not very far away",
                   "format": "text/plain",
                   "language": "en"
                 },

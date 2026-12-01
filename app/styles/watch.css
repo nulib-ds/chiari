@@ -1,0 +1,610 @@
+/**
+ * Watch: one page, a projector drawn in a few ink lines under its screen.
+ *
+ * content/watch/_layout.mdx gives the page its own shell (.fx-watch) in place
+ * of Canopy's Layout: no section sidebar or contents, the site container and
+ * a heading kept for screen readers alone. Projector.client.tsx draws the rest.
+ *
+ * Every line is ink on the paper, drawn a little roughly: ends that miss,
+ * sides that run past their corners, outlines gone over twice, and weights
+ * that vary from line to line (app/components/roughLines.ts). No two
+ * cartridges are drawn alike.
+ *
+ * Motion is the film's own. The reels turn and the film runs only while it
+ * plays. Loading flies a cartridge from the shelf into the gate: the
+ * projector jolts as it lands, the reels wind on, the film threads across
+ * and the lamp warms up. Ejecting flies it back while the reels rewind, the
+ * film pulls back and the lamp dies. Readers who ask for reduced motion get
+ * the states without any of it.
+ */
+
+.fx-watch {
+  max-width: var(--fx-container);
+  margin-inline: auto;
+  /* The screen starts a line under the menu, higher than other pages start. */
+  padding-top: var(--fx-line);
+  padding-inline: var(--fx-inset);
+}
+
+.fx-projector {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+/* --- Screen ------------------------------------------------------------ */
+
+/* The screen runs the container's full width. */
+.fx-projector__screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* A darkened room: the screen is black until a lamp lights it. */
+  background: var(--fx-ink);
+}
+
+/* The lamp. A loaded film warms up over 2.4s: from black, warm and out of
+ * focus, it flickers up unevenly as the lamp catches, and is pulled into
+ * focus as it settles. On eject the lamp dies: one small flare, then it
+ * dims warm and soft to black, while the cartridge flies back to the shelf
+ * (Projector.client.tsx waits LAMP_OFF_MS for it). A film whose cartridge
+ * flew in waits for it to land first (--fx-lamp-delay).
+ *
+ * The flicker dips at most twice in any second, under the three flashes a
+ * second that WCAG 2.3.1 allows a picture this size. Under reduced motion
+ * the film is simply there, and on eject simply gone (no LAMP_OFF_MS wait). */
+.fx-projector__film {
+  position: absolute;
+  inset: 0;
+  animation: fx-lamp-on 2.4s linear var(--fx-lamp-delay, 0s) both;
+}
+
+.fx-projector.is-dimming .fx-projector__film {
+  animation: fx-lamp-off 0.9s ease-in forwards;
+}
+
+@keyframes fx-lamp-on {
+  0% { opacity: 0; filter: sepia(0.7) brightness(0.45) blur(8px); }
+  6% { opacity: 0.45; }
+  11% { opacity: 0.2; }
+  21% { opacity: 0.6; filter: sepia(0.55) brightness(0.65) blur(6px); }
+  27% { opacity: 0.42; }
+  42% { opacity: 0.82; filter: sepia(0.35) brightness(0.82) blur(3px); }
+  48% { opacity: 0.66; }
+  66% { opacity: 0.96; filter: sepia(0.12) brightness(0.96) blur(1px); }
+  100% { opacity: 1; filter: none; }
+}
+
+@keyframes fx-lamp-off {
+  0% { opacity: 1; filter: none; }
+  10% { opacity: 1; filter: brightness(1.12); }
+  22% { opacity: 0.85; filter: sepia(0.25) brightness(0.9) blur(1px); }
+  100% { opacity: 0; filter: sepia(0.7) brightness(0.3) blur(5px); }
+}
+
+/* Nothing loaded: what to do, in the middle of the dark screen, in the
+ * paper's color (20:1 on the black). It comes up once the lamp has died. */
+main .fx-projector__idle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--fx-line) var(--fx-tab);
+  color: var(--fx-paper);
+  text-align: center;
+  animation: fx-idle-in 0.6s ease-out both;
+}
+
+@keyframes fx-idle-in {
+  from { opacity: 0; }
+}
+
+.fx-projector__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --clover-body-height: 100%;
+  --clover-canvas-background: var(--fx-ink);
+}
+
+/* Framed in black marker, as the search results are: paint-frame.svg as a
+ * 9-slice border image, so the corners stay put and the line keeps its
+ * weight at any size. It's laid round the screen, outside it, so the
+ * picture keeps its size; the line falls about 6px out, leaving a strip of
+ * paper between it and the black, as the results sit inside theirs. */
+.fx-projector__screen::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: 1;
+  border: 10px solid transparent;
+  border-image: url("../images/marker/paint-frame.svg") 24 / 10px stretch;
+  pointer-events: none;
+}
+
+/* --- Projector --------------------------------------------------------- */
+
+/* The projector and its shelf, under the screen. Cartridges cross it in the
+ * air (.fx-flyer), placed in its own pixels. */
+.fx-projector__deck {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+/* A cartridge on its way between the shelf and the gate. It is set down on
+ * the place it leaves, and Projector.client.tsx flies it to the other. */
+.fx-flyer {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.fx-flyer__shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fx-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fx-projector__machine {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 28rem);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.fx-projector__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fx-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Each reel turns about its hub, whose place in the drawing its style gives:
+ * a rough rim's own box is not quite centered on it. */
+.fx-reel {
+  transform-box: view-box;
+}
+
+/* The reels turn while the film runs and hold where they stop, as reels do:
+ * the turning is paused, not taken away. Loading and ejecting wind them a
+ * few whole turns on top of that (turnReels in Projector.client.tsx). */
+.fx-reel--front {
+  animation: fx-reel-turn 4.2s linear infinite paused;
+}
+
+/* The smaller reel turns faster, as take-up reels do. */
+.fx-reel--rear {
+  animation: fx-reel-turn 2.9s linear infinite paused;
+}
+
+.fx-projector.is-playing .fx-reel {
+  animation-play-state: running;
+}
+
+@keyframes fx-reel-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* The film is the cartridge's. With the gate empty there is none between
+ * the reels; once a cartridge is seated it threads across from the front
+ * reel, and on eject it pulls back the way it came. The clip is a little
+ * larger than the line's own box, which leaves out its width. */
+.fx-film {
+  stroke-width: 1.2;
+  stroke-dasharray: 2.5 2.5;
+  clip-path: inset(-6px 100% -6px -6px);
+  transition: clip-path 0.45s ease-in;
+}
+
+.fx-projector.is-seated:not(.is-dimming) .fx-film {
+  clip-path: inset(-6px);
+  transition: clip-path 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.fx-projector.is-playing .fx-film {
+  animation: fx-film-run 0.5s linear infinite;
+}
+
+@keyframes fx-film-run {
+  to { stroke-dashoffset: -5; }
+}
+
+.fx-gate {
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.fx-projector.is-seated .fx-gate {
+  stroke-dasharray: none;
+}
+
+/* The cartridge has flown in (.fx-flyer); here it drops the last of the way
+ * and seats itself. */
+.fx-gate__film {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx-cartridge-seat 0.32s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+@keyframes fx-cartridge-seat {
+  from { transform: translateY(-3px) scale(1.05); }
+  to { transform: none; }
+}
+
+.fx-gate__cartridge {
+  overflow: visible;
+}
+
+/* --- Keys: Eject and Play, real buttons over the body of the drawing ----
+ * Push buttons with an interlock, as on a tape deck. Each cap stands proud
+ * of its seat, up and to the left of it, until it is pressed; then it sits
+ * down into the seat and stays there. Play is down while the film runs, Eject
+ * while the gate is empty, so pressing one lets the other up. */
+
+.fx-key {
+  position: absolute;
+  /* High in the body, so each key's name fits under it, inside the body. */
+  top: 73.7%;
+  display: block;
+  width: 10.5cqw;
+  min-width: 2.25rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fx-ink);
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+/* Far enough apart, and far enough from the gate and the body's edge, that
+ * their names clear each other in Italian too (Espelli, Riproduci). */
+.fx-key--eject {
+  left: 49.2%;
+}
+
+.fx-key--play {
+  left: 69.6%;
+}
+
+.fx-key__drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fx-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fx-key__seat {
+  stroke-width: 1.6;
+}
+
+.fx-key__face {
+  fill: var(--fx-paper);
+  stroke: none;
+}
+
+.fx-key__edge {
+  stroke-width: 2.6;
+}
+
+/* Let up, the cap springs back out of its seat. */
+.fx-key__cap {
+  transition: transform 0.32s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+/* Down: the cap sits in its seat (KEY_TRAVEL in Projector.client.tsx), under
+ * the finger at once and for as long as the key stays pressed. It goes down
+ * faster than it comes up. */
+.fx-key[aria-pressed="true"] .fx-key__cap,
+.fx-key:active:not([aria-disabled="true"]) .fx-key__cap {
+  transform: translate(4px, 4px);
+  transition: transform 0.09s ease-in;
+}
+
+/* Nothing to play or eject: the cap is drawn open, the label stays ink. */
+.fx-key[aria-disabled="true"] {
+  cursor: default;
+}
+
+.fx-key[aria-disabled="true"] .fx-key__edge {
+  stroke-dasharray: 3 3;
+}
+
+.fx-key__label {
+  position: absolute;
+  /* Typed right under its key, inside the body. */
+  top: calc(100% + 0.2rem);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* A narrow projector (a phone's) is too small for the names beside each
+ * other: type keeps its size while the drawing shrinks. The keys' signs
+ * stand alone there, and the names stay for screen readers. */
+@container (max-width: 26rem) {
+  .fx-key__label {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.fx-key:hover:not([aria-disabled="true"]) .fx-key__label {
+  text-decoration-line: underline;
+}
+
+/* --- Caption ----------------------------------------------------------- */
+
+/* Directly under the screen, as a film's title card. With nothing loaded
+ * it is empty, and keeps its line, so loading and ejecting shift nothing. */
+main .fx-projector__caption {
+  min-height: var(--fx-line);
+  margin: calc(var(--fx-line) / 2) 0 0;
+  text-align: center;
+}
+
+/* --- Shelf of cartridges ----------------------------------------------- */
+
+.fx-projector__shelf {
+  width: 100%;
+  margin-top: calc(2 * var(--fx-line));
+}
+
+.fx-projector__shelf ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fx-line) var(--fx-tab);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .fx-projector__shelf ul {
+    column-gap: calc(2 * var(--fx-tab));
+  }
+}
+
+main .fx-projector__shelf li,
+main .fx-projector__shelf li + li {
+  margin: 0;
+  padding: 0;
+}
+
+main .fx-projector__shelf li::before,
+main .fx-projector__shelf li::marker {
+  content: none;
+}
+
+.fx-cartridge {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  max-width: 13ch;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--fx-ink);
+  font: inherit;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The drawing and, once loaded, the paint mark laid over it. */
+.fx-cartridge__face {
+  position: relative;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.fx-cartridge__shape {
+  display: block;
+  width: 5.5rem;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fx-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.fx-cartridge:hover .fx-cartridge__shape {
+  transform: translateY(-3px) rotate(-5deg);
+}
+
+/* Away: it has left the shelf for the gate, or is in the air to or from it,
+ * so only its outline is left, grayed, and under its paint mark while it is
+ * loaded. The gray holds 3:1 on the paper, so the outline still reads
+ * (WCAG 1.4.11). */
+.fx-cartridge[data-away] .fx-cartridge__shape {
+  stroke: color-mix(in srgb, var(--fx-ink) 45%, var(--fx-paper));
+  stroke-dasharray: 3 3;
+  transform: none;
+}
+
+/* Only the one outline is left: a second pass would double the dashes. */
+.fx-cartridge[data-away] .fx-rough__again {
+  display: none;
+}
+
+/* Its name gets a marker stroke underneath, in its mark's paint, as a search
+ * result's title shares its mark's (pink until a mark is chosen). The padding
+ * makes room for the stroke and the margin gives it back, so nothing moves. */
+.fx-cartridge[aria-pressed="true"] .fx-cartridge__work {
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+  background: var(--fx-ann-paint, url("../images/marker/paint-pink.svg")) left bottom / 100% 0.45em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.fx-cartridge__work {
+  text-transform: uppercase;
+}
+
+/* A loaded cartridge's empty place gets a paint mark: a random one of the
+ * twenty gestures, in a random paint, never the last one's. It keeps the
+ * shape it was drawn in (280 by 50), across the outline and clear of the
+ * name beside it, and paints in from left to right. Decorative: the dashed
+ * outline and aria-pressed carry the state. */
+.fx-cartridge__mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160%;
+  aspect-ratio: 280 / 50;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.fx-cartridge__mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--fx-ann, var(--fx-pink));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: fx-mark-paint 0.4s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+
+@keyframes fx-mark-paint {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Wide: the projector and the shelf stand side by side, centered as a pair
+ * under the screen, so the projector sits left of center. The pair is a row
+ * of its own, so however long a language's names run, the screen above keeps
+ * the container's width; the shelf gives way first, wrapping a subtitle onto a
+ * third line before it would push past the edge. Narrow, the shelf waits under
+ * the projector. */
+@media (min-width: 64rem) {
+  .fx-projector__deck {
+    display: flex;
+    justify-content: center;
+    /* Each keeps its own height, so the keys stay on the drawn body. */
+    align-items: center;
+    column-gap: calc(2 * var(--fx-tab));
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .fx-projector__machine {
+    flex: 0 0 28rem;
+    margin-top: 0;
+  }
+
+  .fx-projector__shelf {
+    flex: 0 1 auto;
+    min-width: 0;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .fx-projector__shelf ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  /* Each cartridge on its side, its name beside it. */
+  .fx-cartridge {
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    column-gap: var(--fx-tab);
+    row-gap: 0;
+    align-items: center;
+    justify-items: start;
+    max-width: none;
+    text-align: start;
+  }
+
+  .fx-cartridge__face {
+    grid-row: 1 / span 2;
+    margin-bottom: 0;
+  }
+
+  .fx-cartridge__shape {
+    width: 3.75rem;
+  }
+
+  /* Twice the drawing's width, centered on it; the tab before the name
+   * leaves it room to overhang without covering the words. */
+  .fx-cartridge__mark {
+    width: 200%;
+  }
+
+  /* Two lines each, room allowing: the score, then what this recording of
+   * it is. The score's name never breaks. */
+  .fx-cartridge__work {
+    white-space: nowrap;
+  }
+
+  .fx-cartridge__work {
+    align-self: end;
+  }
+
+  .fx-cartridge__by {
+    align-self: start;
+  }
+}
+
+/* Reduced motion: the states without the movement. Projector.client.tsx
+ * flies no cartridge, and neither jolts the projector nor winds the reels. */
+@media (prefers-reduced-motion: reduce) {
+  .fx-reel--front,
+  .fx-reel--rear,
+  .fx-projector.is-playing .fx-film,
+  .fx-gate__film,
+  .fx-cartridge__mark::after,
+  .fx-projector__film,
+  .fx-projector.is-dimming .fx-projector__film,
+  .fx-projector__idle {
+    animation: none;
+  }
+
+  .fx-key__cap,
+  .fx-key[aria-pressed="true"] .fx-key__cap,
+  .fx-key:active:not([aria-disabled="true"]) .fx-key__cap,
+  .fx-cartridge__shape,
+  .fx-film,
+  .fx-projector.is-seated:not(.is-dimming) .fx-film {
+    transition: none;
+  }
+
+  /* A cartridge holds still under the pointer. */
+  .fx-cartridge:hover .fx-cartridge__shape {
+    transform: none;
+  }
+}

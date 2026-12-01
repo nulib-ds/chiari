@@ -1,9 +1,14 @@
 @import "tailwindcss";
 @import "@nulib/canopy/ui/styles/index.css";
+/* Clover's rows and table of contents, which its main sheet leaves out: La Strada's
+ * chapters panel is drawn as Clover draws a recording's chapters (la-strada.css). */
+@import "@nulib/clover/styles/rows.css";
+@import "@nulib/clover/styles/contents.css";
 @import "./northwestern.css";
 @import "./custom.css";
 @import "./annotations.css";
 @import "./la-strada.css";
+@import "./watch.css";
 
 /* Both widths match the site container in custom.css (--fx-container). */
 @utility max-w-content {

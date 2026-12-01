@@ -93,6 +93,18 @@
   --clover-color-accent-alt: var(--fx-ink);
 }
 
+/* Clover's media player draws on its own dark bar, where the site's accent,
+ * black ink, vanishes: a full volume track drew as no track at all, played
+ * time as none, and its buttons went black on hover and focus. On the
+ * player, the accent is pink paint, the site's mark for state (the current
+ * page, the current language), which holds 4:1 on black. Played time and the
+ * volume level fill in pink, ahead of Clover's white for what has loaded and
+ * gray for the rest; the thumbs stay white. Clover's image controls, on the
+ * paper, keep the black. */
+.clover-canvas-media {
+  --clover-color-accent: var(--fx-pink);
+}
+
 /* Typewriter rules (DESIGN.md, "Typewriter type"). A typewriter has one size
  * of type, one ink, and a key struck either normally or hard. So:
  *   - every element is set at body size (1rem). Drawn SVG is exempt, since
@@ -458,10 +470,19 @@ main blockquote a:hover {
 }
 
 /* The search field's underline is the black paint stroke alone: no ruled
- * line under it on focus (northwestern.css, Canopy 2). The input keeps its
- * focus outline. */
+ * line under it on focus (northwestern.css, Canopy 2). Reached by keyboard,
+ * the field gets the site's focus outline instead, round the whole field as
+ * round the folded Search button, since Canopy takes the input's own away
+ * (WCAG 2.4.7). Clicked open, it has none, as a clicked button has none; the
+ * caret shows where typing goes. data-fx-keys comes from KEYS_IN_USE in
+ * _app.mdx, because a text field always matches :focus-visible. */
 .canopy-header .canopy-search-form:focus-within {
   box-shadow: none;
+}
+
+html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 3px;
 }
 
 /* The search field's ⌘K hint is a printed key cap, which the masthead
@@ -816,6 +837,34 @@ main blockquote a:hover {
   color: var(--fx-ink);
 }
 
+/* Folded, search is the same field, only shorter: the black stroke under
+ * it, no box, and the brush magnifier at its right end, with "Search" where
+ * the query will go. Both are set to the right, so on opening the magnifier
+ * stays put and the line runs on to the left. Keyboard focus draws the
+ * site's outline round it, as round the field's input. */
+.canopy-header .canopy-header__search-toggle {
+  justify-content: space-between;
+  gap: 1ch;
+  min-width: 8.5rem;
+  padding: 0 0 0.5rem;
+  border: none;
+  border-radius: 0;
+  background: url("../images/marker/paint-black.svg") left bottom / 100% 0.5rem no-repeat;
+  color: var(--fx-ink);
+}
+
+.canopy-header .canopy-header__search-toggle svg {
+  display: none;
+}
+
+.canopy-header .canopy-header__search-toggle::after {
+  content: "";
+  flex: none;
+  width: 1.45rem;
+  height: 1.45rem;
+  background: url("../images/marker/paint-magnifier.svg") center / contain no-repeat;
+}
+
 /* The browser's clear button (Chromium and Safari; Firefox draws none)
  * becomes a pink brush × to match the magnifier. Pink holds 4.1:1 on the
  * paper, above the 3:1 needed for a control. */
@@ -849,8 +898,15 @@ main blockquote a:hover {
 
 /* A soft shadow under the sheet. The mask above would clip a shadow on the
  * panel itself, so it goes on the wrapper while results are open; a
- * drop-shadow follows the painted shape, so it traces the cut outline. */
+ * drop-shadow follows the painted shape, so it traces the cut outline.
+ *
+ * The filter makes the wrapper a stacking context, which holds the panel's
+ * own z-index (1000) inside it. The main menu's links are stacking contexts
+ * too (isolation, for their marks) and come later in the header, so without
+ * a z-index of its own the wrapper painted under them and COLLABORATE showed
+ * through the results. One is enough to lift it over the menu. */
 .canopy-header [data-canopy-search-form-auto]:has(> [data-canopy-search-form-panel]:not([hidden])) {
+  z-index: 1;
   filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.14)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.06));
 }
 
@@ -1309,6 +1365,12 @@ main blockquote a:hover {
   margin-top: 3rem;
 }
 
+/* A plate that opens the page needs no extra air above it, only below. */
+.fx-spread > .fx-plate:first-child {
+  margin-top: 0;
+  margin-bottom: 3rem;
+}
+
 .fx-plate {
   display: flex;
   flex-direction: column;
@@ -1496,6 +1558,64 @@ main blockquote a:hover {
   margin: 0;
   line-height: inherit;
   color: inherit;
+}
+
+/* Two linked pictures side by side (<PlatePair>), framed like the plates,
+ * with one caption in Chiari's hand under both. Stacked on narrow screens. */
+.fx-pair {
+  margin: 3rem 0 0;
+}
+
+.fx-pair__items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fx-pair__items {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fx-pair__item {
+  display: block;
+  border: 1px solid var(--fx-ink);
+}
+
+.fx-pair__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fx-pair__caption {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  color: var(--fx-ink);
+}
+
+/* A portrait beside a paragraph (<Portrait>): floated left on wide screens so
+ * the text wraps around it, stacked above the text on narrow ones. */
+.fx-portrait {
+  display: block;
+  width: min(100%, 20rem);
+  height: auto;
+  margin: 0 auto 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fx-portrait {
+    float: left;
+    width: clamp(14rem, 32%, 22rem);
+    margin: 0.35rem 2rem 1rem 0;
+  }
+
+  /* Keep whatever follows the floated paragraph below the picture. */
+  .fx-portrait + p + * {
+    clear: left;
+  }
 }
 
 /* Intro copy under the plates: plain print with room to breathe. */
@@ -1749,6 +1869,39 @@ main .fx-specimen p + p {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+
+/* Links in the home page copy: hovering or focusing one circles it in pink
+ * paint marker, the same loops as the language toggle, alternating so
+ * neighbors are drawn differently. They keep their thin underline at rest.
+ * The padding makes room for the loop and the negative margin cancels it,
+ * so the words don't move; a link that wraps gets a loop on each line. */
+.fx-spread p a {
+  padding: 0.4em 0.7em;
+  margin: -0.4em -0.7em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: url("../images/marker/paint-circle-pink-a.svg") center / 0 0 no-repeat;
+}
+
+.fx-spread p a:nth-of-type(even) {
+  background-image: url("../images/marker/paint-circle-pink-b.svg");
+}
+
+.fx-spread p a:hover,
+.fx-spread p a:focus-visible {
+  background-size: 100% 100%;
+}
+
+/* The script in FeaturedWorks.tsx gives the loop a new paint color, at
+ * random, each time a link is hovered or focused; pink is the fallback. */
+.fx-spread p a[data-fx-loop="blue"] { background-image: url("../images/marker/paint-circle-blue-a.svg"); }
+.fx-spread p a[data-fx-loop="green"] { background-image: url("../images/marker/paint-circle-green-a.svg"); }
+.fx-spread p a[data-fx-loop="yellow"] { background-image: url("../images/marker/paint-circle-yellow-a.svg"); }
+.fx-spread p a[data-fx-loop="pink"] { background-image: url("../images/marker/paint-circle-pink-a.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="blue"] { background-image: url("../images/marker/paint-circle-blue-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="green"] { background-image: url("../images/marker/paint-circle-green-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="yellow"] { background-image: url("../images/marker/paint-circle-yellow-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="pink"] { background-image: url("../images/marker/paint-circle-pink-b.svg"); }
 
 /* -------------------------------------------------------------------------
  * Cards: printed thumbnails.
