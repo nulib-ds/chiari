@@ -146,6 +146,13 @@ const LABELS = {
   linkLabel: "Link to share",
   cancel: "Cancel",
   sharedNote: "Shared note",
+  /**
+   * The locale (a BCP 47 tag) the day a variation was shared is written in, at the
+   * head of its shared note, as it was typed at the head of a letter in the 1960s:
+   * "May 14, 1964" in en-US, "14 maggio 1964" in it-IT. Named in full, region and
+   * all, so it is not left to how a browser reads a bare language.
+   */
+  dateLocale: "en-US",
   dismissNote: "Dismiss the shared note",
   /**
    * The chapters panel, named as Chiari names what is on the sheet ("All these
@@ -667,8 +674,11 @@ const ADDRESS_MS = 250;
 /** The variation the page was opened on, if any: null with none in the address. */
 const askedFor = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(PARAM));
 
-/** The words the page was opened with, if any: a title and a note, from `?title=` and `?note=`. */
-const NO_WORDS: Words = {title: "", note: ""};
+/**
+ * The words the page was opened with, if any: a title and a note, from `?title=` and
+ * `?note=`, and the day they were shared, from `?date=`.
+ */
+const NO_WORDS: Words = {title: "", note: "", date: ""};
 const wordsAsked = (): Words => (typeof window === "undefined" ? NO_WORDS : wordsOf(new URLSearchParams(window.location.search)));
 
 /** An address's query, with a variation and words in it, or with none, keeping whatever else it has. */
@@ -677,7 +687,28 @@ function withVariation(params: URLSearchParams, variation: string | null, words:
   put(PARAM, variation);
   put("title", words.title);
   put("note", words.note);
+  put("date", words.date ?? "");
   return params;
+}
+
+/** Today, as the sharer's own calendar has it: YYYY-MM-DD. */
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
+/**
+ * A day as it was typed at the head of a letter in the 1960s, in the page's locale
+ * (`dateLocale`): "14 maggio 1964", "May 14, 1964". Written as the calendar date it
+ * is, whatever the reader's time zone.
+ */
+function dated(date: string, locale: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  try {
+    return new Intl.DateTimeFormat(locale, {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}).format(Date.UTC(year, month - 1, day));
+  } catch {
+    return date;
+  }
 }
 
 /**
@@ -755,14 +786,20 @@ const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 /** Whether the visitor has asked for less motion. */
 const motionless = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** How the chapters panel slides, and the sheet with it: how long, and how it eases. */
+const SLIDE_MS = 260;
+const SLIDE_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+
 /**
- * The chapters panel sliding out from the window's end, or back. The sheet makes room
- * for it at once, in one layout, rather than as it comes: drawn again at every width
+ * The chapters panel sliding out from the window's end, or back. The sheet takes its
+ * new width in one layout rather than as the panel comes: drawn again at every width
  * on the way, the scan and its twenty-five slips would make every frame of the slide
- * a slow one. So only the panel moves, by a transform, which costs a frame nothing.
- * Under reduced motion it is there, or gone, at once. `done` follows either way, once,
- * and never waits on the animation: a browser holds animations back in a page it is
- * not showing, and the panel would be left half closed until it showed it again.
+ * a slow one. So the panel moves by a transform, and the sheet is scaled by one from
+ * the width it had to the width it has, paper and type as one picture (`scaleSheet`),
+ * its end going with the panel's edge; neither costs a frame anything. Under reduced
+ * motion it is there, or gone, at once. `done` follows either way, once, and never
+ * waits on the animation: a browser holds animations back in a page it is not
+ * showing, and the panel would be left half closed until it showed it again.
  */
 function slide(pane: HTMLElement | null, opening: boolean, done?: () => void) {
   let over = false;
@@ -776,11 +813,30 @@ function slide(pane: HTMLElement | null, opening: boolean, done?: () => void) {
     {transform: "translateX(100%)", opacity: 0},
     {transform: "none", opacity: 1},
   ];
-  const run = pane.animate(opening ? frames : [...frames].reverse(), {duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)"});
+  const run = pane.animate(opening ? frames : [...frames].reverse(), {duration: SLIDE_MS, easing: SLIDE_EASE});
   run.onfinish = finish;
   run.oncancel = finish;
   window.setTimeout(finish, 400);
 }
+
+/**
+ * The sheet scaled, as one picture, from one width to another as the panel slides:
+ * from as wide as `from` to as it is laid out, or (`to`) from as it is laid out to as
+ * wide as `to`, held there until let go. Anchored at its top left, its end keeps to the
+ * panel's edge all the way, both easing alike. Not under reduced motion, nor in a page
+ * not shown.
+ */
+function scaleSheet(sheet: HTMLElement | null, widths: {from?: number; to?: number}): Animation | null {
+  if (!sheet || motionless() || typeof sheet.animate !== "function" || document.visibilityState === "hidden") return null;
+  const laid = laidWidth(sheet);
+  const from = (widths.from ?? laid) / laid;
+  const to = (widths.to ?? laid) / laid;
+  if (!laid || Math.abs(from - to) < 0.001) return null;
+  return sheet.animate([{transform: `scale(${from})`}, {transform: `scale(${to})`}], {duration: SLIDE_MS, easing: SLIDE_EASE, fill: "forwards"});
+}
+
+/** The sheet's width as it is laid out, to the fraction of a pixel, whatever scales it meanwhile. */
+const laidWidth = (sheet: HTMLElement) => parseFloat(getComputedStyle(sheet).width) || 0;
 
 /**
  * The page's language, as Canopy sets it on <html> for each locale. Clover's
@@ -926,10 +982,36 @@ export default function LaStrada({
   const focusChapters = useRef(false);
   // While it slides back, a press waits for it to have gone.
   const closingChapters = useRef(false);
+  // The sheet's width as the panel was asked out, to scale it from as the panel comes;
+  // and the sheet's scaling as the panel goes, let go of once the sheet is laid out at
+  // the width it was growing to.
+  const sheetFrom = useRef<number | null>(null);
+  const sheetGrow = useRef<Animation | null>(null);
+  // As the sheet's width changes, its lines go with the paper, at once, rather than in
+  // their own short step after it (data-resizing, la-strada.css), for the next two
+  // frames: their places are in page widths, which the width changes. Not while they are
+  // on their way somewhere or carried, when that is theirs to do.
+  const holdFrame = useRef(0);
+  const holdLines = () => {
+    const exhibit = section.current;
+    if (!exhibit) return;
+    const settled = exhibit.dataset.phase === "free" || exhibit.dataset.phase === "intact";
+    if (!settled || exhibit.querySelector(".fx-slip:is([data-flying], [data-launch], .is-lifted)")) return;
+    exhibit.setAttribute("data-resizing", "");
+    // Taken up now, so that no line already setting off goes on.
+    void getComputedStyle(exhibit.querySelector(".fx-slip") ?? exhibit).left;
+    cancelAnimationFrame(holdFrame.current);
+    holdFrame.current = requestAnimationFrame(() => {
+      holdFrame.current = requestAnimationFrame(() => exhibit.removeAttribute("data-resizing"));
+    });
+  };
   // The sheet as the scan is: the chapters pane stands as tall as it
   // (--fx-strada-sheet-h, la-strada.css).
   const stage = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Words>(NO_WORDS);
+  // The link to copy by hand, the day it is shared in it, where the browser has no
+  // clipboard to give it to; until then the dialog's link is remade as it is typed.
+  const [byHand, setByHand] = useState<string | null>(null);
   const uid = useId();
 
   // The tip, shown each time the page is opened, over its action on the sheet, until
@@ -948,6 +1030,9 @@ export default function LaStrada({
   const tipDots = useRef<SVGPathElement>(null);
   const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
+  // Where the tip's box is cut off: at the top of the seek bar's black, under which the
+  // tip itself goes as the sheet scrolls.
+  const tipClip = useRef<SVGRectElement>(null);
   const dismissTip = () => setTip(false);
   // While the tip is up, its action itself shows over and over how a line is moved,
   // lifting off the paper and going to the margin, then back in its place to go again;
@@ -1295,19 +1380,28 @@ export default function LaStrada({
 
   // How tall the sheet stands: the sheet's width, which the chapters pane and the
   // window decide, times the scan's own proportion (--fx-strada-sheet-h, la-strada.css).
+  // As that width changes, by the window, its lines are held to the paper (`holdLines`),
+  // before the page is drawn; the panel holds them before it changes the width itself.
   useLayoutEffect(() => {
     const sheet = stage.current;
     const exhibit = section.current;
     if (!sheet || !exhibit || !score) return;
-    // Its width to the fraction of a pixel, as the scan is drawn at, not rounded.
+    let was = 0;
+    // Its width to the fraction of a pixel, as the scan is drawn at, not rounded, and as
+    // it is laid out, whatever scales it as the panel slides.
     const tell = () => {
-      const unit = sheet.getBoundingClientRect().width / 100;
-      exhibit.style.setProperty("--fx-strada-sheet-h", `${unit * score.pageH}px`);
+      const width = laidWidth(sheet);
+      exhibit.style.setProperty("--fx-strada-sheet-h", `${(width / 100) * score.pageH}px`);
+      if (was && Math.abs(width - was) > 0.5) holdLines();
+      was = width;
     };
     tell();
     const watch = new ResizeObserver(tell);
     watch.observe(sheet);
-    return () => watch.disconnect();
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(holdFrame.current);
+    };
   }, [score]);
 
   // Opened, the panel slides out; opened from the keyboard, focus goes into it, to the
@@ -1315,9 +1409,18 @@ export default function LaStrada({
   // so), since the sheet's lines come between its button and it in the order of the
   // page.
   useLayoutEffect(() => {
+    const from = sheetFrom.current;
+    sheetFrom.current = null;
     if (!chaptersOpen) return;
     if (openAtOnce.current) openAtOnce.current = false;
-    else slide(chaptersPane.current, true);
+    else {
+      slide(chaptersPane.current, true);
+      // From as wide as it was, the sheet narrows as the panel comes.
+      if (from) {
+        const run = scaleSheet(stage.current, {from});
+        if (run) run.onfinish = () => run.cancel();
+      }
+    }
     if (!focusChapters.current) return;
     focusChapters.current = false;
     const list = chaptersList.current;
@@ -1843,6 +1946,10 @@ export default function LaStrada({
       // filter would have to be worked out afresh, every frame, over everything the
       // line spans, which in a wide window is most of the sheet.
       tipPath.current?.setAttribute("d", d);
+      // The box, and Start's edge, go under the seek bar's black with the tip, rather
+      // than over it; the dotted line comes up out of the bar, as the pink line does.
+      const ground = exhibit?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
+      tipClip.current?.setAttribute("height", String(Math.max(0, (ground ? ground.top - o.top : 1e5) + 1e5)));
       tipDots.current?.setAttribute("d", dots);
       tipWarp.current?.setAttribute("scale", (ink * 0.35).toFixed(2));
     };
@@ -2153,13 +2260,28 @@ export default function LaStrada({
     if (tip || closingChapters.current) return;
     if (chaptersOpen) return closeChapters(false);
     focusChapters.current = keyed;
+    if (stage.current) sheetFrom.current = laidWidth(stage.current);
+    holdLines();
     setChaptersOpen(true);
   };
 
   const closeChapters = (refocus: boolean) => {
     if (closingChapters.current) return;
     closingChapters.current = true;
-    slide(chaptersPane.current, false, () => {
+    const pane = chaptersPane.current;
+    // Beside the sheet (not over it, in a narrow window), the panel leaves the sheet
+    // the whole of their row: the sheet grows to that as the panel goes.
+    const row = section.current?.querySelector<HTMLElement>(".fx-strada__split");
+    if (pane && row && getComputedStyle(pane).position !== "absolute") {
+      sheetGrow.current = scaleSheet(stage.current, {to: laidWidth(row)});
+    }
+    slide(pane, false, () => {
+      // Gone, at once, in the same frame as the sheet is let go of at the width it grew
+      // to, so that neither the panel nor the narrower sheet shows again meanwhile.
+      holdLines();
+      if (pane) pane.hidden = true;
+      sheetGrow.current?.cancel();
+      sheetGrow.current = null;
       closingChapters.current = false;
       setChaptersOpen(false);
       overChapters.current = false;
@@ -2177,13 +2299,15 @@ export default function LaStrada({
 
   /**
    * Share opens a dialog first, for a title and a note to leave with the variation,
-   * both optional, as they last were, over the link they make with it, shown as it
-   * will be copied. Copy puts them in the page's address with the variation, copies
-   * that link, closes the dialog, and the controls say so.
+   * both optional and both empty each time it opens, whatever the page's address or
+   * an earlier share left, over the link they make with it, shown as it will be
+   * copied. Copy puts them in the page's address with the variation, copies that
+   * link, closes the dialog, and the controls say so.
    */
   const openShare = () => {
     if (!ready || tip) return;
-    setDraft(words);
+    setDraft(NO_WORDS);
+    setByHand(null);
     shareDialog.current?.showModal();
   };
 
@@ -2248,7 +2372,9 @@ export default function LaStrada({
 
   const copyShare = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const left = draftWords();
+    // With the day it is shared, which whoever opens the link sees over the words; the
+    // dialog's link, shown as it is made, leaves it out.
+    const left = {...draftWords(), date: today()};
     setWords(left);
     setReceived(false);
     const url = addressFor(made?.variation ?? null, left);
@@ -2258,6 +2384,10 @@ export default function LaStrada({
       await navigator.clipboard.writeText(url);
     } catch (_) {
       // No clipboard here: the dialog stays, its link selected, to copy by hand.
+      // The link as it was made, the day in it, there at once to be selected; and kept
+      // as the field's own until the words are typed again.
+      setByHand(url);
+      if (shareField.current) shareField.current.value = url;
       shareField.current?.focus();
       shareField.current?.select();
       return;
@@ -2511,19 +2641,30 @@ export default function LaStrada({
       data-tip-marked={tipMarked || undefined}
     >
       {/* The note whoever shared this variation left with it, from the page's address:
-          a title, a note, or both. Theirs, not the exhibit's: a black box across the
-          page's column, as an alert is, headed Shared note, first in the exhibit,
-          under the page's own words and over the header, scrolling away with them
-          rather than staying with the header. It comes with the sheet's first
-          drawing, so nothing under it moves. A cross, as the tip has, dismisses it; it
-          comes after the words, so they are read first. */}
+          a title, a note, or both, as a reply to Chiari. Typed on a slip of the
+          sheet's own paper, as he typed his title and dedication at its foot ("La
+          strada" / by Giuseppe Chiari / 1964 / to George Maciunas): the title as it
+          was typed, underlined, the note under it, from the slip's left (la-strada.css). First in the exhibit, under the
+          page's own words and over the header, scrolling away with them rather than
+          staying with the header. It comes with the sheet's first drawing, so nothing
+          under it moves. Named Shared note for a screen reader, which the slip says for
+          the eye. A cross, as the tip has, dismisses it; it comes after the words, so
+          they are read first. */}
       {received && (words.title || words.note) && (
         <aside className="fx-strada__words" aria-labelledby={`${uid}-words`}>
-          <p id={`${uid}-words`} className="fx-strada__words-head">
+          <p id={`${uid}-words`} className="sr-only">
             {text.sharedNote}
           </p>
-          {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
-          {words.note && <p className="fx-strada__words-note">{words.note}</p>}
+          <div className="fx-strada__words-body">
+            {/* The day it was shared, two lines over the words, as a letter's date is typed. */}
+            {words.date && (
+              <p className="fx-strada__words-date">
+                <time dateTime={words.date}>{dated(words.date, text.dateLocale)}</time>
+              </p>
+            )}
+            {words.title && <h2 className="fx-strada__words-title">{words.title}</h2>}
+            {words.note && <p className="fx-strada__words-note">{words.note}</p>}
+          </div>
           <button
             type="button"
             className="fx-strada__words-close"
@@ -2726,7 +2867,10 @@ export default function LaStrada({
               maxLength={TITLE_MAX}
               autoComplete="off"
               value={draft.title}
-              onChange={(e) => setDraft((was) => ({...was, title: e.target.value}))}
+              onChange={(e) => {
+                setByHand(null);
+                setDraft((was) => ({...was, title: e.target.value}));
+              }}
             />
           </label>
           <label className="fx-strada__field">
@@ -2737,7 +2881,10 @@ export default function LaStrada({
               rows={4}
               maxLength={NOTE_MAX}
               value={draft.note}
-              onChange={(e) => setDraft((was) => ({...was, note: e.target.value}))}
+              onChange={(e) => {
+                setByHand(null);
+                setDraft((was) => ({...was, note: e.target.value}));
+              }}
             />
           </label>
           <p className="fx-strada__dialog-hint">{text.shareHint}</p>
@@ -2750,7 +2897,7 @@ export default function LaStrada({
             readOnly
             spellCheck={false}
             aria-label={text.linkLabel}
-            value={typeof window === "undefined" ? "" : addressFor(made?.variation ?? null, draftWords())}
+            value={byHand ?? (typeof window === "undefined" ? "" : addressFor(made?.variation ?? null, draftWords()))}
             onFocus={(e) => e.currentTarget.select()}
             onClick={(e) => e.currentTarget.select()}
           />
@@ -2825,8 +2972,13 @@ export default function LaStrada({
             <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
             <feDisplacementMap ref={tipWarp} in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
           </filter>
-          <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
-          <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          <clipPath id="fx-strada-tip-clip">
+            <rect ref={tipClip} x="-100000" y="-100000" width="200000" height="200000" />
+          </clipPath>
+          <g clipPath="url(#fx-strada-tip-clip)">
+            <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
+            <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          </g>
           {/* The dotted line, unfiltered (see the effect that draws it). */}
           <path ref={tipDots} />
         </svg>
@@ -2894,9 +3046,12 @@ export default function LaStrada({
                         : {right: `${100 - tipAt.x - tipped.w}cqw`, maxWidth: `min(21rem, calc(${tipAt.x + tipped.w}cqw - 1rem))`}),
                       top: `${tipAt.y}cqw`,
                       "--slip-h": `${tipped.h}cqw`,
-                      // Over the action, its box's foot (drawn a little out from it) on the
-                      // foot of the line typed last above (`footAbove`), or just over it.
-                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + max(2.4px, ${0.24 * score.grid.line}cqw))`} : {}),
+                      // How far out from it the marker draws its box (`out`, in the effect
+                      // that draws it), which its paper runs out to.
+                      "--tip-out": `max(2.4px, ${0.24 * score.grid.line}cqw)`,
+                      // Over the action, its box's foot on the foot of the line typed last
+                      // above (`footAbove`), or just over it.
+                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + var(--tip-out))`} : {}),
                     } as React.CSSProperties
                   }
                 >

@@ -10,7 +10,7 @@ import {ZoomButton} from "./Zoom";
  * to the width of the picture. Give `width` and `height` (the file's pixel
  * size) so the plate can be sized before the picture loads.
  *
- * <Plate src="/images/la-strada-play.jpg" alt="…" href="/play/la_strada" label="Play La Strada" width={1920} height={1350}>
+ * <Plate src="/images/la-strada-play.jpg" alt="…" href="/play/la-strada" label="Play La Strada" width={1920} height={1350}>
  *   Caption…
  * </Plate>
  *

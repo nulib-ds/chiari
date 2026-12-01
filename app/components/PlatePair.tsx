@@ -19,7 +19,7 @@ type Item = {
  * `caption` goes under both, set in Chiari's hand. They stack on narrow screens.
  *
  * <PlatePair items={[
- *   {src: "/images/play-la-strada.jpg", alt: "…", href: "/play/la_strada", label: "Play La Strada", width: 2288, height: 1716},
+ *   {src: "/images/play-la-strada.jpg", alt: "…", href: "/play/la-strada", label: "Play La Strada", width: 2288, height: 1716},
  *   {src: "/images/play-suonare-la-citta.jpg", alt: "…", href: "/play/soundscape", label: "Play Suonare la città", width: 2286, height: 1714},
  * ]} />
  */

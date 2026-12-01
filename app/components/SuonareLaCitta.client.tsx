@@ -49,9 +49,7 @@ export default function SuonareLaCitta() {
     return mountApplication(element, () => modeRef.current);
   }, []);
 
-  function toggleTool(tool: 'pencil' | 'eraser'): void {
-    // Clicking the currently selected tool returns to drag/move mode.
-    const nextMode: ToolMode = modeRef.current === tool ? 'move' : tool;
+  function selectMode(nextMode: ToolMode): void {
     modeRef.current = nextMode;
     setMode(nextMode);
   }
@@ -68,8 +66,8 @@ export default function SuonareLaCitta() {
         aria-label="Sonic object tools"
         style={{
           position: 'absolute',
-          top: 16,
-          right: 16,
+          top: 48,
+          right: 3,
           zIndex: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -77,11 +75,25 @@ export default function SuonareLaCitta() {
         }}
       >
         <button
+        type="button"
+        aria-label="Move tool"
+        aria-pressed={mode === 'move'}
+        title="Move: drag sonic annotations around the canvas"
+        onClick={() => selectMode('move')}
+        style={{
+          ...toolButtonStyle,
+          background: mode === 'move' ? '#2b405e' : 'rgba(255, 255, 255, 0.93)',
+          color: mode === 'move' ? '#fff' : '#2b2d35',
+        }}
+        >
+        <i className="nf nf-cod-move" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} />
+        </button>
+        <button
           type="button"
           aria-label="Pencil tool"
           aria-pressed={mode === 'pencil'}
-          title="Pencil: click the canvas to add a sonic object"
-          onClick={() => toggleTool('pencil')}
+          title="Pencil: click the canvas to add a sonic annotation"
+          onClick={() => selectMode('pencil')}
           style={{
             ...toolButtonStyle,
             background: mode === 'pencil' ? '#2b405e' : 'rgba(255, 255, 255, 0.93)',
@@ -94,8 +106,8 @@ export default function SuonareLaCitta() {
           type="button"
           aria-label="Eraser tool"
           aria-pressed={mode === 'eraser'}
-          title="Eraser: click within 10 pixels of a sonic object to remove it"
-          onClick={() => toggleTool('eraser')}
+          title="Eraser: click within 10 pixels of a sonic annotation to remove it"
+          onClick={() => selectMode('eraser')}
           style={{
             ...toolButtonStyle,
             background: mode === 'eraser' ? '#2b405e' : 'rgba(255, 255, 255, 0.93)',
@@ -250,7 +262,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     const nameLabel = new Text({
       text: '',
       style: {
-        fontFamily: 'sans-serif',
+        fontFamily: 'Courier Prime',
         fontSize: 16,
         fontWeight: '600',
         fill: 0x2b2d35,
@@ -305,7 +317,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       // Change the actual vector fills/strokes instead of multiplying a tint.
       // if (svgContext) colorizeMark(dragTarget, svgContext, saturatedColor(x * 360));
 
-      dragTarget.alpha = Math.min(1, Math.max(0.25, 1 - (0.75 * y)));
+      //dragTarget.alpha = Math.min(1, Math.max(0.25, 1 - (0.75 * y)));
     }
 
     function onDragStart(this: Graphics): void {
@@ -335,7 +347,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       const bounds = objInstance.getLocalBounds();
       objInstance.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       objInstance.position.set(x, y);
-      objInstance.scale.set(0.5);
+      objInstance.scale.set(0.75);
       objInstance.eventMode = 'static';
       objInstance.cursor = 'pointer';
       objInstance.hitArea = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
@@ -416,8 +428,8 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     app.stage.addChild(backgroundSprite);
     // Axis labels, centered in the margin around the paper.
     const axisStyle = {
-      fontFamily: 'sans-serif',
-      fontSize: 14,
+      fontFamily: 'Courier Prime',
+      fontSize: 20,
       fontWeight: '600',
       letterSpacing: 2,
       fill: 0x2b2d35,
