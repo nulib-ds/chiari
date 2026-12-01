@@ -568,6 +568,14 @@ main:has(.fx-strada) ~ .canopy-footer {
  * between them is how far out the sheet starts. */
 .fx-strada__stage {
   container-type: inline-size;
+  /* Scaled from its top left as the chapters panel slides (scaleSheet, LaStrada.client.tsx). */
+  transform-origin: 0 0;
+}
+
+/* As the sheet's width changes, its lines go with the paper at once, rather than in
+ * their own short step after it (LaStrada.client.tsx). */
+.fx-strada[data-resizing] .fx-slip {
+  transition: none !important;
 }
 
 /* The sheet and its chapters side by side, in Clover's Split (LaStrada.client.tsx),
