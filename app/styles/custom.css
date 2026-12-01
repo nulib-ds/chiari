@@ -139,6 +139,15 @@
     font-weight: 700 !important;
   }
 
+  /* Links in running text, captions and the footer, and the circled plate
+   * links, are set bold so they stand out from the words around them. The
+   * sidebar's links (About's) stay regular. */
+  main :is(p, li, dd, blockquote, figcaption) a:not(.canopy-layout__sidebar *),
+  .fx-plate__action,
+  .canopy-footer a {
+    font-weight: 700 !important;
+  }
+
   *:not(i) {
     font-style: normal !important;
   }
@@ -335,6 +344,46 @@ main h1 {
   }
 }
 
+/* Every other h1 and h2 in the page gets the same flourish: a paint-marker
+ * stroke from the annotation set, to the right of the words. The page title
+ * gets a blue wave like La Strada's; section headings take turns through four
+ * gestures and colors, so neighbors are drawn differently. Decoration only:
+ * the heading's text is unchanged. Only headings with an id (the page's own,
+ * not the titles inside Canopy's sliders). Room is kept beside a long heading so a
+ * stroke never runs off the column. */
+main :is(h1, h2)[id]:not(.sr-only, [data-fx-ann]) {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 5.5rem);
+}
+
+/* Kept low in specificity so the section-heading turns below win. */
+main h1,
+main h2 {
+  --fx-flourish: var(--fx-blue);
+  --fx-flourish-mask: url("../images/marks/annotate-16.svg");
+}
+
+main :is(h1, h2)[id]:not(.sr-only, [data-fx-ann])::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.75rem);
+  width: 4.2rem;
+  aspect-ratio: 280 / 50;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background-color: var(--fx-flourish);
+  -webkit-mask: var(--fx-flourish-mask) center / 100% 100% no-repeat;
+  mask: var(--fx-flourish-mask) center / 100% 100% no-repeat;
+}
+
+/* Section headings: hook in pink, spring in green, arc in blue, coil in yellow. */
+main h2:nth-of-type(4n + 1) { --fx-flourish: var(--fx-pink); --fx-flourish-mask: url("../images/marks/annotate-17.svg"); }
+main h2:nth-of-type(4n + 2) { --fx-flourish: var(--fx-green); --fx-flourish-mask: url("../images/marks/annotate-06.svg"); }
+main h2:nth-of-type(4n + 3) { --fx-flourish: var(--fx-blue); --fx-flourish-mask: url("../images/marks/annotate-04.svg"); }
+main h2:nth-of-type(4n + 4) { --fx-flourish: var(--fx-yellow); --fx-flourish-mask: url("../images/marks/annotate-02.svg"); }
+
 /* A drawn quotation: no margin rule, room above and below, attribution in
  * quiet print. */
 main blockquote.fx-hand--quote {
@@ -426,6 +475,48 @@ main blockquote {
   border-left: none;
   padding: 0 0 0 var(--fx-tab);
   color: var(--fx-ink);
+}
+
+/* A quotation given in two languages, original first: side by side in two
+ * columns where there's room, one above the other (a blank line between)
+ * on narrow screens. */
+main blockquote.fx-bilingual {
+  display: grid;
+  gap: var(--fx-line) 2.5rem;
+}
+
+/* Stacked, a hand-drawn coil (the section headings' coil, here in
+ * blue) on its own line between the two languages. It's decoration, so
+ * screen readers skip it (the empty alt after the slash). */
+main blockquote.fx-bilingual > * + *::before {
+  content: "" / "";
+  display: block;
+  width: 6.5rem;
+  aspect-ratio: 280 / 50;
+  margin-bottom: var(--fx-line);
+  background-color: var(--fx-blue);
+  -webkit-mask: url("../images/marks/annotate-02.svg") center / 100% 100% no-repeat;
+  mask: url("../images/marks/annotate-02.svg") center / 100% 100% no-repeat;
+}
+
+@media (min-width: 48rem) {
+  main blockquote.fx-bilingual {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  main blockquote.fx-bilingual > * + *::before {
+    content: none;
+  }
+
+  main .fx-beside__text blockquote.fx-bilingual > * + *::before {
+    content: "" / "";
+  }
+
+  /* Beside a picture there's no room for two columns: one language above
+   * the other, the picture alongside both. */
+  main .fx-beside__text blockquote.fx-bilingual {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Marker strokes are reserved for the main menu. In-copy links keep a plain
@@ -719,7 +810,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 .canopy-nav-links.canopy-header__desktop-nav {
   border-top: none;
   gap: 0;
-  padding-bottom: 2.75rem;
+  padding-bottom: 1.25rem;
 }
 
 /* The four main sections are drawn in Chiari's hand (<Hand> in ChiariHeader,
@@ -1371,6 +1462,139 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   margin-bottom: 3rem;
 }
 
+/* <Splash>: a portrait photo opening the page, held to about two-thirds of
+ * the window's height so the text starts within reach. On wide screens the
+ * margins either side are drawn on (Splash.tsx) with paint strokes fanning
+ * away from the photo, like sound leaving the megaphone. */
+.fx-splash {
+  /* The masthead takes about 20rem above it; leave room to see text below. */
+  --fx-splash-h: clamp(22rem, 100svh - 20rem, 48rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  row-gap: 1.25rem;
+  margin: 0 0 3rem;
+}
+
+.fx-splash__frame {
+  grid-column: 2;
+  justify-self: center;
+  position: relative;
+  display: block;
+  max-width: 100%;
+}
+
+.fx-splash__img {
+  display: block;
+  height: var(--fx-splash-h);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: var(--fx-splash-ratio, auto);
+  object-fit: contain;
+  border: 1px solid var(--fx-ink);
+}
+
+.fx-splash__margin {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fx-splash__margin--left {
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 1.1rem;
+  padding-top: 14%;
+}
+
+.fx-splash__margin--words {
+  gap: 0.9rem;
+  padding-top: 12%;
+}
+
+.fx-splash__word {
+  display: block;
+  margin: 0;
+  color: var(--fx-ink);
+}
+
+.fx-splash__word .fx-hand__svg {
+  max-width: 100%;
+}
+
+/* Strokes fan out from the lower half, each a little wider and more tilted. */
+.fx-splash__margin--right {
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 1.1rem;
+  padding-bottom: 14%;
+}
+
+.fx-splash__mark {
+  position: relative;
+  display: block;
+  width: min(100%, 9rem);
+  aspect-ratio: 280 / 50;
+  transform-origin: left center;
+}
+
+.fx-splash__mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--fx-ann, var(--fx-ink));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Right margin: anchored at the photo's edge (their left ends), fanning down. */
+.fx-splash__margin--right .fx-splash__mark:nth-child(1) { width: min(100%, 6rem); transform: rotate(-14deg); }
+.fx-splash__margin--right .fx-splash__mark:nth-child(2) { width: min(100%, 8rem); transform: rotate(-5deg); }
+.fx-splash__margin--right .fx-splash__mark:nth-child(3) { width: min(100%, 10rem); transform: rotate(5deg); }
+.fx-splash__margin--right .fx-splash__mark:nth-child(4) { width: min(100%, 12rem); transform: rotate(14deg); }
+
+/* Left margin: the mirror image, anchored at the photo's edge (their right
+ * ends), widest at the top and narrowing toward the middle. */
+.fx-splash__margin--left .fx-splash__mark { transform-origin: right center; }
+.fx-splash__margin--left .fx-splash__mark:nth-child(1) { width: min(100%, 12rem); transform: rotate(14deg); }
+.fx-splash__margin--left .fx-splash__mark:nth-child(2) { width: min(100%, 10rem); transform: rotate(5deg); }
+.fx-splash__margin--left .fx-splash__mark:nth-child(3) { width: min(100%, 8rem); transform: rotate(-5deg); }
+.fx-splash__margin--left .fx-splash__mark:nth-child(4) { width: min(100%, 6rem); transform: rotate(-14deg); }
+
+/* The caption sits under the photo and is held to its width (the column is
+ * as wide as the photo; width 0 keeps the text from widening it). */
+.fx-splash__caption {
+  grid-column: 2;
+  grid-row: 2;
+  width: 0;
+  min-width: 100%;
+  text-align: left;
+}
+
+.fx-splash__frame { grid-row: 1; }
+.fx-splash__margin--left { grid-column: 1; grid-row: 1; }
+.fx-splash__margin--right { grid-column: 3; grid-row: 1; }
+
+/* Narrow screens: the photo alone, centered. */
+@media (max-width: 47.99rem) {
+  .fx-splash {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .fx-splash__frame,
+  .fx-splash__caption {
+    grid-column: 1;
+  }
+
+  .fx-splash__margin {
+    display: none;
+  }
+}
+
 .fx-plate {
   display: flex;
   flex-direction: column;
@@ -1543,6 +1767,255 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   text-align: left;
 }
 
+/* <Figure>: a viewer or picture with a caption under it, set like a plate's. */
+.fx-figure {
+  margin: 2.5rem 0 3rem;
+}
+
+.fx-figure__caption {
+  margin-top: 1rem;
+}
+
+.fx-figure__caption .fx-plate__note p {
+  margin: 0;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* <PageSpread>: a scanned page and its translation, like a book lying open.
+ * Wider than the reading column (up to 72rem, keeping a 1rem gutter) so
+ * both halves have room. Stacked on narrow screens, scan first. */
+.fx-leaf {
+  --fx-leaf-w: min(72rem, calc(100vw - 2rem));
+  width: var(--fx-leaf-w);
+  margin-inline: calc(50% - var(--fx-leaf-w) / 2);
+  margin-block: calc(3 * var(--fx-line));
+  display: grid;
+  gap: calc(1.5 * var(--fx-line));
+}
+
+main .fx-leaf__title {
+  margin: 0;
+  /* Room above it when a link jumps here. */
+  scroll-margin-top: 1.5rem;
+}
+
+/* The pages turn through the section headings' marks in order. */
+main .fx-leaf:nth-of-type(4n + 2) .fx-leaf__title { --fx-flourish: var(--fx-green); --fx-flourish-mask: url("../images/marks/annotate-06.svg"); }
+main .fx-leaf:nth-of-type(4n + 3) .fx-leaf__title { --fx-flourish: var(--fx-blue); --fx-flourish-mask: url("../images/marks/annotate-04.svg"); }
+main .fx-leaf:nth-of-type(4n + 4) .fx-leaf__title { --fx-flourish: var(--fx-yellow); --fx-flourish-mask: url("../images/marks/annotate-02.svg"); }
+
+/* A loose sheet on the table: tilted a degree, the other way on every
+ * other page, with a soft shadow. It doesn't move. */
+.fx-leaf .fx-plate {
+  width: 100%;
+  margin: 0;
+}
+
+.fx-leaf .fx-plate__media {
+  transform: rotate(-1deg);
+  box-shadow: 0 0.35rem 1.1rem rgb(0 0 0 / 0.14);
+}
+
+.fx-leaf:nth-of-type(even) .fx-plate__media {
+  transform: rotate(1deg);
+}
+
+.fx-leaf .fx-plate__caption {
+  margin-top: 0.5rem;
+}
+
+.fx-leaf .fx-plate__note p {
+  margin: 0;
+}
+
+.fx-leaf__text > :first-child { margin-top: 0; }
+.fx-leaf__text > :last-child { margin-bottom: 0; }
+
+/* <Typed>: a translation set line for line. Spaces and tabs are kept; a
+ * wrapped line hangs its continuation two characters in, so wraps never
+ * look like the author's own breaks. */
+.fx-typed {
+  line-height: 1.7;
+  color: var(--fx-ink);
+}
+
+.fx-typed__line {
+  white-space: pre-wrap;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.fx-typed__blank {
+  height: var(--fx-line);
+}
+
+/* A rule as long as the underscores that drew it, never past the column.
+ * Spaced as measured on Chiari's pages: about a line below the words above
+ * it, and just over the words below, almost touching them. */
+main .fx-typed .fx-typed__rule {
+  width: min(100%, calc(var(--fx-rule-len, 10) * 1ch));
+  margin: calc(var(--fx-line) * 0.84) 0 calc(var(--fx-line) * -0.1);
+  border: 0;
+  border-top: 1px solid var(--fx-ink);
+}
+
+/* A line of ~ (fx-typed__fill): a blank line on a phone; side by side, the
+ * space that brings the last line level with the bottom of the scan. */
+.fx-typed__fill {
+  min-height: var(--fx-line);
+}
+
+/* A rule marked ^ sits right under the words above it, like an underline. */
+main .fx-typed .fx-typed__rule--under {
+  margin-top: calc(var(--fx-line) * 0.05);
+}
+
+/* Words sent to the right margin (`>>`); on a narrow column they drop to
+ * the next line and stay at the right. */
+.fx-typed__line--split {
+  display: flow-root;
+}
+
+.fx-typed__right {
+  float: right;
+  margin-left: 2ch;
+  text-indent: 0;
+  text-align: right;
+}
+
+/* Chiari's rules across the page. */
+.fx-leaf__text hr {
+  margin: var(--fx-line) 0;
+  border: 0;
+  border-top: 1px solid var(--fx-ink);
+}
+
+@media (min-width: 48rem) {
+  .fx-leaf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .fx-leaf__title {
+    grid-column: 1 / -1;
+  }
+
+  /* The scan's height, worked out from the leaf's width: the scan column is
+   * 1 of 2.25 shares after the 3rem gap, and a framed plate is never taller
+   * than the window less 6rem. A translation with a ~ line fills it. */
+  .fx-leaf {
+    container-type: inline-size;
+  }
+
+  .fx-leaf:not(.fx-leaf--stacked) .fx-leaf__text .fx-typed:has(> .fx-typed__fill) {
+    display: flex;
+    flex-direction: column;
+    min-height: min(calc((100cqw - 3rem) / 2.25 / var(--fx-leaf-ratio, 0.75)), calc(100svh - 6rem));
+  }
+
+  .fx-typed__fill {
+    flex: 1;
+  }
+
+  /* A long translation scrolls past the scan, which stays in view. */
+  .fx-leaf__scan {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+/* <PageSpread layout="stacked">: the scan first, as large as the window
+ * allows, then the translation, each line unwrapped where there's room. */
+.fx-leaf.fx-leaf--stacked {
+  /* At least the reading column; wider, up to the window less a 1rem gutter,
+   * until the translation's longest line fits (--fx-leaf-cols characters,
+   * from PageSpread.tsx, plus the hanging indent's room). */
+  --fx-leaf-w: min(calc(100vw - 2rem), max(100%, calc((var(--fx-leaf-cols, 0) + 3) * 1ch)));
+  width: var(--fx-leaf-w);
+  margin-inline: calc(50% - var(--fx-leaf-w) / 2);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fx-leaf--stacked .fx-leaf__scan {
+  position: static;
+}
+
+/* Whole in the window, like the site's other framed plates, and centered. */
+.fx-leaf--stacked .fx-plate {
+  width: min(100%, calc((100svh - 6rem) * var(--fx-plate-ratio, 100)));
+  margin-inline: auto;
+}
+
+/* <Beside>: a picture and its text side by side, the text centered top to
+ * bottom against the picture. Stacked on narrow screens. */
+.fx-beside {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 2rem 3rem;
+}
+
+.fx-beside .fx-plate {
+  width: 100%;
+  margin: 0;
+}
+
+.fx-beside__text > :first-child { margin-top: 0; }
+.fx-beside__text > :last-child { margin-bottom: 0; }
+
+@media (min-width: 48rem) {
+  .fx-beside {
+    grid-template-columns: var(--fx-beside-w, 40%) 1fr;
+    align-items: center;
+    column-gap: 2.5rem;
+  }
+
+  .fx-beside--right {
+    grid-template-columns: 1fr var(--fx-beside-w, 40%);
+  }
+
+  .fx-beside--right .fx-beside__media {
+    order: 2;
+  }
+
+  .fx-beside--top {
+    align-items: start;
+  }
+}
+
+/* <Plate float>: on wide screens the plate floats beside the paragraph after
+ * it and the paragraphs after it sit in a column beside it; on narrow screens
+ * it stays full width. The next heading, picture or other block starts below
+ * it. Width: --fx-float-w from Plate's floatWidth, half the column otherwise. */
+@media (min-width: 48rem) {
+  .fx-plate--float {
+    width: var(--fx-float-w, 50%);
+    margin-top: 0.35rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .fx-plate--float-left {
+    float: left;
+    margin-right: 2rem;
+  }
+
+  .fx-plate--float-right {
+    float: right;
+    margin-left: 2rem;
+  }
+
+  .fx-plate--float ~ :not(p) {
+    clear: both;
+  }
+
+  /* Paragraphs keep to their own column beside the plate instead of running
+   * under it, so no stray full-width lines hang below the picture. */
+  .fx-plate--float ~ p {
+    display: flow-root;
+  }
+}
+
 /* The caption is set apart from the exhibit text: smaller, lighter, and
  * ruled in the same pink as the loop around the link above it. */
 .fx-plate__note {
@@ -1562,6 +2035,26 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 /* Two linked pictures side by side (<PlatePair>), framed like the plates,
  * with one caption in Chiari's hand under both. Stacked on narrow screens. */
+/* <div className="fx-works">: two <Work>s side by side, stacked on narrow
+ * screens. */
+.fx-works {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+  margin: 2rem 0 2.5rem;
+}
+
+.fx-works .fx-plate {
+  width: 100%;
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .fx-works {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .fx-pair {
   margin: 3rem 0 0;
 }
@@ -1578,9 +2071,23 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   }
 }
 
+/* Each picture with its link centered under it. */
+.fx-pair__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
 .fx-pair__item {
   display: block;
+  align-self: stretch;
   border: 1px solid var(--fx-ink);
+}
+
+/* The second link gets the other loop, so the two are drawn differently. */
+.fx-pair__cell + .fx-pair__cell .fx-pair__action {
+  background-image: url("../images/marker/paint-circle-pink-b.svg");
 }
 
 .fx-pair__item img {
@@ -1601,8 +2108,18 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 .fx-portrait {
   display: block;
   width: min(100%, 20rem);
-  height: auto;
   margin: 0 auto 1.5rem;
+}
+
+.fx-portrait__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fx-portrait__caption {
+  margin-top: 1rem;
+  text-align: left;
 }
 
 @media (min-width: 40rem) {
@@ -2133,11 +2650,38 @@ main {
   padding-bottom: var(--fx-section-space);
 }
 
+/* No extra space above the page: the content's own container keeps the
+ * same small gap under the menu as the pages without Canopy's Layout. */
 .canopy-layout {
   max-width: var(--fx-container);
   margin-inline: auto;
-  padding-top: clamp(4.5rem, 10vw, 8rem);
+  padding-top: 0;
   padding-inline: var(--fx-inset);
+}
+
+/* Pages with a sidebar (About, Works) have no inner container, so the layout
+ * gives them that gap itself. */
+.canopy-layout--with-sidebar {
+  padding-top: var(--fx-inset);
+}
+
+/* The sidebar (About's) is only as wide as its longest link, with a short gap
+ * before the text, which keeps to the reading width of the other pages. */
+@media (min-width: 70rem) {
+  .canopy-layout--with-sidebar {
+    --canopy-layout-sidebar-width: max-content;
+    column-gap: 3rem;
+  }
+
+  .canopy-layout--with-sidebar > .canopy-layout__content {
+    max-width: 54rem;
+  }
+}
+
+/* When a page's heading is for screen readers only, what follows it starts
+ * the page, without its usual space above. */
+main h1.sr-only + * {
+  margin-top: 0;
 }
 
 /* -------------------------------------------------------------------------
@@ -2191,4 +2735,262 @@ main:has(.fx-spread) ~ .canopy-footer {
   height: 20px;
   width: auto;
   filter: brightness(0);
+}
+
+/* -------------------------------------------------------------------------
+ * Reading column: the Play, Write and Collaborate pages have no sidebar, so
+ * their text is kept to about the width it had beside one (some 90
+ * characters a line), centered on the page. La Strada and Suonare la città
+ * keep the full width.
+ * ---------------------------------------------------------------------- */
+
+.fx-reading {
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+/* -------------------------------------------------------------------------
+ * Ink buttons (InkButton.tsx): links set like La Strada's Start, a slab of
+ * ink with a drawn edge, the words bold in paper white. The slab is an SVG
+ * drawn to the words' width; 2.1em tall with these paddings.
+ * ---------------------------------------------------------------------- */
+
+.fx-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: var(--fx-line) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx-buttons > li {
+  margin: 0;
+  padding: 0;
+}
+
+.fx-buttons > li::marker {
+  content: none;
+}
+
+.fx-ink-button {
+  position: relative;
+  display: inline-block;
+  padding: 0.3em 1.1em;
+  line-height: 1.5;
+  color: var(--fx-paper);
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.fx-ink-button__slab {
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  fill: var(--fx-ink);
+}
+
+.fx-ink-button:hover .fx-ink-button__label {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.fx-ink-button:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 5px;
+}
+
+/* The ink button that leads on at the end of a Collaborate page. */
+.fx-next {
+  margin: calc(2 * var(--fx-line)) 0;
+}
+
+/* -------------------------------------------------------------------------
+ * View larger (Zoom.tsx) and the lightbox (ZOOM_SCRIPT in _app.mdx). The
+ * button sits in the picture's top right corner, paper with an ink edge, at
+ * 2rem square (over the 24px a target needs, WCAG 2.5.8); the picture itself
+ * shows a zoom cursor. The lightbox shows the picture whole on the paper,
+ * its caption under it, the × at the top right.
+ * ---------------------------------------------------------------------- */
+
+.fx-zoomable {
+  position: relative;
+}
+
+.fx-zoomable img {
+  cursor: zoom-in;
+}
+
+.fx-zoom {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--fx-ink);
+  border-radius: 2px;
+  background: var(--fx-paper);
+  color: var(--fx-ink);
+  cursor: zoom-in;
+}
+
+.fx-zoom svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fx-zoom:hover {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+}
+
+.fx-zoom:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--fx-paper);
+}
+
+.fx-lightbox {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 3.5rem var(--fx-inset) var(--fx-inset);
+  border: 0;
+  background: var(--fx-paper);
+  color: var(--fx-ink);
+}
+
+.fx-lightbox::backdrop {
+  background: var(--fx-paper);
+}
+
+html:has(.fx-lightbox[open]) {
+  overflow: hidden;
+}
+
+.fx-lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 100%;
+  margin: 0;
+}
+
+.fx-lightbox__img {
+  display: block;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  flex: 0 1 auto;
+}
+
+.fx-lightbox__caption {
+  flex: none;
+  max-width: 46rem;
+  text-align: center;
+}
+
+.fx-lightbox__caption[hidden] {
+  display: none;
+}
+
+.fx-lightbox__img {
+  cursor: zoom-in;
+}
+
+/* Enlarged: the picture at full width (up to 64rem, where a letter's type
+ * reads easily), the dialog scrolling down it. */
+.fx-lightbox[data-fx-full] {
+  overflow-y: auto;
+}
+
+.fx-lightbox[data-fx-full] .fx-lightbox__figure {
+  height: auto;
+  justify-content: flex-start;
+}
+
+.fx-lightbox[data-fx-full] .fx-lightbox__img {
+  width: min(100%, 64rem);
+  max-height: none;
+  cursor: zoom-out;
+}
+
+/* Enlarge / Fit to screen, beside the ×, held in place while the picture
+ * scrolls under it. */
+.fx-lightbox__size {
+  position: fixed;
+  top: 0.75rem;
+  right: 3.75rem;
+  z-index: 1;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--fx-ink);
+  border-radius: 2px;
+  background: var(--fx-paper);
+  color: var(--fx-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.fx-lightbox__size:hover {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+}
+
+.fx-lightbox__size:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 3px;
+}
+
+.fx-lightbox__close {
+  z-index: 1;
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--fx-ink);
+  border-radius: 2px;
+  background: var(--fx-paper);
+  color: var(--fx-ink);
+  cursor: pointer;
+}
+
+.fx-lightbox__close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.fx-lightbox__close:hover {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+}
+
+.fx-lightbox__close:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 3px;
 }

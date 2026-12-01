@@ -25,12 +25,6 @@ main:has(.fx-strada) ~ .canopy-footer {
   margin-top: 0;
 }
 
-/* The exhibit's page starts higher than the others, so the sheet does: one line
- * above the heading, where custom.css gives every page clamp(4.5rem, 10vw, 8rem). */
-.canopy-layout:has(.fx-strada) {
-  padding-top: var(--fx-line);
-}
-
 /* Its heading a line and a half over its words, a little closer than the 3rem the
  * site's drawn headings keep (custom.css, .fx-hand). */
 .canopy-layout:has(.fx-strada) h1.fx-hand {

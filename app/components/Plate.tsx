@@ -1,5 +1,6 @@
 import React from "react";
 import {withBasePath} from "@nulib/canopy/base-path";
+import {ZoomButton} from "./Zoom";
 
 /**
  * A captioned picture from `assets/`, set like the featured plates. Use it
@@ -12,6 +13,16 @@ import {withBasePath} from "@nulib/canopy/base-path";
  * <Plate src="/images/la-strada-play.jpg" alt="…" href="/play/la_strada" label="Play La Strada" width={1920} height={1350}>
  *   Caption…
  * </Plate>
+ *
+ * With `float="left"` or `float="right"` the plate sits beside the paragraph
+ * that follows it on wide screens, the text wrapping around it; on narrow
+ * screens it stays full width above the text. It takes half the column, or
+ * `floatWidth` (any CSS width, e.g. "55%"). The text keeps to its own column
+ * beside it rather than running underneath.
+ *
+ * With `zoom` (and no `href`) the plate can be opened larger: a button in its
+ * corner, or a click on the picture, shows it whole in a lightbox. Use it for
+ * pictures worth reading closely, such as a letter.
  */
 export default function Plate({
   src,
@@ -20,6 +31,9 @@ export default function Plate({
   label,
   width,
   height,
+  float,
+  floatWidth,
+  zoom = false,
   children,
 }: {
   src: string;
@@ -28,6 +42,12 @@ export default function Plate({
   label?: string;
   width?: number;
   height?: number;
+  /** Set beside the next paragraph, on this side, on wide screens. */
+  float?: "left" | "right";
+  /** How wide a floated plate is, as a CSS width. Half the column by default. */
+  floatWidth?: string;
+  /** Let visitors open the picture larger in a lightbox. */
+  zoom?: boolean;
   children?: React.ReactNode;
 }) {
   const image = (
@@ -36,15 +56,23 @@ export default function Plate({
   const to = href ? withBasePath(href) : undefined;
   return (
     <figure
-      className="fx-plate fx-plate--framed"
-      style={width && height ? ({"--fx-plate-ratio": String(width / height)} as React.CSSProperties) : undefined}
+      className={`fx-plate fx-plate--framed${float ? ` fx-plate--float fx-plate--float-${float}` : ""}`}
+      style={
+        {
+          ...(width && height ? {"--fx-plate-ratio": String(width / height)} : {}),
+          ...(float && floatWidth ? {"--fx-float-w": floatWidth} : {}),
+        } as React.CSSProperties
+      }
     >
       {to ? (
         <a className="fx-plate__media" href={to} aria-label={label || alt}>
           {image}
         </a>
       ) : (
-        <span className="fx-plate__media">{image}</span>
+        <span className={`fx-plate__media${zoom ? " fx-zoomable" : ""}`}>
+          {image}
+          {zoom ? <ZoomButton src={src} alt={alt} /> : null}
+        </span>
       )}
       {(to && label) || children ? (
         <figcaption className="fx-plate__caption">
