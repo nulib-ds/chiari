@@ -250,7 +250,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     const nameLabel = new Text({
       text: '',
       style: {
-        fontFamily: 'sans-serif',
+        fontFamily: 'Courier Prime',
         fontSize: 16,
         fontWeight: '600',
         fill: 0x2b2d35,
@@ -305,7 +305,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       // Change the actual vector fills/strokes instead of multiplying a tint.
       // if (svgContext) colorizeMark(dragTarget, svgContext, saturatedColor(x * 360));
 
-      dragTarget.alpha = Math.min(1, Math.max(0.25, 1 - (0.75 * y)));
+      //dragTarget.alpha = Math.min(1, Math.max(0.25, 1 - (0.75 * y)));
     }
 
     function onDragStart(this: Graphics): void {
@@ -335,7 +335,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       const bounds = objInstance.getLocalBounds();
       objInstance.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       objInstance.position.set(x, y);
-      objInstance.scale.set(0.5);
+      objInstance.scale.set(0.75);
       objInstance.eventMode = 'static';
       objInstance.cursor = 'pointer';
       objInstance.hitArea = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
@@ -416,8 +416,8 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     app.stage.addChild(backgroundSprite);
     // Axis labels, centered in the margin around the paper.
     const axisStyle = {
-      fontFamily: 'sans-serif',
-      fontSize: 14,
+      fontFamily: 'Courier Prime',
+      fontSize: 20,
       fontWeight: '600',
       letterSpacing: 2,
       fill: 0x2b2d35,
