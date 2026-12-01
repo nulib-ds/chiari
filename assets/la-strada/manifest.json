@@ -408,7 +408,7 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1440.4",
+              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2",
               "type": "Canvas"
             }
           ]
@@ -949,30 +949,13 @@
                   "language": "en"
                 },
                 {
-                  "type": "Choice",
-                  "items": [
-                    {
-                      "type": "Sound",
-                      "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-1.mp3",
-                      "format": "audio/mpeg",
-                      "duration": 10.37
-                    },
-                    {
-                      "type": "Sound",
-                      "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-2.mp3",
-                      "format": "audio/mpeg",
-                      "duration": 17.61
-                    },
-                    {
-                      "type": "Sound",
-                      "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-3.mp3",
-                      "format": "audio/mpeg",
-                      "duration": 11.49
-                    }
-                  ]
+                  "type": "Sound",
+                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-1.mp3",
+                  "format": "audio/mpeg",
+                  "duration": 10.37
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1440.4"
+              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2"
             },
             {
               "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/square-wave",

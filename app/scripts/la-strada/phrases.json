@@ -30,7 +30,7 @@
     {"id": "confused-noises-c", "box": [2125, 5563, 3093, 5723], "columns": [21, 35], "text": "Confused noises", "audio": "audio/confused-noises-c.mp3"},
     {"id": "hand-on-table", "box": [3779, 5919, 5236, 6079], "columns": [48, 70], "text": "A hand laid on a table.", "audio": "audio/hand-on-table.mp3"},
     {"id": "pencil", "box": [5248, 5919, 7441, 6079], "columns": [72, 106], "text": "Playing with a pencil held flabbily", "audio": "audio/pencil.mp3"},
-    {"id": "football-crowd", "box": [1145, 6035, 2603, 6311], "columns": [5, 27], "lines": 2, "text": "Bellowing of the crowd\nduring a football match", "audio": [["audio/football-crowd-1.mp3", "audio/football-crowd-2.mp3", "audio/football-crowd-3.mp3"]]},
+    {"id": "football-crowd", "box": [1145, 6035, 2603, 6311], "columns": [5, 27], "lines": 2, "text": "Bellowing of the crowd\nduring a football match", "audio": "audio/football-crowd-1.mp3"},
     {"id": "square-wave", "box": [3779, 6330, 6645, 6490], "columns": [48, 93], "text": "A square sound-wave of 212 cycles every second", "audio": "audio/square-wave.mp3"},
     {"id": "water-drop", "box": [3350, 6859, 6094, 7019], "columns": [41, 84], "text": "Drop of water evaporating on a red-hot plate", "audio": "audio/water-drop.mp3"},
     {"id": "distant-speech", "box": [1084, 7151, 4991, 7311], "columns": [4, 66], "text": "Confused and vague sounds of someone speaking not very far away", "audio": "audio/distant-speech.mp3"}

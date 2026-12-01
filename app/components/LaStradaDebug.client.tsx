@@ -1,15 +1,15 @@
 import {withBasePath} from "@nulib/canopy/base-path";
 import React, {useEffect, useRef, useState} from "react";
-import {localise, rebaser} from "./LaStrada.client";
+import {localise, rebaser} from "./la-strada/playthrough.mts";
 
 /**
  * For debugging, not part of the exhibit: Clover 4's own viewer, showing the
  * arrangement <LaStrada> makes, as it is made. The exhibit announces a
  * "la-strada:manifest" event whenever the arrangement changes (a slip let go,
- * Original, Clear, Shuffle, Reset), with the manifest that carries the new
- * annotation page and its chapters; each one is handed to the viewer, so what
- * Clover reads back (the annotations in order, their regions and times, the
- * chapters) can be checked against the sheet. Its images and sounds are named
+ * Original, Clear, Shuffle, Reset), with its playthrough: one canvas of sound,
+ * and a chapter for each action. Each one is handed to the viewer, so what Clover
+ * reads back (the chapters in order, and their times) can be checked against the
+ * sheet. Its images and sounds are named
  * where the site is published; they are given to the viewer from wherever this
  * page is served, as the exhibit plays them, so it works on localhost too.
  *
@@ -66,10 +66,10 @@ export default function LaStradaDebug({manifest = "/la-strada/manifest.json"}: {
       arranged.id = `${arranged.id}?debug=${++seen}`;
       latest.current = arranged;
       if (viewer.current) viewer.current.iiifContent = arranged;
-      // The order the annotation page now gives, as its annotations' last path parts.
-      // The sheet's canvas carries the page; the performance, when there is one, comes before it.
-      const page = arranged.items?.find((item: any) => item.annotations)?.annotations?.[0];
-      setOrder((page?.items ?? []).map((a: any) => String(a.id).split("/").pop()));
+      // The order the playthrough now gives, as its chapters' last path parts: one
+      // Range for each action, in the order of the performance.
+      const chapters = (arranged as any).structures?.[0]?.items ?? [];
+      setOrder(chapters.map((range: any) => String(range.id).split("/").pop()));
       setUpdates((n) => n + 1);
     };
     document.addEventListener("la-strada:manifest", take);
@@ -88,7 +88,7 @@ export default function LaStradaDebug({manifest = "/la-strada/manifest.json"}: {
     <section className="fx-strada-debug" aria-label="Debugging: the arrangement in Clover">
       <p className="fx-strada-debug__note">
         <strong>Debugging</strong> The arrangement as Clover 4 reads it, rebuilt {updates}{" "}
-        {updates === 1 ? "time" : "times"}: {order.length} annotations in order
+        {updates === 1 ? "time" : "times"}: {order.length} chapters in order
         {order.length ? `, ${order.join(" → ")}` : ""}.
       </p>
       {failed ? (
