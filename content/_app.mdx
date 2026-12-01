@@ -235,6 +235,91 @@ export const KEYS_IN_USE =
   }, true);
 })();`;
 
+export const ZOOM_SCRIPT =
+  // The lightbox for pictures with a "view larger" button (app/components/
+  // Zoom.tsx): pressing it, or clicking its picture, opens the picture whole
+  // in a modal <dialog>, its caption under it, fitted to the window. Its
+  // Enlarge button, or a click on the picture, shows it at full width to
+  // scroll down and read (a letter, say); again goes back to fitted. The
+  // dialog keeps focus inside and closes with Escape, its × or a click
+  // outside the picture; focus then goes back to the button. On Italian
+  // pages the words are in Italian.
+  `(function () {
+  var dialog, img, caption, closer, sizer, opener;
+  function it() { return /^it/i.test(document.documentElement.lang || ""); }
+  function build() {
+    dialog = document.createElement("dialog");
+    dialog.className = "fx-lightbox";
+    closer = document.createElement("button");
+    closer.type = "button";
+    closer.className = "fx-lightbox__close";
+    closer.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+    sizer = document.createElement("button");
+    sizer.type = "button";
+    sizer.className = "fx-lightbox__size";
+    var figure = document.createElement("figure");
+    figure.className = "fx-lightbox__figure";
+    img = document.createElement("img");
+    img.className = "fx-lightbox__img";
+    caption = document.createElement("figcaption");
+    caption.className = "fx-lightbox__caption";
+    figure.appendChild(img);
+    figure.appendChild(caption);
+    dialog.appendChild(sizer);
+    dialog.appendChild(closer);
+    dialog.appendChild(figure);
+    document.body.appendChild(dialog);
+    closer.addEventListener("click", function () { dialog.close(); });
+    sizer.addEventListener("click", function () { full(!dialog.hasAttribute("data-fx-full")); });
+    img.addEventListener("click", function () { full(!dialog.hasAttribute("data-fx-full")); });
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog || e.target === figure) dialog.close();
+    });
+    dialog.addEventListener("close", function () {
+      img.removeAttribute("src");
+      if (opener) opener.focus();
+    });
+  }
+  function full(on) {
+    dialog.toggleAttribute("data-fx-full", on);
+    sizer.textContent = on ? (it() ? "Adatta" : "Fit to screen") : (it() ? "Ingrandisci" : "Enlarge");
+    sizer.setAttribute("aria-pressed", on ? "true" : "false");
+    dialog.scrollTop = 0;
+  }
+  function open(button) {
+    if (!dialog) build();
+    opener = button;
+    var alt = button.getAttribute("data-fx-zoom-alt") || "";
+    closer.setAttribute("aria-label", it() ? "Chiudi" : "Close");
+    dialog.setAttribute("aria-label", alt || (it() ? "Immagine ingrandita" : "Larger image"));
+    img.alt = alt;
+    img.src = button.getAttribute("data-fx-zoom");
+    var figure = button.closest("figure");
+    var note = figure && figure.querySelector("figcaption .fx-plate__note");
+    caption.innerHTML = note ? note.innerHTML : "";
+    caption.hidden = !note;
+    full(false);
+    dialog.showModal();
+    closer.focus();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!(t instanceof Element)) return;
+    var button = t.closest(".fx-zoom");
+    if (!button && t.matches(".fx-zoomable img")) {
+      var holder = t.closest(".fx-zoomable");
+      button = holder && holder.querySelector(".fx-zoom");
+    }
+    if (button) { e.preventDefault(); open(button); }
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!it()) return;
+    document.querySelectorAll("[data-fx-zoom-label]").forEach(function (label) {
+      label.textContent = "Ingrandisci l'immagine";
+    });
+  });
+})();`;
+
 export function Head() {
   return (
     <>
@@ -251,6 +336,7 @@ export function Head() {
       <script dangerouslySetInnerHTML={{__html: IIIF_SIZE_FALLBACK}} />
       <script dangerouslySetInnerHTML={{__html: SEARCH_LABEL_TAGS}} />
       <script dangerouslySetInnerHTML={{__html: KEYS_IN_USE}} />
+      <script dangerouslySetInnerHTML={{__html: ZOOM_SCRIPT}} />
     </>
   );
 }
