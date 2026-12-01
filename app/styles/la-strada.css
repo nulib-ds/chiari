@@ -6,8 +6,8 @@
  * board scales with its container without measuring anything.
  */
 
-/* One blank line between the page's words and the controls, whose bar has
- * 0.75rem of its own above them. The marker's drawing is placed by it (see
+/* Two blank lines between the page's words and the header, whose bar has 0.75rem
+ * of its own above its controls. The marker's drawing is placed by it (see
  * .fx-strada__sketch). */
 /* A column, so the seek bar, which comes first in the page for the keys, can be
  * drawn after the sheet, where it rests once the sheet is scrolled past (below). */
@@ -15,7 +15,14 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  margin-block: calc(var(--fx-line) - 0.75rem) 4rem;
+  margin-block: calc(2 * var(--fx-line) - 0.75rem) 0;
+}
+
+/* Under the exhibit, the page's own space before the footer (main's padding) and no
+ * more, as under the home spread (custom.css): nothing lies under the sheet now that
+ * what goes off it goes into the tray. */
+main:has(.fx-strada) ~ .canopy-footer {
+  margin-top: 0;
 }
 
 /* The exhibit's page starts higher than the others, so the sheet does: one line
@@ -24,9 +31,18 @@
   padding-top: var(--fx-line);
 }
 
-/* The controls stay in reach while the sheet, which is taller than the
- * window, scrolls under them. They keep to the page's column; the paper behind
- * them runs the window's width, as the sheet under it does. */
+/* Its heading a line and a half over its words, a little closer than the 3rem the
+ * site's drawn headings keep (custom.css, .fx-hand). */
+.canopy-layout:has(.fx-strada) h1.fx-hand {
+  margin-bottom: calc(1.5 * var(--fx-line));
+}
+
+/* The header stays in reach while the sheet, which is taller than the window,
+ * scrolls under it: the work's credit, then, together at the row's end, what
+ * changes the sheet, and last the Actions panel's button. It runs the window's
+ * width, as the sheet under it and the seek bar do, as far in from the window's
+ * sides as what is on the seek bar, ruled off from the sheet in ink. In a narrow
+ * window the controls go under the credit. */
 .fx-strada__bar {
   position: sticky;
   top: 0;
@@ -35,18 +51,46 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
+  gap: 0.5rem 1.25rem;
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
   padding-block: 0.75rem;
+  padding-inline: calc((var(--fx-strada-bar, 3.75rem) - 1rem - 2 * 0.618rem) / 2);
 }
 
 .fx-strada__bar::before {
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline: calc(50% - 50vw);
+  inset: 0;
   z-index: -1;
+  border-bottom: 1.5px solid var(--fx-ink);
   background: color-mix(in srgb, var(--fx-paper) 92%, transparent);
   backdrop-filter: blur(6px);
+}
+
+/* The credit, first in the row, taking what the controls leave. */
+.fx-strada__credit {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--fx-ink);
+  line-height: 1.5;
+}
+
+.fx-strada__credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Original and Variation with its menu, Share, Actions and the caption, as one group at the
+ * row's end. */
+.fx-strada__tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-inline-start: auto;
 }
 
 .fx-strada__button {
@@ -75,11 +119,6 @@
 .fx-strada__button:focus-visible {
   outline: 2px solid var(--fx-ink);
   outline-offset: 3px;
-}
-
-/* The arrangement the sheet is in. */
-.fx-strada__button--quiet[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 3px var(--fx-ink);
 }
 
 /* Original and Variation: one pill in two, as tabs are, edged in ink as the quiet
@@ -119,59 +158,158 @@
   outline-offset: 3px;
 }
 
-/* Reset: an icon, drawn in close beside Original, whose sheet it puts back. */
-.fx-strada__reset {
+/* Variation and its menu's button, one pill in Original and Variation's (a split
+ * button): filled in ink together while the variation is shown, the button a little
+ * way in from Variation's word and ruled off from it, its chevron turning over while
+ * the menu is out. The menu drops down under them. */
+.fx-strada__menu {
+  position: relative;
+}
+
+.fx-strada__variation {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--fx-pill);
+  color: var(--fx-ink);
+}
+
+.fx-strada__variation.is-pressed {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+}
+
+.fx-strada__variation .fx-strada__segment {
+  padding-inline-end: 0.6rem;
+  color: inherit;
+}
+
+.fx-strada__variation .fx-strada__segment[aria-pressed="true"] {
+  background: transparent;
+}
+
+.fx-strada__menu-button {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  margin-left: -0.75rem;
-  padding: 0;
+  align-self: stretch;
+  padding: 0 0.85rem 0 0.6rem;
   border: 0;
-  border-radius: var(--fx-pill);
+  border-radius: 0 var(--fx-pill) var(--fx-pill) 0;
   background: transparent;
-  color: var(--fx-ink);
+  color: inherit;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 35%, transparent);
   cursor: pointer;
 }
 
-.fx-strada__reset svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.fx-strada__menu-button:hover,
+.fx-strada__menu-button[aria-expanded="true"] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
-.fx-strada__reset:is(:disabled, [aria-disabled="true"]) {
+.fx-strada__menu-button svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 150ms ease-out;
+}
+
+.fx-strada__menu-button[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+.fx-strada__menu-button:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.fx-strada__reset:focus-visible {
+.fx-strada__menu-button:focus-visible {
   outline: 2px solid var(--fx-ink);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-/* Share: its icon and its word, drawn as Reset is, with no pill round it, so it
- * takes less of the bar than the three arrangements, which are what the bar is for. */
-.fx-strada__share {
+/* Share and the Actions panel's button: pills edged in ink, as Original and
+ * Variation are and as tall, so they read as one set of controls over the sheet. */
+:is(.fx-strada__share, .fx-strada__chapters-button) {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  height: 2rem;
-  padding: 0 0.5rem;
+  gap: 0.4rem;
+  padding: 0.65rem 1.2rem 0.65rem 1rem;
   border: 0;
   border-radius: var(--fx-pill);
   background: transparent;
   color: var(--fx-ink);
+  box-shadow: inset 0 0 0 1.5px var(--fx-ink);
   font: inherit;
   line-height: 1;
   cursor: pointer;
 }
 
-.fx-strada__share svg {
+.fx-strada__chapters-button[aria-expanded="true"] {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+}
+
+:is(.fx-strada__share, .fx-strada__chapters-button) svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fx-strada__chapters-button:disabled,
+.fx-strada__share:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.35;
+  cursor: default;
+}
+
+:is(.fx-strada__share, .fx-strada__chapters-button):focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 3px;
+}
+
+/* The menu: a slip of the page's paper edged in ink, as Share's dialog is, under
+ * Variation and from its start, over the sheet. */
+.fx-strada__menu-list {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 1;
+  min-width: 12rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.35rem;
+  border: 1.5px solid var(--fx-ink);
+  background: var(--fx-paper);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--fx-ink) 14%, transparent);
+}
+
+.fx-strada__menu-list[hidden] {
+  display: none;
+}
+
+/* An item: its glyph and its name. */
+.fx-strada__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--fx-ink);
+  font: inherit;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fx-strada__menu-item svg {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;
@@ -182,14 +320,23 @@
   stroke-linejoin: round;
 }
 
-.fx-strada__share:is(:disabled, [aria-disabled="true"]) {
-  opacity: 0.35;
+.fx-strada__menu-item:is(:hover, :focus) {
+  background: color-mix(in srgb, var(--fx-ink) 8%, transparent);
+}
+
+.fx-strada__menu-item:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: -2px;
+}
+
+/* Waiting while the sheet moves, or with nothing to do: reached, but doing nothing. */
+.fx-strada__menu-item[aria-disabled="true"] {
+  opacity: 0.4;
   cursor: default;
 }
 
-.fx-strada__share:focus-visible {
-  outline: 2px solid var(--fx-ink);
-  outline-offset: 2px;
+.fx-strada__menu-item[aria-disabled="true"]:hover {
+  background: transparent;
 }
 
 /* Share's dialog: a slip of the page's paper, edged in ink, over the exhibit dimmed
@@ -304,13 +451,16 @@
   margin-top: 1rem;
 }
 
-/* The note whoever shared a variation left with it, above the sheet: theirs, not
- * the exhibit's, so set apart as an alert is, in a black box the width of the
- * exhibit, the paper's white on ink, headed Shared note. A transparent edge, which
- * forced colours draw, keeps it a box where they take the black away. */
+/* The note whoever shared a variation left with it, over the header, under the
+ * page's words: theirs, not the exhibit's, so set apart as an alert is, in a black
+ * box the width of the page's column, the paper's white on ink, headed Shared note.
+ * Two blank lines above it, as above the header's controls without it (the
+ * exhibit's margin and the header's own 0.75rem), and the same under it, down to the
+ * header's controls. A transparent edge, which forced colours draw, keeps it a box
+ * where they take the black away. */
 .fx-strada__words {
   position: relative;
-  margin: 0 0 1rem;
+  margin: 0.75rem 0 calc(2 * var(--fx-line) - 0.75rem);
   padding: 0.75rem 3.25rem 0.875rem 1.25rem;
   border: 1px solid transparent;
   background: var(--fx-ink);
@@ -385,32 +535,18 @@
   stroke-linecap: round;
 }
 
-/* Playing: filled, and saying Stop. */
-.fx-strada__button--quiet.is-playing {
+/* A notice, such as the link copied, for a moment: a slip of ink just under the
+ * header, at its end, taking no room in it. */
+.fx-strada__caption {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: 0;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
   background: var(--fx-ink);
   color: var(--fx-paper);
-  box-shadow: none;
-}
-
-/* The caption is as tall as the longest thing it can say, at any width: every
- * line it might be sits in one cell, and only the current one shows. */
-.fx-strada__caption {
-  display: grid;
-  flex: 1 1 14rem;
-  min-height: 1.5rem;
-  margin: 0;
-  color: var(--fx-ink);
-  line-height: 1.5;
-}
-
-.fx-strada__caption > * {
-  grid-area: 1 / 1;
-  /* Chiari's words, on the lines he typed them on. */
-  white-space: pre-line;
-}
-
-.fx-strada__sizer {
-  visibility: hidden;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 /* What a screen reader is told of the arrangement, out of sight. */
@@ -443,60 +579,20 @@
   margin-inline-start: calc(50% - 50vw);
 }
 
+/* Over the panel beside it (but under the seek bar, 6, and the panel where it lies
+ * over the sheet, 9), so a slip carried over the panel, or on its way to the tray, is
+ * drawn over it. */
 .fx-strada__sheet {
   position: relative;
+  z-index: 5;
 }
 
-/* The chapters' button: at the sheet's top right, and held to the window under the
- * controls as the page scrolls, taking no room of its own. Drawn as Clover's controls
- * are, dark with its glyph in white, and filled pink under the pointer or on focus,
- * as play is, ringed in ink. Over the sheet's lines, and over the panel where, in a
- * narrow window, the panel lies over the sheet. */
-.fx-strada__chapters-toggle {
-  position: absolute;
-  inset: 0 0 auto auto;
-  z-index: 10;
-  height: var(--fx-strada-sheet-h, 100%);
-  pointer-events: none;
-}
-
-/* Held under the controls as the page scrolls, as far as the foot of the sheet. */
-.fx-strada__chapters-button {
-  --clover-accent-fill: var(--fx-pink);
-  position: sticky;
-  top: calc(var(--fx-strada-controls, 5rem) + 0.618rem);
-  margin: 0.618rem 0.618rem 0 0;
-  pointer-events: auto;
-}
-
-/* Popovers at the window's end, the chapters' button's and mute's: aligned to their
- * control's end, as Clover aligns those of the controls at its own corners, so none
- * runs past the window and is cut off there. The chapters' button's opens under it,
- * as those of Clover's controls along the top of a picture do. */
-.fx-strada__chapters-button .clover-tip,
+/* Popovers at the window's end, mute's: aligned to its control's end, as Clover
+ * aligns those of the controls at its own corners, so none runs past the window and
+ * is cut off there. */
 .fx-strada__player .clover-canvas-transport-bar [data-button="mute"] .clover-tip {
   inset-inline: auto 0;
   translate: none;
-}
-
-.fx-strada__chapters-button .clover-tip {
-  top: calc(100% + var(--clover-space-xs));
-  bottom: auto;
-}
-
-.fx-strada__chapters-button .clover-tip::before {
-  top: auto;
-  bottom: 100%;
-}
-
-.fx-strada__chapters-button:focus-visible {
-  outline: 2px solid var(--fx-ink);
-  outline-offset: 2px;
-}
-
-.fx-strada__chapters-button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* The chapters' pane: the page's paper, edged in ink on the sheet's side, its list
@@ -525,18 +621,6 @@
   padding: 0.75rem 0.75rem 1rem;
 }
 
-/* In line with the chapters' words, and clear of the button over its end. */
-.fx-strada__chapters-heading {
-  margin: 0 0 0.5rem;
-  padding-inline: calc(0.382rem + 3px) 3rem;
-  font: inherit;
-}
-
-.fx-strada__chapters-heading:focus-visible {
-  outline: 2px solid var(--fx-ink);
-  outline-offset: 2px;
-}
-
 .fx-strada__chapters .clover-contents-list {
   margin: 0;
   padding: 0;
@@ -556,6 +640,87 @@
 .fx-strada__chapters-empty {
   margin: 0;
   padding-inline: calc(0.382rem + 3px) 0;
+}
+
+/* Opened from the keyboard with nothing on the sheet, focus comes here. */
+.fx-strada__chapters-empty:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+/* The tray, at the panel's head: what is off the sheet, headed as the shared note is,
+ * each line a card of white paper, edged lightly in ink, to carry back onto the
+ * sheet; ruled off from the order of what is on it, below. */
+.fx-strada__tray {
+  margin: 0 0 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--fx-ink) 18%, transparent);
+}
+
+.fx-strada__tray-head {
+  margin: 0 0 0.6rem;
+  padding-inline: calc(0.382rem + 3px) 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+}
+
+.fx-strada__tray-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As it was typed, on the lines it was typed on. A vertical swipe over the cards
+ * still scrolls the panel; carrying one off sideways takes it. */
+.fx-strada__card {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  background: #fff;
+  color: var(--fx-ink);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fx-ink) 28%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.08);
+  font: inherit;
+  font-size: 0.85em;
+  line-height: 1.35;
+  text-align: start;
+  white-space: pre-line;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  animation: fx-strada-arrive 220ms ease-out var(--arrive, 0ms) both;
+}
+
+.fx-strada__card:hover {
+  box-shadow:
+    inset 0 0 0 1.5px var(--fx-ink),
+    0 2px 6px rgb(0 0 0 / 0.12);
+}
+
+.fx-strada__card:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 2px;
+}
+
+/* Its line carried out of the tray: its card stays, faint, until the line is let go. */
+.fx-strada__card.is-out {
+  opacity: 0.35;
+}
+
+.fx-strada__card[aria-disabled="true"] {
+  cursor: default;
+}
+
+@keyframes fx-strada-arrive {
+  from {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
 }
 
 /* In a window where the chapters could only stand beside the sheet by shrinking it,
@@ -584,44 +749,13 @@ html:has(.fx-strada) {
   overflow-x: clip;
 }
 
-/* The sheet. What falls off it lies on the floor, past the seek bar along the
- * sheet's foot: drawn below the board, a bar's height lower than its place says
- * (.fx-slip[data-floor]), over the floor's room, which is kept after the bar
- * (.fx-strada__floor-room). */
+/* The sheet. What goes off it goes into the tray, at the head of the Actions panel
+ * beside it (.fx-strada__tray), and its slip is not drawn (.fx-slip[data-off]). */
 .fx-strada__board {
   position: relative;
   isolation: isolate;
   height: calc(var(--page-h) * 1cqw);
   user-select: none;
-}
-
-/* The floor's room, under the bar, as deep as whatever lies on it needs, across the
- * window, under the chapters too when they are out. Last, after the bar. */
-.fx-strada__floor-room {
-  order: 2;
-  height: var(--fx-strada-floor-h, 0px);
-}
-
-/* The credit stands over the sheet, in the page's column, as far above the sheet
- * as the controls' own row is above it. */
-.fx-strada__credit {
-  margin-block: 0 0.75rem;
-  color: var(--fx-ink);
-  line-height: 1.5;
-  text-align: right;
-  transition: opacity 300ms ease-out, visibility 300ms;
-}
-
-/* The credit is the original's: away from it, it goes, but keeps its room. */
-.fx-strada:not([data-mode="original"]) .fx-strada__credit {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.fx-strada__credit a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
 }
 
 .fx-strada__ground {
@@ -636,11 +770,6 @@ html:has(.fx-strada) {
   -webkit-user-drag: none;
 }
 
-/* On the floor, past the bar along the sheet's foot: a bar's height lower. */
-.fx-slip[data-floor] {
-  --below: var(--fx-strada-bar);
-}
-
 /* A slip is a window onto the scan: the whole sheet, drawn at page width and
  * shifted so that only its own region shows. It has two faces. Sitting on the
  * sheet it shows the scan, which is exactly what is under it, so it is
@@ -649,7 +778,7 @@ html:has(.fx-strada) {
 .fx-slip {
   position: absolute;
   left: calc(var(--x) * 1cqw);
-  top: calc(var(--y) * 1cqw + var(--below, 0px));
+  top: calc(var(--y) * 1cqw);
   width: calc(var(--w) * 1cqw);
   height: calc(var(--h) * 1cqw);
   z-index: var(--z);
@@ -710,6 +839,7 @@ html:has(.fx-strada) {
  * a page-width unit across in all, where a plain scale would spread a long line many
  * times further than a short one, out over its box. */
 .fx-slip.is-lifted {
+  z-index: 100000;
   cursor: grabbing;
   transform: scale(calc(1 + 0.4 / var(--w)));
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.22));
@@ -738,7 +868,7 @@ html:has(.fx-strada) {
 /* The seek bar is held to the foot of the window, where it stays in reach as the
  * sheet scrolls under it, until the foot of the sheet and its chapters comes up: then
  * it rests there, directly under them, across the window, and goes up with the page,
- * the floor and whatever has fallen onto it below it, never under it. It is drawn
+ * never under it. It is drawn
  * after them (`order`), though it comes before them in the page, so the keys reach
  * play and the bar before the sheet's slips. It is drawn as Clover draws its player on the Watch
  * page: a black bar of its own, the rail in white, what has been heard in pink, and
@@ -1016,7 +1146,8 @@ html:has(.fx-strada) {
     border: 1px solid ButtonText;
   }
 
-  .fx-strada__segment[aria-pressed="true"] {
+  .fx-strada__segment[aria-pressed="true"],
+  .fx-strada__variation.is-pressed {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
@@ -1041,13 +1172,10 @@ html:has(.fx-strada) {
   }
 
   /* While the tip is up and nothing is pointed at, the chapter marked out is the
-   * tip's action's, in the tip's blue, where its dotted line starts. As the
-   * demonstration's copy takes it to another place in the order, it slides there. */
+   * tip's action's, in the tip's blue, where its dotted line starts. It stays put
+   * while the demonstration's copy moves. */
   .fx-strada[data-tip-marked] .fx-strada__player .clover-canvas-transport-chapter-span {
     background-color: var(--fx-blue);
-    transition:
-      left 300ms ease-in-out,
-      width 300ms ease-in-out;
   }
 }
 
@@ -1091,8 +1219,7 @@ html:has(.fx-strada) {
  * half strength at most, further out from it, so the tip and its line are what is
  * seen first. It lifts in half a second once the tip is
  * closed. It stands over every slip but the tip's action (is-tipped) and one pointed
- * at or with focus, and under the tip and the demonstration's copy; it takes no
- * presses. */
+ * at or with focus, and under the tip; it takes no presses. */
 .fx-strada__veil {
   position: absolute;
   inset: 0;
@@ -1138,7 +1265,7 @@ html:has(.fx-strada) {
 .fx-strada__tip {
   position: absolute;
   z-index: 90000;
-  translate: 0 calc(-100% - 1rem);
+  translate: 0 calc(-100% - var(--tip-lift, 1rem));
   display: flex;
   align-items: flex-start;
   gap: 0.25rem;
@@ -1245,12 +1372,12 @@ html:has(.fx-strada) {
   pointer-events: none;
 }
 
-/* Gravity: the fall speeds up, the sideways drift does not. The paper lets go
- * of the type as the slip does. */
+/* Cleared: each line lifts off the sheet and goes across into the tray, landing on
+ * its card there. The paper lets go of the type as the slip does. */
 .fx-strada[data-phase="falling"] .fx-slip {
   transition:
-    left calc(var(--dur) * 1.1) cubic-bezier(0.2, 0.6, 0.4, 1) var(--delay),
-    top var(--dur) cubic-bezier(0.55, 0, 0.85, 0.45) var(--delay);
+    left var(--dur) cubic-bezier(0.45, 0, 0.2, 1) var(--delay),
+    top var(--dur) cubic-bezier(0.45, 0, 0.2, 1) var(--delay);
 }
 
 .fx-strada[data-phase="falling"] .fx-slip::before,
@@ -1283,85 +1410,112 @@ html:has(.fx-strada) {
   transition: opacity 400ms ease-in-out calc(var(--delay) + var(--dur) * 0.5);
 }
 
-/* The demonstration, while the tip is up: a copy of the tip's action, its type alone,
- * as a fallen slip shows it, lifts off it to half strength, goes up and to the left
- * to the left margin over the score's first block (--dx, --dy), stays there a moment
- * while the seek bar shows the order rearranged as it would be, and fades, every
- * five seconds.
- * It is in three layers so that it can go along a curve: the outer one fades, the
- * middle one moves it across, heading left at once, and the type moves it up, which
- * gathers pace as it goes, so it rounds the tip rather than crossing it. It stands
- * over the tip, and under a slip pointed at or with focus. */
-.fx-strada__ghost {
-  position: absolute;
-  left: calc(var(--x) * 1cqw);
-  top: calc(var(--y) * 1cqw);
-  width: calc(var(--w) * 1cqw);
-  height: calc(var(--h) * 1cqw);
-  z-index: 95000;
+/* Between the sheet and the tray. Off the sheet, a slip is not drawn: its card is in
+ * the tray. Coming out of the tray, it is drawn first on its card, at once
+ * (data-launch), and goes from there; going into it, it goes to its card and fades
+ * as it lands, as the card comes in (.fx-strada__card). Moved by hand in a settled
+ * sheet, the journey is the sheet's own short step. */
+.fx-slip[data-off] {
+  visibility: hidden;
+}
+
+.fx-strada .fx-slip[data-launch] {
+  transition: none !important;
+}
+
+.fx-slip[data-flying] {
   opacity: 0;
-  pointer-events: none;
-  animation: fx-strada-ghost-fade 5s 1.2s infinite;
 }
 
-.fx-strada__ghost > span {
-  position: absolute;
-  inset: 0;
-  animation: fx-strada-ghost-across 5s 1.2s infinite;
+.fx-strada:is([data-phase="falling"], [data-phase="shuffling"]) .fx-slip[data-flying] {
+  transition:
+    left var(--dur) cubic-bezier(0.45, 0, 0.2, 1) var(--delay),
+    top var(--dur) cubic-bezier(0.45, 0, 0.2, 1) var(--delay),
+    opacity 200ms ease-in calc(var(--delay) + var(--dur) - 140ms);
 }
 
-.fx-strada__ghost > span::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--ink);
-  background-repeat: no-repeat;
-  background-size: 100cqw auto;
-  background-position: calc(var(--bx) * -1cqw) calc(var(--by) * -1cqw);
-  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.25));
-  animation: fx-strada-ghost-up 5s 1.2s infinite;
+.fx-strada[data-phase="free"] .fx-slip[data-flying] {
+  transition:
+    left 140ms ease-out,
+    top 140ms ease-out,
+    opacity 140ms ease-in 60ms;
 }
 
-/* Five seconds round: it lifts (to 8%), goes (to 46%), stays (to 70%), fades (to
- * 78%), and is gone a moment before it lifts again. As it goes, the bar shows the
- * order as it would be with the action where the copy then is (LaStrada.client.tsx
- * reads where that is each frame), its chapter going forward a place each time the
- * copy rises past another line. */
-@keyframes fx-strada-ghost-fade {
-  0% { opacity: 0; }
-  8% { opacity: 0.5; }
-  70% { opacity: 0.5; }
-  78%,
+/* The demonstration, while the tip is up: the tip's action itself lifts off the paper,
+ * its type alone as a line off the paper shows it, goes up and to the left to the left
+ * margin over the score's first block (--dx, --dy), and is put down there; a second
+ * later it is back in its place, at once, with its paper, and goes again, over and over:
+ * a line moved, shown again and again. Where it was, meanwhile, is the bare paper, as
+ * when a line is moved. It goes across and up separately (translate, and transform) so
+ * that it goes along a curve: heading left at once, and rising at a pace that gathers,
+ * it rounds the tip rather than crossing it. It stands over the tip, and under a slip
+ * pointed at or with focus. */
+.fx-slip.is-demo {
+  z-index: 95000;
+  animation:
+    fx-strada-demo-across 3.2s 1.2s infinite,
+    fx-strada-demo-up 3.2s 1.2s infinite,
+    fx-strada-demo-lift 3.2s 1.2s infinite;
+}
+
+.fx-slip.is-demo::before {
+  animation: fx-strada-demo-paper 3.2s 1.2s infinite;
+}
+
+.fx-slip.is-demo::after {
+  animation: fx-strada-demo-ink 3.2s 1.2s infinite;
+}
+
+/* 3.2 seconds round: it lifts (to 11%, a third of a second), goes (to 62.5%), is put
+ * down (to 68.75%), and stays there for the second left (to 100%), when it is back in
+ * its place, as it began, to lift again. */
+@keyframes fx-strada-demo-across {
+  0%,
+  11% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  62.5%,
+  100% { translate: var(--dx) 0; }
+}
+
+@keyframes fx-strada-demo-up {
+  0% { transform: translateY(0) scale(1); }
+  11% { transform: translateY(0) scale(calc(1 + 0.4 / var(--w))); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  62.5% { transform: translateY(var(--dy)) scale(calc(1 + 0.4 / var(--w))); }
+  68.75%,
+  100% { transform: translateY(var(--dy)) scale(1); }
+}
+
+/* Held up off the sheet as a line carried is (.fx-slip.is-lifted), and put down. */
+@keyframes fx-strada-demo-lift {
+  0%,
+  68.75%,
+  100% { filter: drop-shadow(0 0 0 rgb(0 0 0 / 0)); }
+  11%,
+  62.5% { filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.22)); }
+}
+
+@keyframes fx-strada-demo-paper {
+  0% { opacity: 1; }
+  11%,
   100% { opacity: 0; }
 }
 
-@keyframes fx-strada-ghost-across {
-  0%,
-  8% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
-  46%,
-  78% { translate: var(--dx) 0; }
-  79%,
-  100% { translate: 0 0; }
-}
-
-@keyframes fx-strada-ghost-up {
-  0%,
-  8% { translate: 0 0; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-  46%,
-  78% { translate: 0 var(--dy); }
-  79%,
-  100% { translate: 0 0; }
+@keyframes fx-strada-demo-ink {
+  0% { opacity: 0; }
+  11%,
+  100% { opacity: 1; }
 }
 
 /* The demonstration stops where it cannot keep up (data-calm, set by the watchdog over
  * its drawing in LaStrada.client.tsx), as it does under reduced motion. */
-.fx-strada[data-calm] .fx-strada__ghost {
-  display: none;
+.fx-strada[data-calm] :is(.fx-slip.is-demo, .fx-slip.is-demo::before, .fx-slip.is-demo::after) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-strada__ghost {
-    display: none;
+  .fx-slip.is-demo,
+  .fx-slip.is-demo::before,
+  .fx-slip.is-demo::after {
+    animation: none;
   }
 
   .fx-strada__veil {
@@ -1370,9 +1524,16 @@ html:has(.fx-strada) {
 
   .fx-strada .fx-slip,
   .fx-strada .fx-slip::before,
-  .fx-strada .fx-slip::after,
-  .fx-strada__credit {
+  .fx-strada .fx-slip::after {
     transition: none !important;
+  }
+
+  .fx-strada__card {
+    animation: none;
+  }
+
+  .fx-strada__menu-button svg {
+    transition: none;
   }
 }
 
