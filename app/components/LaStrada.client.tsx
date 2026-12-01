@@ -996,6 +996,9 @@ export default function LaStrada({
   const tipDots = useRef<SVGPathElement>(null);
   const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
+  // Where the tip's box is cut off: at the top of the seek bar's black, under which the
+  // tip itself goes as the sheet scrolls.
+  const tipClip = useRef<SVGRectElement>(null);
   const dismissTip = () => setTip(false);
   // While the tip is up, its action itself shows over and over how a line is moved,
   // lifting off the paper and going to the margin, then back in its place to go again;
@@ -1909,6 +1912,10 @@ export default function LaStrada({
       // filter would have to be worked out afresh, every frame, over everything the
       // line spans, which in a wide window is most of the sheet.
       tipPath.current?.setAttribute("d", d);
+      // The box, and Start's edge, go under the seek bar's black with the tip, rather
+      // than over it; the dotted line comes up out of the bar, as the pink line does.
+      const ground = exhibit?.querySelector(".fx-strada__foot")?.getBoundingClientRect();
+      tipClip.current?.setAttribute("height", String(Math.max(0, (ground ? ground.top - o.top : 1e5) + 1e5)));
       tipDots.current?.setAttribute("d", dots);
       tipWarp.current?.setAttribute("scale", (ink * 0.35).toFixed(2));
     };
@@ -2906,8 +2913,13 @@ export default function LaStrada({
             <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1964" />
             <feDisplacementMap ref={tipWarp} in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" />
           </filter>
-          <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
-          <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          <clipPath id="fx-strada-tip-clip">
+            <rect ref={tipClip} x="-100000" y="-100000" width="200000" height="200000" />
+          </clipPath>
+          <g clipPath="url(#fx-strada-tip-clip)">
+            <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
+            <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
+          </g>
           {/* The dotted line, unfiltered (see the effect that draws it). */}
           <path ref={tipDots} />
         </svg>
@@ -2975,9 +2987,12 @@ export default function LaStrada({
                         : {right: `${100 - tipAt.x - tipped.w}cqw`, maxWidth: `min(21rem, calc(${tipAt.x + tipped.w}cqw - 1rem))`}),
                       top: `${tipAt.y}cqw`,
                       "--slip-h": `${tipped.h}cqw`,
-                      // Over the action, its box's foot (drawn a little out from it) on the
-                      // foot of the line typed last above (`footAbove`), or just over it.
-                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + max(2.4px, ${0.24 * score.grid.line}cqw))`} : {}),
+                      // How far out from it the marker draws its box (`out`, in the effect
+                      // that draws it), which its paper runs out to.
+                      "--tip-out": `max(2.4px, ${0.24 * score.grid.line}cqw)`,
+                      // Over the action, its box's foot on the foot of the line typed last
+                      // above (`footAbove`), or just over it.
+                      ...(tipFoot !== null ? {"--tip-lift": `calc(${tipAt.y - tipFoot}cqw + var(--tip-out))`} : {}),
                     } as React.CSSProperties
                   }
                 >

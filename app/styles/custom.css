@@ -31,6 +31,12 @@
     /* Paper: almost white, the darkest point of the page. The sheen in
      * body's background only ever lightens it, so black type holds 20:1. */
     --fx-paper: #fbfbf9;
+    /* The light on the paper: a soft bloom at the upper left and one faint
+     * diagonal sheen (body, below). Fixed to the viewport, so anything that
+     * lays it over the paper again, fixed too, is the page itself. */
+    --fx-paper-light:
+      radial-gradient(120% 85% at 15% 0%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 58%),
+      linear-gradient(112deg, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0.3) 48%, rgb(255 255 255 / 0) 63%);
 
     /* Print: one ink, 100% black, for every letter on the page. */
     --fx-ink: #000000;
@@ -251,9 +257,7 @@
 body {
   color: var(--fx-ink);
   background-color: var(--fx-paper);
-  background-image:
-    radial-gradient(120% 85% at 15% 0%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 58%),
-    linear-gradient(112deg, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0.3) 48%, rgb(255 255 255 / 0) 63%);
+  background-image: var(--fx-paper-light);
   background-attachment: fixed;
 }
 
