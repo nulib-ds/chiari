@@ -62,11 +62,9 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 ### Suonare la citta / Mixable Soundscape
 - [ ] Instructions Text
 - [ ] Flavor summary Text
-fix url
 fix svg render bug on zig-zag.
 fix low-res svg
 text annotation on drag
 b&w photo background
-map glyph to sound to color
 addition of sonic object selector
 labeled axes

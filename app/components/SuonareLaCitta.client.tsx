@@ -20,6 +20,13 @@ import { colorizeMark, loadSafeSvgGraphicsContext, saturatedColor } from './Suon
 
 type ToolMode = 'move' | 'pencil' | 'eraser';
 
+type VirtualSonicObject = {
+  name: string;
+  audioPath: string;
+  svgContext: GraphicsContext;
+  color: number;
+};
+
 const toolButtonStyle: React.CSSProperties = {
   display: 'grid',
   placeItems: 'center',
@@ -126,22 +133,106 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
   const isLiveSite = withBasePath('').endsWith('/chiari');
   const marksPath = isLiveSite ? '/chiari/images/marks/' : '/images/marks/';
   const audioFilesPath = isLiveSite ? '/chiari/audio/' : '/suonarelacitta/audio/';
-  const audioFiles = [
-    'airshow.mp3',
-    'beethovencarspeaker.mp3',
-    'birdsbugsplanes.mp3',
-    'churchbellsflorence.mp3',
-    'classicaloutdoors.mp3',
-    'comedyclub.mp3',
-    'construction.mp3',
-    'ctabrownline.mp3',
-    'folkfestival.mp3',
-    'lakemichiganwaves.mp3',
-    'percussion.mp3',
-    'policesirens.mp3',
-    'radioad.mp3',
-    'sirenchicago.mp3',
-    'streetnoises.mp3',
+  // const audioFiles = [
+  //   'airshow.mp3',
+  //   'beethovencarspeaker.mp3',
+  //   'birdsbugsplanes.mp3',
+  //   'churchbellsflorence.mp3',
+  //   'classicaloutdoors.mp3',
+  //   'comedyclub.mp3',
+  //   'construction.mp3',
+  //   'ctabrownline.mp3',
+  //   'folkfestival.mp3',
+  //   'lakemichiganwaves.mp3',
+  //   'percussion.mp3',
+  //   'policesirens.mp3',
+  //   'radioad.mp3',
+  //   'sirenchicago.mp3',
+  //   'streetnoises.mp3',
+  // ];
+  const colorMap = {
+    "b": "#2463E6",
+    "g": "#00885A",
+    "y": "#FAD000",
+    "p": "#E5199A"
+  }
+  const sonicObjects = [];
+  const sonicObjectArray = [
+    {
+      "audioFile": "airshow",
+      "svg": "01",
+      "color": "b"
+    },
+    {
+      "audioFile": "beethovencarspeaker",
+      "svg": "02",
+      "color": "g"
+    },
+    {
+      "audioFile": "birdsbugsplanes",
+      "svg": "03",
+      "color": "y"
+    },
+    {
+      "audioFile": "churchbellsflorence",
+      "svg": "04",
+      "color": "p"
+    },
+    {
+      "audioFile": "classicaloutdoors",
+      "svg": "05",
+      "color": "b"
+    },
+    {
+      "audioFile": "comedyclub",
+      "svg": "06",
+      "color": "g"
+    },
+    {
+      "audioFile": "construction",
+      "svg": "07",
+      "color": "y"
+    },
+    {
+      "audioFile": "ctabrownline",
+      "svg": "08",
+      "color": "p"
+    },
+    {
+      "audioFile": "folkfestival",
+      "svg": "09",
+      "color": "b"
+    },
+    {
+      "audioFile": "lakemichiganwaves",
+      "svg": "10",
+      "color": "g"
+    },
+    {
+      "audioFile": "percussion",
+      "svg": "11",
+      "color": "y"
+    },
+    {
+      "audioFile": "policesirens",
+      "svg": "12",
+      "color": "b"
+    },
+    {
+      "audioFile": "radioad",
+      "svg": "13",
+      "color": "g"
+    },
+    {
+      "audioFile": "sirenchicago",
+      "svg": "14",
+      "color": "y"
+    },
+    {
+      "audioFile": "streetnoises",
+      "svg": "15",
+      "color": "p"
+    },
   ];
 
   void (async (): Promise<void> => {
@@ -164,8 +255,8 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
 
     let dragTarget: Graphics | null = null;
     const contexts = new WeakMap<Graphics, GraphicsContext>();
-    const sonicObjects = new Set<Graphics>();
-    let svgContexts: GraphicsContext[] = [];
+    const graphicsMap = new Set<Graphics>();
+    // let svgContexts: GraphicsContext[] = [];
 
     function onDragMove(event: FederatedPointerEvent): void {
       if (!dragTarget || !dragTarget.parent || !app || getMode() !== 'move') return;
@@ -194,30 +285,38 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       app?.stage.off('pointermove', onDragMove);
     }
 
-    function createSonicObject(
+    function instantiateSonicObject(
       x: number,
       y: number,
-      svgContext: GraphicsContext,
-      audioPath: string,
+      sonicObject: VirtualSonicObject,
     ): void {
-      const sonicObject = new Graphics();
-      const color = saturatedColor(Math.random() * 360);
-      colorizeMark(sonicObject, svgContext, color);
+      console.log(`Instantancing...`);
+      // type VirtualSonicObject = {
+      //   name: string;
+      //   audioPath: string;
+      //   svgContext: GraphicsContext;
+      //   color: number;
+      // };
+      const { audioPath, svgContext, color } = sonicObject;
+      console.log(`Instantiating ${audioPath} at ${x}, ${y} (${color}).`);
+      const objInstance = new Graphics();
+      // const color = saturatedColor(Math.random() * 360);
+      colorizeMark(objInstance, svgContext, color);
 
       // Graphics has no `anchor` property: center using its geometry bounds.
-      const bounds = sonicObject.getLocalBounds();
-      sonicObject.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-      sonicObject.position.set(x, y);
-      sonicObject.scale.set(0.5);
-      sonicObject.eventMode = 'static';
-      sonicObject.cursor = 'pointer';
+      const bounds = objInstance.getLocalBounds();
+      objInstance.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      objInstance.position.set(x, y);
+      objInstance.scale.set(0.5);
+      objInstance.eventMode = 'static';
+      objInstance.cursor = 'pointer';
       // Do not use blendMode='screen': it washes saturated colors out on light backgrounds.
 
-      contexts.set(sonicObject, svgContext);
-      sonicObjects.add(sonicObject);
-      sonicObject.on('pointerdown', onDragStart, sonicObject);
-      app?.stage.addChild(sonicObject);
-      audio?.attach(sonicObject, audioPath);
+      contexts.set(objInstance, svgContext);
+      graphicsMap.add(objInstance);
+      objInstance.on('pointerdown', onDragStart, objInstance);
+      app?.stage.addChild(objInstance);
+      audio?.attach(objInstance, audioPath);
     }
 
     function eraseClosestSonicObject(x: number, y: number): void {
@@ -226,7 +325,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       let closestBoundsDistance = Infinity;
       let closestCenterDistance = Infinity;
 
-      for (const sonicObject of sonicObjects) {
+      for (const sonicObject of graphicsMap) {
         // Test the visible SVG bounds, expanded by +/- 10 screen units.
         const box = sonicObject.getBounds();
         const dx = Math.max(box.x - x, 0, x - (box.x + box.width));
@@ -247,7 +346,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
 
       if (!closest) return;
       if (dragTarget === closest) onDragEnd();
-      sonicObjects.delete(closest);
+      graphicsMap.delete(closest);
       audio?.remove(closest);
       closest.destroy();
     }
@@ -257,11 +356,16 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
       const { x, y } = app.stage.toLocal(event.global);
 
       if (getMode() === 'pencil') {
-        if (svgContexts.length === 0) return;
-        const context = svgContexts[Math.floor(Math.random() * svgContexts.length)];
-        const audioFile = audioFiles[Math.floor(Math.random() * audioFiles.length)];
-        createSonicObject(x, y, context, withBasePath(`${audioFilesPath}${audioFile}`));
+        console.log("Pencil click");
+        // if (svgContexts.length === 0) return;
+        // createSonicObject(x, y, context, withBasePath(`${audioFilesPath}${audioFile}`));
+        const randomIndex = Math.floor(Math.random() * sonicObjects.length);
+        console.log(`Picked index ${randomIndex}`);
+        instantiateSonicObject(x, y, sonicObjects[randomIndex]);
+        // pull a random sonicObject
+        // pull it's associated svg
       } else if (getMode() === 'eraser') {
+        console.log("Eraser click");
         eraseClosestSonicObject(x, y);
       }
     }
@@ -296,45 +400,34 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     }
     updatePaperBg();
 
-    const markFilenames = [
-      'annotate-01.svg',
-      'annotate-02.svg',
-      'annotate-03.svg',
-      'annotate-04.svg',
-      'annotate-05.svg',
-      'annotate-06.svg',
-      'annotate-07.svg',
-      'annotate-08.svg',
-      'annotate-09.svg',
-      'annotate-10.svg',
-      'annotate-11.svg',
-      'annotate-12.svg',
-      'annotate-13.svg',
-      'annotate-14.svg',
-      'annotate-15.svg',
-      'annotate-16.svg',
-      'annotate-17.svg',
-      'annotate-18.svg',
-      'annotate-19.svg',
-      'annotate-20.svg',
-    ];
-
-    // Each mark is unique until the list is exhausted, then marks are recycled.
-    const selectedMarks = shuffled(markFilenames).slice(0, audioFiles.length);
-    if (selectedMarks.length === 0) {
-      console.warn('No SVG marks available.');
-      return;
-    }
-
     // Fetch and repair malformed point-only paths before PixiJS parses SVG geometry.
     try {
-      svgContexts = await Promise.all(
-        selectedMarks.map((filename) =>
-          loadSafeSvgGraphicsContext(
-            withBasePath(`${marksPath}${encodeURIComponent(filename)}`)
-          )
-        ),
-      );
+      // For each sonicObject in sonicObjectArr
+      sonicObjectArray.forEach(async (sonicObject) => {
+        // Fetch the sonicObject's SVG context
+        const { svg, audioFile, color } = sonicObject;
+        // Get the sonicObject's SVG's path
+        const svgPath = `${marksPath}annotate-${svg}.svg`;
+        // Load the context
+        const svgContext = await loadSafeSvgGraphicsContext(svgPath);
+        // Resolve audiofile path
+        const audioPath = `${audioFilesPath}${audioFile}.mp3`;
+        // Add the entry to sonicObjects
+        sonicObjects.push({
+          "name": audioFile,
+          "audioPath": audioPath,
+          "svgContext": svgContext,
+          "color": colorMap[color]
+        });
+      });
+      console.log('sonicObjects:', sonicObjects);
+      // svgContexts = await Promise.all(
+      //   selectedMarks.map((filename) =>
+      //     loadSafeSvgGraphicsContext(
+      //       withBasePath(`${marksPath}${encodeURIComponent(filename)}`)
+      //     )
+      //   ),
+      // );
     } catch (error) {
       console.error('Unable to load SVG marks:', error);
       return;
