@@ -63,7 +63,7 @@ A `la-strada:manifest` event follows it each time, with the playthrough as its `
 
 ### Seeing it in Clover
 
-`<LaStradaDebug manifest="/la-strada/manifest.json" />` (`app/components/LaStradaDebug.client.tsx`) is for debugging and not part of the exhibit; it is not on the page now. Put it under `<LaStrada>` in `content/play/la_strada/index.mdx` to use it. It hands every `la-strada:manifest` to Clover 4's `<clover-viewer>` web component, which brings its own React and is loaded from jsDelivr at the installed version, and lists the order its chapters give. Its images and sounds are rebased to wherever the page is served, as the exhibit's are.
+`<LaStradaDebug manifest="/la-strada/manifest.json" />` (`app/components/LaStradaDebug.client.tsx`) is for debugging and not part of the exhibit; it is not on the page now. Put it under `<LaStrada>` in `content/play/la-strada/index.mdx` to use it. It hands every `la-strada:manifest` to Clover 4's `<clover-viewer>` web component, which brings its own React and is loaded from jsDelivr at the installed version, and lists the order its chapters give. Its images and sounds are rebased to wherever the page is served, as the exhibit's are.
 
 ## The performance
 
@@ -88,7 +88,7 @@ A button at the sheet's top right, drawn as Clover's panel toggle is (its glyph,
 
 ## The playthrough, shared
 
-Every arrangement of the sheet is a **variation**: a few characters that say where each action stands, which the exhibit's page carries in its address, `?variation=`. The address bar always says the variation the sheet is in (it is replaced, not added to the history, and only once a slip is let go), so it is always a link to the sheet as it stands, and **Share** gives it away: its dialog shows the link as it will be copied, and **Copy** copies it ("Link copied"). Where a browser gives no clipboard, the dialog stays open with the link selected, to copy by hand. A page opened on a variation lays the sheet out as it was left, at once, in the same render as the score: no sheet as typed first, no fall, and no tip. One that is not this score's opens the sheet as typed, with its tip, and leaves the address.
+Every arrangement of the sheet is a **variation**: a few characters that say where each action stands, which the exhibit's page carries in its address, `?variation=`. The address bar always says the variation the sheet is in (it is replaced, not added to the history, and only once a slip is let go), so it is always a link to the sheet as it stands, and **Share** gives it away: its dialog shows the link as it will be copied, and **Copy** copies it ("Link copied"). Where a browser gives no clipboard, the dialog stays open with the link selected, to copy by hand. A page opened on a variation lays the sheet out as it was left, at once, in the same render as the score: no sheet as typed first, no fall, and no tip. One that is not this score's opens the sheet as typed, with its tip, and leaves the address. The page was at `play/la_strada/` until December 2026. That address forwards here with its query and hash as they were (`assets/play/la_strada/index.html`, and `assets/it/play/la_strada/index.html` for the Italian page), so a link shared before the move still opens its variation and words.
 
 A variation is the playthrough in order: the actions standing on the sheet, in the order they are heard, each with its top-left on the typewriter's grid. It is `1`, the format's version, then base64url of these bits:
 

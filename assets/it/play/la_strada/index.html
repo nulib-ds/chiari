@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>La Strada si è spostata</title>
+  <link rel="canonical" href="../la-strada/">
+  <script>
+    // La Strada's page moved from it/play/la_strada/ to it/play/la-strada/. A link
+    // shared before the move carries its variation, title, note and date in its query,
+    // so forward the query and the hash as they are.
+    var to = location.pathname.replace(/\/la_strada(\/(index\.html)?)?$/, "/la-strada/");
+    if (to !== location.pathname) location.replace(to + location.search + location.hash);
+  </script>
+  <!-- Without script, a plain forward, which keeps no query, and the link below. -->
+  <noscript><meta http-equiv="refresh" content="0; url=../la-strada/"></noscript>
+  <style>
+    body { margin: 2rem 1rem; background: #fbfbf9; color: #000; font: 1rem/1.5 ui-monospace, "Courier New", monospace; }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <p>La Strada si è spostata: <a href="../la-strada/">vai a La Strada</a>.</p>
+</body>
+</html>
