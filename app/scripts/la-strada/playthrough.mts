@@ -26,7 +26,7 @@ const site = score.base.replace(/[^/]+\/$/, "");
 const manifest = playthroughManifest(score, performance, {
   at: playthroughAt(score, null),
   label: "La strada, as typed",
-  homepage: `${site}play/la_strada/`,
+  homepage: `${site}play/la-strada/`,
 });
 
 const out = new URL(`assets/la-strada/playthrough/${ORIGINAL}.json`, root);
