@@ -5,11 +5,11 @@ import {typedColumns} from "./Typed";
 
 /**
  * A scanned page beside its translation, like a book lying open: the scan
- * on the left, tilted a little like a loose sheet on a table, and the
+ * on the left, shadowed a little like a loose sheet on a table, and the
  * translation typed on the right. A heading names the text and page. The
  * scan opens larger in the lightbox (to read Chiari's original), and a link
  * under it gives the PDF. On narrow screens the scan comes first, then the
- * translation. Pages tilt left and right in turn down the page (CSS).
+ * translation.
  * With layout="stacked" the scan comes first and the translation follows it,
  * on every screen. The spread widens past the reading column, as far as the
  * window allows, until the translation's longest line fits unwrapped.
