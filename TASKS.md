@@ -3,11 +3,11 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 
 ## Introduction
 ### Introduction
-- [ ] Introduction to Chiari and the Exhibition		Text
-- [ ] "Art is easy" postcard		Image
-- [ ] "Art is easy" bag		Image
-- [ ] Performance Photograph of Chiari		Image
-- [ ] Chiari and Vittorio Gelmetti image		Image
+- [x] Introduction to Chiari and the Exhibition		Text
+- [x] "Art is easy" postcard		Image
+- [x] "Art is easy" bag		Image
+- [x] Performance Photograph of Chiari		Image
+- [x] Chiari and Vittorio Gelmetti image		Image
 
 ## Watch / Guardi
 ### Per Arco
@@ -34,28 +34,28 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 
 ## Collaborate / Collaborare
 ### Chiari, Bussotti, and Gruppo 70
-- [ ] Text		Text
-- [ ] Gesto e segno: 2 recitals  		Image
+- [x] Text		Text
+- [x] Gesto e segno: 2 recitals  		Image
 
 ### Chiari and Fluxus
-- [ ] Text		Text
-- [ ] Gesto e segno: 2 recitals  		Image
+- [x] Text		Text
+- [x] Gesto e segno: 2 recitals  		Image
 
 ### Chiari, Charlotte Moorman, and the Festivals of the Avant-Garde
-- [ ] Text		Text
-- [ ] Gesto e segno: 2 recitals  		Image
+- [x] Text		Text
+- [x] Gesto e segno: 2 recitals  		Image
 
 ## Write / Scrivere
 ### Translation of a selection of Chiari's theoretical writings
-- [ ] Translations		Text
-- [ ] Manuscripts? Original documents?		Documents
+- [x] Translations		Text
+- [x] Manuscripts? Original documents?		Documents
 
 ## Play / Giocate
 ### La Strada / Rollover Audio
 - [ ] Translations		Text
 - [ ] Manuscripts? Original documents?		Documents
 
-### Teatrino / Randomized Gallery With Audio
+### Teatrino / Randomized Gallery With Audio--- CXL
 - [ ] Translations		Text
 - [ ] Manuscripts? Original documents?		Documents
 
