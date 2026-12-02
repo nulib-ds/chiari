@@ -494,6 +494,13 @@ main blockquote {
   color: var(--fx-ink);
 }
 
+/* Who said it, set flush right on its own line under the quotation:
+ * <p className="fx-attribution">Name</p> as the quotation's last paragraph. */
+main blockquote .fx-attribution {
+  margin-top: 0;
+  text-align: right;
+}
+
 /* A quotation given in two languages, original first: side by side in two
  * columns where there's room, one above the other (a blank line between)
  * on narrow screens. */
@@ -511,10 +518,15 @@ main blockquote.fx-bilingual > * + *::before {
   width: 6.5rem;
   aspect-ratio: 280 / 50;
   margin-bottom: var(--fx-line);
-  background-color: var(--fx-blue);
+  background-color: var(--fx-bilingual-coil, var(--fx-blue));
   -webkit-mask: url("../images/marks/annotate-02.svg") center / 100% 100% no-repeat;
   mask: url("../images/marks/annotate-02.svg") center / 100% 100% no-repeat;
 }
+
+/* The coil in another of the site's paints. */
+main blockquote.fx-bilingual--pink { --fx-bilingual-coil: var(--fx-pink); }
+main blockquote.fx-bilingual--green { --fx-bilingual-coil: var(--fx-green); }
+main blockquote.fx-bilingual--yellow { --fx-bilingual-coil: var(--fx-yellow); }
 
 @media (min-width: 48rem) {
   main blockquote.fx-bilingual {
@@ -525,13 +537,16 @@ main blockquote.fx-bilingual > * + *::before {
     content: none;
   }
 
-  main .fx-beside__text blockquote.fx-bilingual > * + *::before {
+  main .fx-beside__text blockquote.fx-bilingual > * + *::before,
+  main blockquote.fx-bilingual--stacked > * + *::before {
     content: "" / "";
   }
 
   /* Beside a picture there's no room for two columns: one language above
-   * the other, the picture alongside both. */
-  main .fx-beside__text blockquote.fx-bilingual {
+   * the other, the picture alongside both. Long passages ask for the same
+   * with `fx-bilingual--stacked`. */
+  main .fx-beside__text blockquote.fx-bilingual,
+  main blockquote.fx-bilingual--stacked {
     grid-template-columns: 1fr;
   }
 }
@@ -1822,20 +1837,14 @@ main .fx-leaf:nth-of-type(4n + 2) .fx-leaf__title { --fx-flourish: var(--fx-gree
 main .fx-leaf:nth-of-type(4n + 3) .fx-leaf__title { --fx-flourish: var(--fx-blue); --fx-flourish-mask: url("../images/marks/annotate-04.svg"); }
 main .fx-leaf:nth-of-type(4n + 4) .fx-leaf__title { --fx-flourish: var(--fx-yellow); --fx-flourish-mask: url("../images/marks/annotate-02.svg"); }
 
-/* A loose sheet on the table: tilted a degree, the other way on every
- * other page, with a soft shadow. It doesn't move. */
+/* A loose sheet on the table, set straight, with a soft shadow. */
 .fx-leaf .fx-plate {
   width: 100%;
   margin: 0;
 }
 
 .fx-leaf .fx-plate__media {
-  transform: rotate(-1deg);
   box-shadow: 0 0.35rem 1.1rem rgb(0 0 0 / 0.14);
-}
-
-.fx-leaf:nth-of-type(even) .fx-plate__media {
-  transform: rotate(1deg);
 }
 
 .fx-leaf .fx-plate__caption {

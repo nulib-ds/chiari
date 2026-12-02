@@ -26,6 +26,13 @@
   padding-inline: var(--fx-inset);
 }
 
+/* The essays under the projector keep the reading column of the Play,
+ * Write and Collaborate pages (.fx-reading, 54rem, in custom.css); the
+ * projector above them keeps the container's full width. */
+.fx-watch > .max-w-content {
+  max-width: 54rem;
+}
+
 .fx-projector {
   position: relative;
   display: grid;
