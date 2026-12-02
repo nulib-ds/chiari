@@ -5,13 +5,13 @@ import Plate from "./Plate";
 
 /**
  * A work from the collection, shown as a plate: its picture from the IIIF
- * image server, linked to its work page, with "View …" circled under it and
- * the children as the caption. Name it by its slug, the last part of its
+ * image server, with the children as the caption. The picture and the
+ * caption together link to the work's page. Name it by its slug, the last part of its
  * work page's address (/works/bussotti-cage.html → "bussotti-cage"). Takes
  * <Plate>'s `float` and `floatWidth`; `canvas` picks another of the work's
  * pictures (counting from 1).
  *
- * <Work slug="bussotti-cage" alt="…" label="View the letter">Caption…</Work>
+ * <Work slug="bussotti-cage" alt="…">Caption…</Work>
  *
  * Reads the manifest from .cache/iiif at build time; a work missing from the
  * cache draws nothing.
@@ -40,7 +40,6 @@ function pictureOf(slug: string, canvas: number): Picture | null {
 export default function Work({
   slug,
   alt = "",
-  label,
   canvas = 1,
   float,
   floatWidth,
@@ -49,8 +48,6 @@ export default function Work({
   slug: string;
   /** What the picture shows. */
   alt?: string;
-  /** The link under the picture; "View" and the work's title by default. */
-  label?: string;
   /** Which of the work's pictures, counting from 1. */
   canvas?: number;
   float?: "left" | "right";
@@ -67,7 +64,6 @@ export default function Work({
       src={src}
       alt={alt}
       href={`/works/${slug}.html`}
-      label={label || `View ${picture.title}`}
       width={picture.width}
       height={picture.height}
       float={float}

@@ -7,7 +7,9 @@ import {ZoomButton} from "./Zoom";
  * for things that are not works in the collection, such as a screenshot of
  * one of the site's interactive pages. With `href` the picture links there
  * and `label` becomes a link circled in pink paint marker under it; the children are the caption, set
- * to the width of the picture. Give `width` and `height` (the file's pixel
+ * to the width of the picture. With `href` and no `label` (a work, see
+ * Work.tsx) there is no circled link: the picture and the caption together
+ * are the link, a click anywhere on either following it. Give `width` and `height` (the file's pixel
  * size) so the plate can be sized before the picture loads.
  *
  * <Plate src="/images/la-strada-play.jpg" alt="…" href="/play/la-strada" label="Play La Strada" width={1920} height={1350}>
@@ -54,9 +56,12 @@ export default function Plate({
     <img src={withBasePath(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
   );
   const to = href ? withBasePath(href) : undefined;
+  // Linked without a label: the picture's link stretches over the caption too.
+  const whole = Boolean(to && !label);
+  const noteId = React.useId();
   return (
     <figure
-      className={`fx-plate fx-plate--framed${float ? ` fx-plate--float fx-plate--float-${float}` : ""}`}
+      className={`fx-plate fx-plate--framed${whole ? " fx-plate--linked" : ""}${float ? ` fx-plate--float fx-plate--float-${float}` : ""}`}
       style={
         {
           ...(width && height ? {"--fx-plate-ratio": String(width / height)} : {}),
@@ -65,7 +70,12 @@ export default function Plate({
       }
     >
       {to ? (
-        <a className="fx-plate__media" href={to} aria-label={label || alt}>
+        <a
+          className="fx-plate__media"
+          href={to}
+          aria-label={whole ? undefined : label || alt}
+          aria-describedby={whole && children ? noteId : undefined}
+        >
           {image}
         </a>
       ) : (
@@ -81,7 +91,11 @@ export default function Plate({
               {label}
             </a>
           ) : null}
-          {children ? <div className="fx-plate__note">{children}</div> : null}
+          {children ? (
+            <div className="fx-plate__note" id={whole ? noteId : undefined}>
+              {children}
+            </div>
+          ) : null}
         </figcaption>
       ) : null}
     </figure>

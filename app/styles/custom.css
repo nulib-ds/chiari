@@ -454,6 +454,19 @@ main p + p {
   margin-top: var(--fx-line);
 }
 
+/* A picture straight after text gets the same blank line, so it doesn't sit
+ * against the paragraph above it. */
+main :is(p, ul, ol, blockquote, dl) + .fx-plate {
+  margin-top: var(--fx-line);
+}
+
+/* A floated picture between two paragraphs is out of the flow, so the
+ * paragraph after it keeps the blank line it would have had (and lines up
+ * with the picture's top). */
+main p + .fx-plate--float + p {
+  margin-top: var(--fx-line);
+}
+
 main small,
 main figcaption {
   color: var(--fx-ink);
@@ -2391,6 +2404,32 @@ main .fx-specimen p + p {
   text-underline-offset: 0.25em;
 }
 
+/* A work's plate (<Work>, or <Plate href> with no label): the picture's link
+ * is stretched over the whole plate, so a click on the caption follows it
+ * too. Hovering or focusing it underlines the caption; the focus ring goes
+ * round the picture and caption both. */
+.fx-plate--linked .fx-plate__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.fx-plate--linked .fx-plate__media:focus-visible {
+  outline: none;
+}
+
+.fx-plate--linked .fx-plate__media:focus-visible::after {
+  outline: 3px solid var(--fx-ink);
+  outline-offset: 6px;
+}
+
+.fx-plate--linked:has(.fx-plate__media:is(:hover, :focus-visible)) .fx-plate__note {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
 /* Links in the home page copy: hovering or focusing one circles it in pink
  * paint marker, the same loops as the language toggle, alternating so
  * neighbors are drawn differently. They keep their thin underline at rest.
@@ -2685,6 +2724,22 @@ main {
 /* When a page's heading is for screen readers only, what follows it starts
  * the page, without its usual space above. */
 main h1.sr-only + * {
+  margin-top: 0;
+}
+
+/* The article's byline (Byline.tsx): the names underlined in paint marker
+ * (.fx-mark--underline, the color picked at random on each load). It sits
+ * close under the title, and takes over the title's space below. */
+main .fx-byline {
+  margin: 0 0 calc(2 * var(--fx-line));
+  color: var(--fx-ink);
+}
+
+main h1:not(.sr-only):has(+ .fx-byline) {
+  margin-bottom: calc(0.5 * var(--fx-line));
+}
+
+main .fx-byline + .fx-plate {
   margin-top: 0;
 }
 
