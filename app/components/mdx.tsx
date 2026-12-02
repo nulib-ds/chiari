@@ -22,6 +22,9 @@ export const components = {
   Hand: './Hand.tsx',
   Palette: './Palette.tsx',
   LocaleString: './LocaleString.tsx',
+  Byline: './Byline.tsx',
+  // `# Title` in MDX: the title, then the page's byline.
+  h1: './Heading.tsx',
 };
 
 // Map browser-only components to their source files; the builder bundles
