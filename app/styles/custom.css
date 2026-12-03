@@ -60,6 +60,9 @@
     --fx-tab: 4ch;
     /* Space above the drawn main menu and language toggle: one line. */
     --fx-nav-top: var(--fx-line);
+    /* Space between the header and the first thing on every page: two
+     * lines. */
+    --fx-page-top: calc(2 * var(--fx-line));
 
     /* One container site-wide, matching the search results: 1200px with a
      * 1.618rem inset, so every page's content edge lines up with the masthead. */
@@ -68,7 +71,16 @@
     --fx-gutter: max(var(--fx-inset), calc((100% - var(--fx-container)) / 2 + var(--fx-inset)));
 
     --fx-radius: 4px;
-    --fx-pill: 999px;
+    /* A picture's frame: a hairline of warm gray, quieter than the ink. The
+     * edge is the picture's own, so it needn't hold 3:1. */
+    --fx-frame: #c8c6c0;
+    /* The slabs controls are drawn on (ink_slab.py), as InkButton draws its
+     * own: filled in ink for the one that is on or leads, the paper drawn
+     * round in ink for the rest. */
+    --fx-slab: url("../images/marker/ink-slab.svg");
+    --fx-slab-edge: url("../images/marker/ink-edge.svg");
+    /* Links' underline, in pink paint marker. */
+    --fx-link-paint: url("../images/marker/paint-pink.svg");
     --fx-section-space: clamp(6rem, 14vw, 11rem);
 
     /* Prose runs the container's width, as typescript runs the sheet's:
@@ -140,17 +152,23 @@
 
   strong,
   b,
-  h1,
-  .fx-specimen--h1 {
+  h1 {
     font-weight: 700 !important;
   }
 
-  /* Links in running text, captions and the footer, and the circled plate
-   * links, are set bold so they stand out from the words around them. The
-   * sidebar's links (About's) stay regular. */
-  main :is(p, li, dd, blockquote, figcaption) a:not(.canopy-layout__sidebar *),
-  .fx-plate__action,
-  .canopy-footer a {
+  /* Links in running text, captions and the footer are set bold, every
+   * word in them, so they stand out from the words around them; so is a
+   * partner's name typed in place of its logo. Buttons are not: they are
+   * chrome, typed at the regular weight like the other controls. The lock
+   * above sets each element, so a bold thing's children are named too. */
+  main :is(p, li, dd, blockquote, figcaption, td) a:not(.fx-ink-button),
+  main :is(p, li, dd, blockquote, figcaption, td) a:not(.fx-ink-button) *,
+  .canopy-footer a,
+  .canopy-footer a *,
+  .fx-secondary-nav a,
+  .fx-secondary-nav a *,
+  .fx-partners__name,
+  .fx-partners__name * {
     font-weight: 700 !important;
   }
 
@@ -181,10 +199,6 @@
 /* Corners are square: Canopy's radius tokens are zero (northwestern.css),
  * and the few rounded things round themselves. A card rounds what it holds
  * too, its picture and the paper tint that stands in for a missing one. */
-.canopy-button {
-  border-radius: var(--fx-pill);
-}
-
 .canopy-card,
 .canopy-card *,
 .canopy-card *::before,
@@ -309,6 +323,9 @@ main h1 {
   margin-bottom: 3rem;
   line-height: 1;
   color: var(--fx-ink);
+  /* An h3 is typed underlined; drawn, the rule would only show in the word
+   * spaces. */
+  text-decoration: none;
 }
 
 .fx-hand__svg {
@@ -316,6 +333,48 @@ main h1 {
   width: auto;
   max-width: 100%;
   overflow: visible;
+}
+
+/* <Hand wrap>: each word drawn apart, with a real space between them, so a
+ * long heading breaks between words as text does, its lines balanced. The
+ * space is Courier Prime's (0.6em) made up to --fx-hand-gap; the lines are as
+ * tall as the drawings, a gap apart. */
+.fx-hand--wrap {
+  line-height: 0;
+  word-spacing: calc(var(--fx-hand-gap) - 0.6em);
+  text-wrap: balance;
+}
+
+.fx-hand--wrap > .fx-hand__svg {
+  display: inline-block;
+  vertical-align: top;
+  margin-bottom: var(--fx-hand-gap);
+}
+
+/* The home page's opening words, “Art is Easy.”, in Chiari's hand at the
+ * head of the first paragraph's first line, the words typed after them, and
+ * underlined in yellow paint with the zig-zag (the spring), drawn flatter
+ * than its box so it runs under the words as a stroke would, a little longer
+ * than they are, in the gap above the second line. The drawing stands on the
+ * line's baseline (its bottom 0.103em, the drawing's padding and descent,
+ * hangs below), so the line grows only above, and the lines keep their
+ * pitch. Em is the drawing's cap height. */
+.fx-hand.fx-opener {
+  display: inline-block;
+  margin: 0 0.5em -0.103em 0;
+  line-height: 0;
+}
+
+.fx-hand.fx-opener[data-fx-ann]::after {
+  /* On a phone too: it runs under the words, not in a margin. */
+  display: block;
+  /* The zig-zag fills 8–85% of its box: so it runs the words' length. */
+  top: calc(100% - 0.05em);
+  left: -7%;
+  width: 126%;
+  height: 0.7em;
+  aspect-ratio: auto;
+  transform: rotate(-0.6deg);
 }
 
 /* A hand heading with an annotation (<Hand annotate>): the mark sits to its
@@ -387,6 +446,12 @@ main h2:nth-of-type(4n + 1) { --fx-flourish: var(--fx-pink); --fx-flourish-mask:
 main h2:nth-of-type(4n + 2) { --fx-flourish: var(--fx-green); --fx-flourish-mask: url("../images/marks/annotate-06.svg"); }
 main h2:nth-of-type(4n + 3) { --fx-flourish: var(--fx-blue); --fx-flourish-mask: url("../images/marks/annotate-04.svg"); }
 main h2:nth-of-type(4n + 4) { --fx-flourish: var(--fx-yellow); --fx-flourish-mask: url("../images/marks/annotate-02.svg"); }
+
+/* A section heading in his hand keeps a section heading's rhythm: a blank
+ * line under it. */
+main :is(h2, h3).fx-hand:not(.fx-leaf__title) {
+  margin-bottom: var(--fx-line);
+}
 
 /* A drawn quotation: no margin rule, room above and below, attribution in
  * quiet print. */
@@ -551,24 +616,32 @@ main blockquote.fx-bilingual--yellow { --fx-bilingual-coil: var(--fx-yellow); }
   }
 }
 
-/* Marker strokes are reserved for the main menu. In-copy links keep a plain
- * thin underline only because they are the same black as the text around
- * them, and color alone can't distinguish them (WCAG 1.4.1). */
-main p a,
-main li a,
-main dd a,
-main blockquote a {
+/* Links in copy: bold, in the text's ink, and underlined in pink paint
+ * marker, where a title or a stressed word is underlined in type. The stroke
+ * (pink on the paper is 4.1:1) and the bold mark a link without its color
+ * (WCAG 1.4.1); pointed at or focused, the stroke grows into a band under
+ * the words. A link that wraps is underlined on each line. A link with a
+ * class of its own (an ink button, a card, Clover's) keeps its own look. */
+main :is(p, li, dd, blockquote, figcaption, td) a:not([class]),
+.canopy-footer a:not([class]) {
   color: var(--fx-ink);
-  text-decoration-color: var(--fx-ink);
-  text-decoration-thickness: 1px;
+  text-decoration: none;
+  padding-bottom: 0.12em;
+  background: var(--fx-link-paint) left bottom / 100% 0.34em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-main p a:hover,
-main li a:hover,
-main dd a:hover,
-main blockquote a:hover {
-  text-decoration-color: var(--fx-ink);
-  text-decoration-thickness: 1px;
+main :is(p, li, dd, blockquote, figcaption, td) a:not([class]):is(:hover, :focus-visible),
+.canopy-footer a:not([class]):is(:hover, :focus-visible) {
+  color: var(--fx-ink);
+  background-size: 100% 0.62em;
+}
+
+/* A title inside a link is underlined by the link's stroke alone. */
+main a:not([class]) :is(em, cite),
+.canopy-footer a:not([class]) :is(em, cite) {
+  text-decoration: none;
 }
 
 :focus-visible {
@@ -618,7 +691,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   padding: 3.5rem 0 2.25rem;
 }
 
-/* Secondary menu (About, Works) — plain print, no marker. On desktop it
+/* Secondary menu (About, Works), set as the links in copy are (below). On desktop it
  * sits in the brand row just left of the 265px search field; the brand row
  * gets a fixed height so the two line up. */
 .fx-masthead {
@@ -656,26 +729,33 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   gap: 1.5rem;
 }
 
-/* Typed and always underlined, in the same black ink. The current page gets
- * an annotation drawn under it, a random gesture in a random paint color on
- * each load (the head script in _app.mdx sets data-fx-ann and
- * data-fx-ann-color; annotations.css maps the gesture to the mask). It keeps
- * the mark's 280 × 50 shape. Before the script runs, or without it, a
- * yellow wave (annotate-16) stands in. */
+/* Set like the links in copy: bold black type over a pink paint stroke that
+ * grows into a band when pointed at or focused. The current page swaps the
+ * stroke for an annotation drawn under it, as the main menu's current
+ * section does, a random gesture in a random paint color on each load (the
+ * head script in _app.mdx sets data-fx-ann and data-fx-ann-color;
+ * annotations.css maps the gesture to the mask). It keeps the mark's
+ * 280 × 50 shape. Before the script runs, or without it, a yellow wave
+ * (annotate-16) stands in. */
 .fx-secondary-nav a {
   position: relative;
   color: var(--fx-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.18em;
+  text-decoration: none;
   /* Room for the current page's mark on every link, so the current one
-   * doesn't ride up in the centred row. */
+   * doesn't ride up in the centred row. The stroke keeps the copy links'
+   * 0.12em under the words. */
   padding-bottom: 0.3em;
+  background: var(--fx-link-paint) left 0 bottom 0.18em / 100% 0.34em no-repeat;
   white-space: nowrap;
 }
 
-.fx-secondary-nav a:hover {
+.fx-secondary-nav a:is(:hover, :focus-visible) {
   color: var(--fx-ink);
+  background-size: 100% 0.62em;
+}
+
+.fx-secondary-nav a[aria-current="page"] {
+  background: none;
 }
 
 .fx-secondary-nav a[aria-current="page"]::after {
@@ -701,18 +781,6 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   mask-image: url("../images/marks/annotate-16.svg");
 }
 
-/* Current pages in the sidebar stay black and are underlined in pink
- * paint. The sidebar selector matches Canopy's own `.canopy-sub-navigation__tree …is-active`
- * rule. */
-.canopy-sub-navigation__tree .canopy-nav-tree__link[aria-current="page"],
-.canopy-sub-navigation__tree .canopy-nav-tree__link.is-active {
-  color: var(--fx-ink);
-  padding-bottom: 0.3em;
-  background: url("../images/marker/paint-pink.svg") left bottom / 100% 0.45em no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
 @media (min-width: 70rem) {
   .fx-masthead .canopy-header {
     grid-template-rows: var(--fx-masthead-row) auto;
@@ -726,12 +794,11 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
     display: contents;
   }
 
-  /* Level with the main nav labels: the same drawn hand at the same size,
-   * below the same top inset. */
+  /* At the main nav row's end, below the same top inset as its labels. */
   .fx-lang {
     position: absolute;
     right: var(--fx-gutter);
-    top: calc(var(--fx-masthead-row) + var(--fx-nav-top));
+    top: calc(var(--fx-masthead-row) + var(--fx-nav-top) - 0.45rem);
     z-index: 2;
   }
 
@@ -753,9 +820,10 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
  * first one on page 1 of the "Art is Easy" text pieces; Italian pages show
  * L'ARTE È FACILE from the "Art is Easy" bag, set on one line. Both are built
  * by app/scripts/glyphs/masthead.py (assets/images/glyphs/art-is-easy.svg,
- * l-arte-e-facile.svg). The tagline "Giuseppe Chiari at 100" stays live text
- * below. The image is generated content with alt text, so the link reads
- * "Art is easy, Giuseppe Chiari at 100".
+ * l-arte-e-facile.svg). The tagline stays live text below: "Giuseppe Chiari
+ * at 100", or "Giuseppe Chiari a 100 anni" on Italian pages (HEADER_TAGLINE
+ * in _app.mdx). The image is generated content with alt text, so the link
+ * reads "Art is easy, Giuseppe Chiari at 100".
  *
  * The two SVGs share a cap height, baseline and viewBox height, and the
  * Italian is spaced like the English, so at one CSS height (--fx-mast-h)
@@ -1161,19 +1229,26 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   }
 }
 
-/* A work's title: one big random mark (see tag in _app.mdx) drawn close
- * below it, clear of the type, with room made for it under the heading. */
+/* A work's title, in Chiari's hand (<WorkHeader>): one big random mark (see
+ * tag in _app.mdx) drawn close below it, clear of the letters, with room
+ * made for it under the heading. The heading is as wide as its words, so
+ * the mark is drawn to them. */
 .canopy-work--secondary header h1[data-fx-ann] {
   position: relative;
+  width: fit-content;
+  max-width: 100%;
   margin-bottom: 5.5rem;
 }
 
 .canopy-work--secondary header h1[data-fx-ann]::after {
   content: "";
+  display: block;
   position: absolute;
   left: 2rem;
-  top: calc(100% - 0.5rem);
+  top: calc(100% - 0.25rem);
   width: min(100% - 2rem, 26rem);
+  min-width: 12rem;
+  transform: none;
   aspect-ratio: 280 / 50;
   pointer-events: none;
   background-color: var(--fx-ann, var(--fx-pink));
@@ -1188,12 +1263,15 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
  * differ from the title's (see tag in _app.mdx). */
 .canopy-work--layout + div > h2[data-fx-ann] {
   position: relative;
+  width: fit-content;
   margin-bottom: 3.25rem;
 }
 
 .canopy-work--layout + div > h2[data-fx-ann]::after {
   content: "";
+  display: block;
   position: absolute;
+  transform: none;
   left: 3rem;
   top: calc(100% - 0.35rem);
   width: 11rem;
@@ -1206,8 +1284,9 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   mask-repeat: no-repeat;
 }
 
-/* Filter button: the tangle in a random color (see shuffle in _app.mdx) drawn just above
- * the pill, centered on it and nudged down and right. */
+/* Filter button: a slab of ink like the other buttons (see Buttons), with
+ * the tangle in a random color (see shuffle in _app.mdx) drawn just above
+ * it, centered on it and nudged down and right. */
 .canopy-search-tabs__filters-button {
   position: relative;
   isolation: isolate;
@@ -1233,40 +1312,6 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 }
 
 .canopy-search-tabs__filters-button:is(:hover, :focus-visible)::after {
-  visibility: visible;
-}
-
-/* The button stays black on hover, and the marker stroke in the tangle's
- * color underlines its label, across the bottom of the pill (set by --fx-ann-paint from data-fx-ann-color). */
-/* The black is a hand-painted block (paint_circle.py → paint-block.svg,
- * five flat-brush strokes with ragged ends) instead of a pill: the fill is
- * the image, the radius and border drop away, and the box gets more
- * padding so the rough edge sits outside the label. */
-.canopy-button.canopy-search-tabs__filters-button,
-.canopy-button.canopy-search-tabs__filters-button:is(:hover, :focus-visible) {
-  border-radius: 0;
-  background-color: transparent;
-  background-image: url("../images/marker/paint-block.svg");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  border-color: transparent;
-  color: var(--nu-white);
-  padding: 0.95rem 2rem;
-}
-
-.canopy-search-tabs__filters-button::before {
-  content: "";
-  position: absolute;
-  left: 1.5rem;
-  right: 1.5rem;
-  bottom: 0.5rem;
-  height: 0.45rem;
-  pointer-events: none;
-  background: var(--fx-ann-paint, none) center / 100% 100% no-repeat;
-  visibility: hidden;
-}
-
-.canopy-search-tabs__filters-button:is(:hover, :focus-visible)::before {
   visibility: visible;
 }
 
@@ -1421,62 +1466,78 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   backdrop-filter: none;
 }
 
-/* Language toggle (LanguageToggle in _app.mdx): ENGLISH / ITALIANO drawn in
- * Chiari's hand, both in black; the current one is circled. On desktop it sits at the right end of the
- * main nav row; below 70rem it shares the small row with About / Works. */
+/* Language toggle (LanguageToggle in _app.mdx): English and Italiano typed
+ * on one drawn edge, as La Strada's Original and Variation are, the current
+ * one filled in ink with its name in the paper's white, and circled in pink
+ * paint marker as it was when the two were drawn in Chiari's hand. Pointed
+ * at, the other's name is underlined, as an ink button's is. On desktop it
+ * sits at the right end of the main nav row, level with its labels; below
+ * 70rem it shares the small row with About / Works. */
 .fx-lang {
-  display: flex;
+  display: inline-flex;
   flex: none;
-  align-items: center;
-  gap: 1.75rem;
+  align-items: stretch;
+  background: var(--fx-slab-edge) center / 100% 100% no-repeat;
 }
 
 .fx-lang a {
+  position: relative;
   display: block;
+  padding: 0.3em 0.9em;
+  line-height: 1.5;
   color: var(--fx-ink);
   text-decoration: none;
-  transition: color 150ms ease;
 }
 
-.fx-lang a:hover,
+.fx-lang a:hover:not([aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 .fx-lang a[aria-current="true"] {
-  color: var(--fx-ink);
+  background: var(--fx-slab) center / 100% 100% no-repeat;
+  color: var(--fx-paper);
+  cursor: default;
 }
 
-/* The current language is circled in black paint marker, kin to the search
- * underline. Padding makes room for the loop; the negative margin
- * keeps the two words where they were. */
-.fx-lang a {
-  padding: 0.55rem 0.95rem;
-  margin: -0.55rem -0.95rem;
-}
-
-/* Each language has its own loop (paint_circle.py), so the two circles are
- * drawn differently. */
-.fx-lang a[aria-current="true"] {
-  color: var(--fx-ink);
+/* The loop goes round the slab and over the edge. Each language has its own
+ * (paint_circle.py), so the two circles are drawn differently. */
+.fx-lang a[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.45em -0.6em;
   background: url("../images/marker/paint-circle-pink-a.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
-.fx-lang a[aria-current="true"]:lang(it) {
+.fx-lang a[aria-current="true"]:lang(it)::after {
   background-image: url("../images/marker/paint-circle-pink-b.svg");
-}
-
-.fx-lang .fx-hand {
-  margin: 0;
 }
 
 /* -------------------------------------------------------------------------
  * Home spread (`<FeaturedWorks>`): intro text interspersed with featured plates.
  * ---------------------------------------------------------------------- */
 
-/* One full-width column: text with featured plates (<FeaturedWork>) placed
- * between paragraphs. Each image is shown whole, scaled so it never exceeds
- * the window's height or the column's width. */
+/* The home page: its words keep to the reading column, some 90 characters a
+ * line, as on the prose pages (.fx-reading), while its pictures reach out to
+ * the site's gutter, where the masthead starts: the opening photograph with
+ * its drawn margins, the two Play pictures (.fx-pair) and any featured plate
+ * (<FeaturedWork>) take the container's whole width, and the portrait floats
+ * out to its right edge. --fx-pull is how far a picture reaches past the
+ * column each side, as in the reading column. */
 .fx-spread {
+  --fx-measure: calc(54rem - 2 * var(--fx-inset));
+  --fx-pull: clamp(0px, (100vw - 54rem) / 2, (var(--fx-container) - 54rem) / 2);
   max-width: var(--fx-container);
   margin-inline: auto;
-  padding: clamp(2rem, 6vh, 4rem) var(--fx-inset) 2rem;
+  padding: var(--fx-inset) var(--fx-inset) 2rem;
+}
+
+/* The column's margins, not auto ones, so a heading as wide as its words
+ * still starts at the column's left edge. */
+.fx-spread > :not(.fx-splash, .fx-pair, .fx-plate, .fx-portrait) {
+  max-width: var(--fx-measure);
+  margin-inline: max(0px, (100% - var(--fx-measure)) / 2);
 }
 
 .fx-spread p {
@@ -1501,12 +1562,14 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 .fx-splash {
   /* The masthead takes about 20rem above it; leave room to see text below. */
   --fx-splash-h: clamp(22rem, 100svh - 20rem, 48rem);
+  --fx-splash-gap: clamp(1.5rem, 4vw, 3.5rem);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: stretch;
-  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  column-gap: var(--fx-splash-gap);
   row-gap: 1.25rem;
-  margin: 0 0 3rem;
+  /* Three blank lines under it, as under a picture in the reading column. */
+  margin: 0 0 calc(3 * var(--fx-line));
 }
 
 .fx-splash__frame {
@@ -1524,7 +1587,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   max-width: 100%;
   aspect-ratio: var(--fx-splash-ratio, auto);
   object-fit: contain;
-  border: 1px solid var(--fx-ink);
+  border: 1px solid var(--fx-frame);
 }
 
 .fx-splash__margin {
@@ -1565,6 +1628,8 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 .fx-splash__mark {
   position: relative;
+  /* Over the photo where one reaches it. */
+  z-index: 1;
   display: block;
   width: min(100%, 9rem);
   aspect-ratio: 280 / 50;
@@ -1582,19 +1647,32 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   mask-repeat: no-repeat;
 }
 
-/* Right margin: anchored at the photo's edge (their left ends), fanning down. */
-.fx-splash__margin--right .fx-splash__mark:nth-child(1) { width: min(100%, 6rem); transform: rotate(-14deg); }
-.fx-splash__margin--right .fx-splash__mark:nth-child(2) { width: min(100%, 8rem); transform: rotate(-5deg); }
-.fx-splash__margin--right .fx-splash__mark:nth-child(3) { width: min(100%, 10rem); transform: rotate(5deg); }
-.fx-splash__margin--right .fx-splash__mark:nth-child(4) { width: min(100%, 12rem); transform: rotate(14deg); }
+/* The home page's marks are drawn larger than anywhere else, and unevenly:
+ * each its own size and tilt, a little above or below its place, and every
+ * one carried across the gap to the photo, some lapping well onto it, as a
+ * hand marking up a print would. Each is moved toward the photo by --t and
+ * may grow by as much, so its far end stays in its margin.
+ * Right margin: anchored at the photo's edge (their left ends), fanning down. */
+.fx-splash__margin .fx-splash__mark { width: min(100% + var(--t), var(--w)); }
+.fx-splash__margin--right .fx-splash__mark { transform: translate(calc(-1 * var(--t)), var(--y)) rotate(var(--r)); }
+.fx-splash__margin--right .fx-splash__mark:nth-child(1) { --w: 16rem; --t: calc(var(--fx-splash-gap) + 2.5rem); --y: -0.6rem; --r: -15deg; }
+.fx-splash__margin--right .fx-splash__mark:nth-child(2) { --w: 25rem; --t: calc(0.6 * var(--fx-splash-gap)); --y: 0.7rem; --r: -4deg; }
+.fx-splash__margin--right .fx-splash__mark:nth-child(3) { --w: 14rem; --t: calc(var(--fx-splash-gap) + 4.5rem); --y: -0.5rem; --r: 9deg; }
+.fx-splash__margin--right .fx-splash__mark:nth-child(4) { --w: 27rem; --t: calc(var(--fx-splash-gap) + 0.6rem); --y: 1.1rem; --r: 16deg; }
 
 /* Left margin: the mirror image, anchored at the photo's edge (their right
- * ends), widest at the top and narrowing toward the middle. */
-.fx-splash__margin--left .fx-splash__mark { transform-origin: right center; }
-.fx-splash__margin--left .fx-splash__mark:nth-child(1) { width: min(100%, 12rem); transform: rotate(14deg); }
-.fx-splash__margin--left .fx-splash__mark:nth-child(2) { width: min(100%, 10rem); transform: rotate(5deg); }
-.fx-splash__margin--left .fx-splash__mark:nth-child(3) { width: min(100%, 8rem); transform: rotate(-5deg); }
-.fx-splash__margin--left .fx-splash__mark:nth-child(4) { width: min(100%, 6rem); transform: rotate(-14deg); }
+ * ends), from the top toward the middle. */
+.fx-splash__margin--left .fx-splash__mark { transform-origin: right center; transform: translate(var(--t), var(--y)) rotate(var(--r)); }
+.fx-splash__margin--left .fx-splash__mark:nth-child(1) { --w: 26rem; --t: calc(0.5 * var(--fx-splash-gap)); --y: -0.7rem; --r: 12deg; }
+.fx-splash__margin--left .fx-splash__mark:nth-child(2) { --w: 17rem; --t: calc(var(--fx-splash-gap) + 5rem); --y: 0.9rem; --r: 3deg; }
+.fx-splash__margin--left .fx-splash__mark:nth-child(3) { --w: 21rem; --t: calc(0.7 * var(--fx-splash-gap)); --y: -0.3rem; --r: -8deg; }
+.fx-splash__margin--left .fx-splash__mark:nth-child(4) { --w: 13rem; --t: calc(var(--fx-splash-gap) + 2.5rem); --y: 1.3rem; --r: -17deg; }
+
+/* The row of X's is not one of the annotation gestures: its own mask. */
+.fx-splash__mark[data-fx-mark="crosses"]::after {
+  -webkit-mask-image: url("../images/marker/paint-crosses.svg");
+  mask-image: url("../images/marker/paint-crosses.svg");
+}
 
 /* The caption sits under the photo and is held to its width (the column is
  * as wide as the photo; width 0 keeps the text from widening it). */
@@ -1744,24 +1822,31 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   color: var(--fx-ink);
 }
 
-.fx-plate__flip button {
-  font: inherit;
-  line-height: 1;
-  cursor: pointer;
-  border: 1px solid currentColor;
-  border-radius: var(--fx-pill);
-  background: transparent;
-  color: var(--fx-ink);
-}
-
+/* The page turners: paper drawn round in ink (--fx-slab), on a slab of ink
+ * under the pointer. */
 .fx-plate__flip button {
   width: 2rem;
   height: 2rem;
+  padding: 0;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  background: var(--fx-slab-edge) center / 100% 100% no-repeat;
+  color: var(--fx-ink);
 }
 
 .fx-plate__flip button:hover {
-  background: var(--fx-ink);
+  background-image: var(--fx-slab);
   color: var(--fx-paper);
+}
+
+@media (forced-colors: active) {
+  .fx-plate__flip button {
+    background-image: none;
+    border: 1px solid ButtonText;
+  }
 }
 
 .fx-plate__title {
@@ -1790,7 +1875,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 }
 
 .fx-plate--framed .fx-plate__media img {
-  border: 1px solid var(--fx-ink);
+  border: 1px solid var(--fx-frame);
 }
 
 .fx-plate--framed .fx-plate__caption {
@@ -1978,8 +2063,8 @@ main .fx-typed .fx-typed__rule--under {
  * bottom against the picture. Stacked on narrow screens. */
 .fx-beside {
   display: grid;
-  gap: 1.5rem;
-  margin-block: 2rem 3rem;
+  gap: var(--fx-line);
+  margin-block: var(--fx-air, 2rem) var(--fx-air, 3rem);
 }
 
 .fx-beside .fx-plate {
@@ -1994,7 +2079,7 @@ main .fx-typed .fx-typed__rule--under {
   .fx-beside {
     grid-template-columns: var(--fx-beside-w, 40%) 1fr;
     align-items: center;
-    column-gap: 2.5rem;
+    column-gap: var(--fx-air-x, 2.5rem);
   }
 
   .fx-beside--right {
@@ -2003,6 +2088,24 @@ main .fx-typed .fx-typed__rule--under {
 
   .fx-beside--right .fx-beside__media {
     order: 2;
+  }
+
+  /* The picture reaches out to its side's margin (--fx-pull, in the reading
+   * column); its caption stays in the column. */
+  .fx-beside--left .fx-beside__media {
+    margin-left: calc(-1 * var(--fx-pull, 0px));
+  }
+
+  .fx-beside--left .fx-beside__media .fx-plate__caption {
+    margin-left: var(--fx-pull, 0px);
+  }
+
+  .fx-beside--right .fx-beside__media {
+    margin-right: calc(-1 * var(--fx-pull, 0px));
+  }
+
+  .fx-beside--right .fx-beside__media .fx-plate__caption {
+    margin-right: var(--fx-pull, 0px);
   }
 
   .fx-beside--top {
@@ -2016,19 +2119,33 @@ main .fx-typed .fx-typed__rule--under {
  * it. Width: --fx-float-w from Plate's floatWidth, half the column otherwise. */
 @media (min-width: 48rem) {
   .fx-plate--float {
-    width: var(--fx-float-w, 50%);
+    width: calc(var(--fx-float-w, 50%) + var(--fx-pull, 0px));
     margin-top: 0.35rem;
-    margin-bottom: 1.5rem;
+    /* What follows below it clears it, and its own space above is lost
+     * to the clearance, so the float keeps the air beneath itself. */
+    margin-bottom: var(--fx-air, 1.5rem);
   }
 
+  /* Pulled out to its side's margin like a picture beside its text (the
+   * width above grows by the same amount), its caption kept in the column. */
   .fx-plate--float-left {
     float: left;
-    margin-right: 2rem;
+    margin-left: calc(-1 * var(--fx-pull, 0px));
+    margin-right: var(--fx-air-x, 2rem);
+  }
+
+  .fx-plate--float-left .fx-plate__caption {
+    margin-left: var(--fx-pull, 0px);
   }
 
   .fx-plate--float-right {
     float: right;
-    margin-left: 2rem;
+    margin-right: calc(-1 * var(--fx-pull, 0px));
+    margin-left: var(--fx-air-x, 2rem);
+  }
+
+  .fx-plate--float-right .fx-plate__caption {
+    margin-right: var(--fx-pull, 0px);
   }
 
   .fx-plate--float ~ :not(p) {
@@ -2042,13 +2159,68 @@ main .fx-typed .fx-typed__rule--under {
   }
 }
 
-/* The caption is set apart from the exhibit text: smaller, lighter, and
- * ruled in the same pink as the loop around the link above it. */
+/* The caption is a label: paper type on the slab of ink the buttons are
+ * drawn on (--fx-slab), as wide as its words need. Under a framed picture
+ * it is stuck on like a paper label: set in a little from the picture's
+ * left edge, lapping over its foot, tilted a hair (every other plate the
+ * other way) with a faint shadow under it. Its words, titles and links take
+ * the paper's color; a link keeps its pink stroke (5.1:1 on the ink). */
 .fx-plate__note {
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--fx-pink);
-  line-height: 1.5;
-  color: var(--fx-ink);
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1em 1.35em;
+  line-height: 1.7;
+  color: var(--fx-paper);
+  isolation: isolate;
+}
+
+/* The slab, behind the words. Its drawn edge stands about 3% inside the
+ * picture of it across and 7% up and down, which on a long label ate the
+ * padding, so the picture runs out past the box by as much, putting the
+ * edge on the box at any size. */
+.fx-plate__note::before {
+  content: "";
+  position: absolute;
+  inset: -7.7% -3%;
+  z-index: -1;
+  background: var(--fx-slab) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.fx-plate__note :is(p, li),
+.fx-plate__note a:not([class]),
+.fx-plate__note a:not([class]):is(:hover, :focus-visible) {
+  color: var(--fx-paper);
+}
+
+/* On the prose's line pitch, as everything typed is. */
+.fx-plate__note :is(p, li) {
+  line-height: inherit;
+}
+
+.fx-plate--framed .fx-plate__caption > .fx-plate__note:first-child,
+.fx-splash__caption > .fx-plate__note,
+.fx-portrait__caption > .fx-plate__note {
+  max-width: calc(100% - 1.5rem);
+  /* Back over the gap under the picture (--fx-label-gap), and 1.5rem onto
+   * it. */
+  margin: calc(-1 * var(--fx-label-gap, 0.9rem) - 1.5rem) 0 0 0.75rem;
+  transform: rotate(-0.5deg);
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.22));
+}
+
+.fx-plate--framed:nth-of-type(even) .fx-plate__caption > .fx-plate__note:first-child,
+.fx-portrait__caption > .fx-plate__note {
+  transform: rotate(0.4deg);
+}
+
+.fx-splash__caption {
+  --fx-label-gap: 1.25rem;
+}
+
+.fx-portrait__caption {
+  --fx-label-gap: 1rem;
 }
 
 /* MDX wraps the caption in a paragraph, which would otherwise take the
@@ -2097,23 +2269,22 @@ main .fx-typed .fx-typed__rule--under {
   }
 }
 
-/* Each picture with its link centered under it. */
+/* Each picture with its line of text and its ink button under it. */
 .fx-pair__cell {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.9rem;
+}
+
+main .fx-pair__text {
+  margin: 0;
 }
 
 .fx-pair__item {
   display: block;
   align-self: stretch;
   border: 1px solid var(--fx-ink);
-}
-
-/* The second link gets the other loop, so the two are drawn differently. */
-.fx-pair__cell + .fx-pair__cell .fx-pair__action {
-  background-image: url("../images/marker/paint-circle-pink-b.svg");
 }
 
 .fx-pair__item img {
@@ -2150,14 +2321,14 @@ main .fx-typed .fx-typed__rule--under {
 
 @media (min-width: 40rem) {
   .fx-portrait {
-    float: left;
+    float: right;
     width: clamp(14rem, 32%, 22rem);
-    margin: 0.35rem 2rem 1rem 0;
+    margin: 0.35rem 0 1rem 2rem;
   }
 
   /* Keep whatever follows the floated paragraph below the picture. */
   .fx-portrait + p + * {
-    clear: left;
+    clear: right;
   }
 }
 
@@ -2177,246 +2348,47 @@ main .fx-typed .fx-typed__rule--under {
 }
 
 /* -------------------------------------------------------------------------
- * Lookbook (/about/lookbook): color swatches (<Palette>) and type specimens.
+ * Buttons: Canopy's own (the search page's Filter, the filter dialog's
+ * Clear all and Done) are drawn as <InkButton> is, on the same slabs as the
+ * other controls: paper type on a slab of ink for the one that leads, ink
+ * type on paper drawn round in ink for the rest. Hovering underlines the
+ * label, as it does on an ink button.
  * ---------------------------------------------------------------------- */
 
-.fx-palette {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 2.5rem 1.75rem;
-  margin: 2rem 0 3.5rem;
-  padding: 0;
-  list-style: none;
+.canopy-button,
+.canopy-button:is(:hover, :focus-visible),
+.canopy-search-filters__button,
+.canopy-search-filters__button:is(:hover, :focus-visible) {
+  min-height: 0;
+  padding: 0.3em 1.1em;
+  border: 0;
+  border-radius: 0;
+  background: var(--fx-slab) center / 100% 100% no-repeat;
+  color: var(--fx-paper);
+  line-height: 1.5;
+  transition: none;
 }
 
-main .fx-palette li {
-  margin: 0;
-}
-
-.fx-swatch {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  line-height: 1.4;
-}
-
-.fx-swatch__chip {
-  border-radius: var(--fx-radius);
-  display: block;
-  aspect-ratio: 4 / 3;
-  margin-bottom: 0.6rem;
-  box-shadow: inset 0 0 0 1px var(--fx-ink);
-}
-
-/* Paint swatches show the stroke itself rather than a flat chip. */
-.fx-swatch__paint {
-  display: block;
-  aspect-ratio: 4 / 3;
-  margin-bottom: 0.6rem;
-  background: center / 100% 28% no-repeat;
-}
-
-.fx-swatch__name {
+:is(.canopy-button--secondary, .canopy-search-filters__button--secondary),
+:is(.canopy-button--secondary, .canopy-search-filters__button--secondary):is(:hover, :focus-visible) {
+  background-image: var(--fx-slab-edge);
   color: var(--fx-ink);
 }
 
-.fx-swatch__use {
-  color: var(--fx-ink);
-}
-
-.fx-swatch__meta {
-  color: var(--fx-ink);
-}
-
-.fx-swatch code {
-  font-family: inherit;
-  background: none;
-  padding: 0;
-}
-
-/* The annotation library as a grid; the masks come from annotations.css. */
-.fx-ann-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 1.75rem 1.5rem;
-  margin: 2rem 0 3.5rem;
-}
-
-.fx-ann-cell {
-  margin: 0;
-}
-
-.fx-ann-sample {
-  position: relative;
-  display: block;
-  aspect-ratio: 280 / 50;
-}
-
-.fx-ann-sample::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--fx-ann, var(--fx-pink));
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-
-/* Color switcher for the library: native radios, no script. Choosing a
- * color repaints every sample; "mixed" keeps each one's own. */
-.fx-ann-colors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  border: none;
-}
-
-.fx-ann-colors legend {
-  float: left;
-  margin-right: 0.5rem;
-  color: var(--fx-ink);
-}
-
-.fx-ann-colors label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  cursor: pointer;
-  text-transform: capitalize;
-}
-
-.fx-ann-colors input {
-  accent-color: var(--fx-ink);
-}
-
-
-.fx-ann-lab:has(input[value="blue"]:checked) .fx-ann-sample { --fx-ann: var(--fx-blue); }
-.fx-ann-lab:has(input[value="green"]:checked) .fx-ann-sample { --fx-ann: var(--fx-green); }
-.fx-ann-lab:has(input[value="yellow"]:checked) .fx-ann-sample { --fx-ann: var(--fx-yellow); }
-.fx-ann-lab:has(input[value="pink"]:checked) .fx-ann-sample { --fx-ann: var(--fx-pink); }
-.fx-ann-lab:has(input[value="black"]:checked) .fx-ann-sample { --fx-ann: var(--fx-ink); }
-
-.fx-ann-cell figcaption {
-  margin-top: 0.4rem;
-  color: var(--fx-ink);
-}
-
-.fx-specimens {
-  display: grid;
-  gap: 2.75rem;
-  margin: 2rem 0 3.5rem;
-}
-
-.fx-specimen__label {
-  display: block;
-  margin-bottom: 0.5rem;
-  text-transform: uppercase;
-  color: var(--fx-ink);
-}
-
-main .fx-specimen__sample {
-  margin: 0;
-  color: var(--fx-ink);
-}
-
-main .fx-specimen + .fx-specimen,
-main .fx-specimen p + p {
-  margin-top: 0;
-}
-
-/* The specimens show the typewriter rules: one size, set apart by case, the
- * hard key, underlines and tabs. */
-.fx-specimen--h1 { text-transform: uppercase; }
-.fx-specimen--h2 { text-transform: uppercase; }
-.fx-specimen--h3 { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.18em; }
-.fx-specimen--body { max-width: 40rem; line-height: 1.7; }
-.fx-specimen--indent { padding-left: var(--fx-tab); }
-
-.fx-specimen .fx-hand {
-  margin: 0.4rem 0 0;
-}
-
-/* Both masthead marks at one height, as in the header. */
-.fx-specimen__art {
-  display: block;
-  width: min(100%, calc(4.5rem * 1214 / 278));
-  aspect-ratio: 1214 / 278;
-  background: url("../images/glyphs/art-is-easy.svg") left center / contain no-repeat;
-}
-
-.fx-specimen__art--it {
-  width: min(100%, calc(4.5rem * 1347 / 278));
-  aspect-ratio: 1347 / 278;
-  background-image: url("../images/glyphs/l-arte-e-facile.svg");
-}
-
-/* -------------------------------------------------------------------------
- * Buttons: ink on paper; hovering inverts them.
- * ---------------------------------------------------------------------- */
-
-.canopy-button {
-  border-width: 1.5px;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.canopy-button--primary {
-  background-color: var(--fx-ink);
-  border-color: var(--fx-ink);
-  color: var(--nu-white);
-}
-
-.canopy-button--primary:hover,
-.canopy-button--primary:focus-visible {
-  background-color: transparent;
-  border-color: var(--fx-ink);
-  color: var(--fx-ink);
-  text-decoration: none;
-}
-
-.canopy-button--secondary:hover,
-.canopy-button--secondary:focus-visible {
-  background-color: var(--fx-ink);
-  border-color: var(--fx-ink);
-  color: var(--nu-white);
-  text-decoration: none;
-}
-
-.canopy-button--secondary {
-  background-color: transparent;
-  border-color: var(--fx-ink);
-  color: var(--fx-ink);
-}
-
-/* The "Play …" link under a <Plate>: ink text circled in pink paint marker,
- * the same loops as the language toggle. Padding makes room for the loop; a
- * second plate on the page gets the other loop so the two are drawn
- * differently. Hovering underlines the words. */
-.fx-plate__action {
-  display: inline-block;
-  padding: 1rem 2rem 1.1rem;
-  color: var(--fx-ink);
-  font-weight: 700;
-  text-decoration: none;
-  background: url("../images/marker/paint-circle-pink-a.svg") center / 100% 100% no-repeat;
-}
-
-.fx-plate--framed ~ .fx-plate--framed .fx-plate__action {
-  background-image: url("../images/marker/paint-circle-pink-b.svg");
-}
-
-.fx-plate__action:hover,
-.fx-plate__action:focus-visible {
+:is(.canopy-button, .canopy-search-filters__button):hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
+:is(.canopy-button, .canopy-search-filters__button):focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 5px;
+}
+
 /* A work's plate (<Work>, or <Plate href> with no label): the picture's link
  * is stretched over the whole plate, so a click on the caption follows it
- * too. Hovering or focusing it underlines the caption; the focus ring goes
- * round the picture and caption both. */
+ * too. Its caption ends in an arrow (below); the focus ring goes round the
+ * picture and caption both. */
 .fx-plate--linked .fx-plate__media::after {
   content: "";
   position: absolute;
@@ -2433,44 +2405,73 @@ main .fx-specimen p + p {
   outline-offset: 6px;
 }
 
-.fx-plate--linked:has(.fx-plate__media:is(:hover, :focus-visible)) .fx-plate__note {
-  text-decoration: underline;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.18em;
+/* A linked plate's caption isn't striped like the links in copy: an arrow
+ * written in pink paint marker (paint-arrow-pink.svg; 5.1:1 on the ink,
+ * 4.1:1 on the paper) comes out of the label's right edge, in room the label
+ * keeps for its tail. Pointed at or focused, the arrow moves on a little.
+ * Decorative: the link is named by the caption. */
+.fx-plate--linked .fx-plate__note {
+  padding-right: 2.85em;
 }
 
-/* Links in the home page copy: hovering or focusing one circles it in pink
- * paint marker, the same loops as the language toggle, alternating so
- * neighbors are drawn differently. They keep their thin underline at rest.
- * The padding makes room for the loop and the negative margin cancels it,
- * so the words don't move; a link that wraps gets a loop on each line. */
-.fx-spread p a {
+.fx-plate--linked .fx-plate__note::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -1.3em;
+  width: 2.6em;
+  aspect-ratio: 96 / 32;
+  transform: translateY(-50%);
+  background: url("../images/marker/paint-arrow-pink.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+  transition: transform 0.2s ease-out;
+}
+
+.fx-plate--linked:has(.fx-plate__media:is(:hover, :focus-visible)) .fx-plate__note::after {
+  transform: translate(0.35em, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-plate--linked .fx-plate__note::after {
+    transition: none;
+  }
+}
+
+/* Links in the home page copy keep the links' pink stroke, and hovering or
+ * focusing one also circles it in paint marker, the same loops as the
+ * header's, alternating so neighbors are drawn differently. The padding
+ * makes room for the loop and the negative margin cancels it, so the words
+ * don't move; the stroke keeps to the words (content-box). A link that
+ * wraps gets a loop and a stroke on each line. */
+main .fx-spread p a:not([class]) {
+  --fx-loop: url("../images/marker/paint-circle-pink-a.svg");
   padding: 0.4em 0.7em;
   margin: -0.4em -0.7em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  background: url("../images/marker/paint-circle-pink-a.svg") center / 0 0 no-repeat;
+  background:
+    var(--fx-loop) center / 0 0 no-repeat,
+    var(--fx-link-paint) left 0 bottom -0.12em / 100% 0.34em no-repeat content-box border-box;
 }
 
-.fx-spread p a:nth-of-type(even) {
-  background-image: url("../images/marker/paint-circle-pink-b.svg");
+main .fx-spread p a:not([class]):nth-of-type(even) {
+  --fx-loop: url("../images/marker/paint-circle-pink-b.svg");
 }
 
-.fx-spread p a:hover,
-.fx-spread p a:focus-visible {
-  background-size: 100% 100%;
+main .fx-spread p a:not([class]):is(:hover, :focus-visible) {
+  background-size: 100% 100%, 100% 0.34em;
 }
 
 /* The script in FeaturedWorks.tsx gives the loop a new paint color, at
  * random, each time a link is hovered or focused; pink is the fallback. */
-.fx-spread p a[data-fx-loop="blue"] { background-image: url("../images/marker/paint-circle-blue-a.svg"); }
-.fx-spread p a[data-fx-loop="green"] { background-image: url("../images/marker/paint-circle-green-a.svg"); }
-.fx-spread p a[data-fx-loop="yellow"] { background-image: url("../images/marker/paint-circle-yellow-a.svg"); }
-.fx-spread p a[data-fx-loop="pink"] { background-image: url("../images/marker/paint-circle-pink-a.svg"); }
-.fx-spread p a:nth-of-type(even)[data-fx-loop="blue"] { background-image: url("../images/marker/paint-circle-blue-b.svg"); }
-.fx-spread p a:nth-of-type(even)[data-fx-loop="green"] { background-image: url("../images/marker/paint-circle-green-b.svg"); }
-.fx-spread p a:nth-of-type(even)[data-fx-loop="yellow"] { background-image: url("../images/marker/paint-circle-yellow-b.svg"); }
-.fx-spread p a:nth-of-type(even)[data-fx-loop="pink"] { background-image: url("../images/marker/paint-circle-pink-b.svg"); }
+.fx-spread p a[data-fx-loop="blue"] { --fx-loop: url("../images/marker/paint-circle-blue-a.svg"); }
+.fx-spread p a[data-fx-loop="green"] { --fx-loop: url("../images/marker/paint-circle-green-a.svg"); }
+.fx-spread p a[data-fx-loop="yellow"] { --fx-loop: url("../images/marker/paint-circle-yellow-a.svg"); }
+.fx-spread p a[data-fx-loop="pink"] { --fx-loop: url("../images/marker/paint-circle-pink-a.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="blue"] { --fx-loop: url("../images/marker/paint-circle-blue-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="green"] { --fx-loop: url("../images/marker/paint-circle-green-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="yellow"] { --fx-loop: url("../images/marker/paint-circle-yellow-b.svg"); }
+.fx-spread p a:nth-of-type(even)[data-fx-loop="pink"] { --fx-loop: url("../images/marker/paint-circle-pink-b.svg"); }
 
 /* -------------------------------------------------------------------------
  * Cards: printed thumbnails.
@@ -2663,6 +2664,14 @@ main .fx-specimen p + p {
  * Viewer (work pages, Clover 4)
  * ---------------------------------------------------------------------- */
 
+/* The viewer lies on the page rather than on a raised white card: the rail
+ * of thumbnails under the picture is on the paper, and the picture keeps its
+ * own gray ground. (Canopy raises it, with a shadow, in _work.scss.) */
+.canopy-work--primary > [data-canopy-viewer] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
 /* The rail's thumbnails are narrower than a label at body size, which would
  * break mid-word ("chiari_0 / 03"). The line above the rail already names the
  * page in view and its number, so each thumbnail's label is kept for screen
@@ -2698,36 +2707,27 @@ main .fx-specimen p + p {
  * Page whitespace
  * ---------------------------------------------------------------------- */
 
+/* Every page is inset once: its content box (Canopy's <Container>, the home
+ * spread, the Watch page, the search results) pads it by the site inset,
+ * --fx-inset, on all sides, and main adds the rest of the two lines
+ * (--fx-page-top) under the header. */
 main {
+  padding-top: calc(var(--fx-page-top) - var(--fx-inset));
   padding-bottom: var(--fx-section-space);
+  /* Marks that hang past the window's edge (the Filter button's tangle,
+   * 20vw wide, hidden until it's pointed at) never scroll the page
+   * sideways. Clip makes no scroll box, so nothing inside stops sticking,
+   * and the floating Watch screen is fixed to the window, not to main. */
+  overflow-x: clip;
 }
 
-/* No extra space above the page: the content's own container keeps the
- * same small gap under the menu as the pages without Canopy's Layout. */
+/* Canopy's Layout only sets the container's width: the <Container> in it
+ * pads the page, so the Layout pages aren't inset twice. */
 .canopy-layout {
   max-width: var(--fx-container);
   margin-inline: auto;
   padding-top: 0;
-  padding-inline: var(--fx-inset);
-}
-
-/* Pages with a sidebar (About, Works) have no inner container, so the layout
- * gives them that gap itself. */
-.canopy-layout--with-sidebar {
-  padding-top: var(--fx-inset);
-}
-
-/* The sidebar (About's) is only as wide as its longest link, with a short gap
- * before the text, which keeps to the reading width of the other pages. */
-@media (min-width: 70rem) {
-  .canopy-layout--with-sidebar {
-    --canopy-layout-sidebar-width: max-content;
-    column-gap: 3rem;
-  }
-
-  .canopy-layout--with-sidebar > .canopy-layout__content {
-    max-width: 54rem;
-  }
+  padding-inline: 0;
 }
 
 /* When a page's heading is for screen readers only, what follows it starts
@@ -2744,6 +2744,12 @@ main .fx-byline {
   color: var(--fx-ink);
 }
 
+/* Under a hidden title (Write), the byline is the page's first line, and
+ * stands centered over it. */
+main h1.sr-only + .fx-byline {
+  text-align: center;
+}
+
 main h1:not(.sr-only):has(+ .fx-byline) {
   margin-bottom: calc(0.5 * var(--fx-line));
 }
@@ -2753,7 +2759,9 @@ main .fx-byline + .fx-plate {
 }
 
 /* -------------------------------------------------------------------------
- * Footer: on the paper, closed by the black Northwestern wordmark.
+ * Footer (ChiariFooter in _app.mdx): on the paper, the partners' logos
+ * (<Partners>) over the credit line, the links to the About page, its
+ * credits and its colophon, and the copyright.
  * ---------------------------------------------------------------------- */
 
 .canopy-footer {
@@ -2768,48 +2776,92 @@ main:has(.fx-spread) ~ .canopy-footer {
   margin-top: 0;
 }
 
-.canopy-footer a {
-  color: var(--fx-ink);
-  text-decoration-color: var(--fx-ink);
-  text-decoration-thickness: 1px;
-}
-
-.canopy-footer a:hover {
-  text-decoration-color: var(--fx-ink);
-}
-
 .canopy-footer :focus-visible {
   outline-color: var(--fx-ink);
 }
 
 .canopy-footer__inner {
   max-width: var(--fx-container);
-  padding-block: 3rem;
+  padding-block: 3rem 4rem;
   padding-inline: var(--fx-inset);
   text-align: center;
 }
 
-.fx-footer-sliver {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-block: 0 4rem;
-  background: transparent;
+.canopy-footer__inner > p {
+  max-width: 48rem;
+  margin-inline: auto;
 }
 
-/* The CDN wordmark is white; brightness(0) renders it solid black. */
-.fx-footer-sliver .nu-wordmark {
+.fx-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 2rem;
+  margin: var(--fx-line) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Partners (Partners.tsx): the logos in a row, black on the paper, each at
+ * the height Partners.tsx gives it (--fx-logo-h, 28px by default) so their
+ * lettering reads at about one size; a partner without a logo yet is typed
+ * by name, struck bold as a wordmark is. The row wraps on a phone. */
+.fx-partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 3rem;
+  margin: calc(2 * var(--fx-line)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx-partners > li {
+  margin: 0;
+  padding: 0;
+}
+
+.fx-partners > li::marker {
+  content: none;
+}
+
+.fx-partners--footer {
+  justify-content: center;
+  margin-top: 0;
+}
+
+.fx-partners__logo {
   display: block;
-  height: 20px;
+  height: var(--fx-logo-h, 28px);
   width: auto;
+}
+
+/* The Northwestern wordmark from the CDN is white; brightness(0) prints it
+ * solid black. */
+.fx-partners__logo--white {
   filter: brightness(0);
 }
 
+.fx-partners__name {
+  display: block;
+  line-height: 1.2;
+  color: var(--fx-ink);
+}
+
+.fx-partners__link {
+  display: block;
+  color: var(--fx-ink);
+}
+
+.fx-partners__link:focus-visible {
+  outline: 2px solid var(--fx-ink);
+  outline-offset: 6px;
+}
+
 /* -------------------------------------------------------------------------
- * Reading column: the Play, Write and Collaborate pages have no sidebar, so
- * their text is kept to about the width it had beside one (some 90
- * characters a line), centered on the page. La Strada and Suonare la città
- * keep the full width.
+ * Reading column: the Play, Write, Collaborate and About pages have no
+ * sidebar, so their text is kept to some 90 characters a line, centered on
+ * the page. La Strada and Suonare la città keep the full width.
  * ---------------------------------------------------------------------- */
 
 .fx-reading {
@@ -2817,9 +2869,89 @@ main:has(.fx-spread) ~ .canopy-footer {
   margin-inline: auto;
 }
 
+/* Pictures in the reading column reach out into its margins, as far as the
+ * site's gutter (where the masthead starts), while the words, captions
+ * included, keep to the column. --fx-pull is how far each side: nothing on a
+ * window narrower than the column, at most the room between the column and
+ * the container's edge. --fx-measure is the column's text width, so a
+ * caption under a pulled picture stays that wide. The Watch page's essays
+ * share the column. Each picture gets three blank lines above and below it
+ * (--fx-air), and two between it and the text beside it (--fx-air-x). */
+.fx-reading,
+.fx-watch > .max-w-content {
+  --fx-pull: clamp(0px, (100vw - 54rem) / 2, (var(--fx-container) - 54rem) / 2);
+  --fx-measure: calc(54rem - 2 * var(--fx-inset));
+  --fx-air: calc(3 * var(--fx-line));
+  --fx-air-x: calc(2 * var(--fx-line));
+}
+
+/* A picture on its own, the column's width: wider by the pull on each side,
+ * still whole in the window. Its caption keeps the column's width, or the
+ * picture's when that is narrower, centered under it. */
+:is(.fx-reading, .fx-watch) > .max-w-content > .fx-plate--framed:not(.fx-plate--float) {
+  --fx-plate-w: min(100% + 2 * var(--fx-pull), (100svh - 6rem) * var(--fx-plate-ratio, 100));
+  width: var(--fx-plate-w);
+  margin-block: var(--fx-air);
+  margin-inline: calc((100% - var(--fx-plate-w)) / 2);
+}
+
+:is(.fx-reading, .fx-watch) > .max-w-content > .fx-plate--framed:not(.fx-plate--float) > .fx-plate__caption {
+  align-self: center;
+  width: min(100%, var(--fx-measure));
+}
+
+/* Two works side by side, and a picture beside its text: the same air. */
+:is(.fx-reading, .fx-watch) .fx-works {
+  gap: var(--fx-air) var(--fx-air-x);
+  margin-block: var(--fx-air);
+}
+
+/* Side by side, the two are laid down a little out of line, as by hand: the
+ * left one a line low, the right one a line high, within the air around
+ * them. */
+@media (min-width: 40rem) {
+  :is(.fx-reading, .fx-watch) .fx-works > :nth-child(odd) {
+    translate: 0 var(--fx-line);
+  }
+
+  :is(.fx-reading, .fx-watch) .fx-works > :nth-child(even) {
+    translate: 0 calc(-1 * var(--fx-line));
+  }
+}
+
+/* A picture beside its text, or floated in it, takes the golden ratio of the
+ * column: 38.2% for the picture, 61.8% for the words (less the gap), and
+ * reaches out into the margin as well. This wins over <Beside width> and
+ * <Plate floatWidth> here. */
+@media (min-width: 48rem) {
+  :is(.fx-reading, .fx-watch) .fx-beside {
+    grid-template-columns: 38.2fr 61.8fr;
+  }
+
+  :is(.fx-reading, .fx-watch) .fx-beside--right {
+    grid-template-columns: 61.8fr 38.2fr;
+  }
+
+  :is(.fx-reading, .fx-watch) .fx-plate--float {
+    --fx-float-w: calc(38.2% - 0.382 * var(--fx-air-x));
+  }
+}
+
+/* A score's citation (Chicago style) on its Play page, ruled off at its
+ * left as a caption is, by the black marker stroke. */
+main .fx-citation {
+  margin: var(--fx-line) 0;
+  padding-left: 1.1rem;
+  background: url("../images/marker/paint-rule.svg") left top / 0.3em 100% no-repeat;
+}
+
+main .fx-citation p {
+  margin: 0;
+}
+
 /* -------------------------------------------------------------------------
  * Ink buttons (InkButton.tsx): links set like La Strada's Start, a slab of
- * ink with a drawn edge, the words bold in paper white. The slab is an SVG
+ * ink with a drawn edge, the words in paper white. The slab is an SVG
  * drawn to the words' width; 2.1em tall with these paddings.
  * ---------------------------------------------------------------------- */
 
@@ -2845,7 +2977,7 @@ main:has(.fx-spread) ~ .canopy-footer {
 .fx-ink-button {
   position: relative;
   display: inline-block;
-  padding: 0.3em 1.1em;
+  padding: 0.3em 2.85em 0.3em 1.1em;
   line-height: 1.5;
   color: var(--fx-paper);
   text-decoration: none;
@@ -2861,6 +2993,33 @@ main:has(.fx-spread) ~ .canopy-footer {
   fill: var(--fx-ink);
 }
 
+/* As a linked caption ends (.fx-plate--linked): the pink marker arrow comes
+ * out of the slab's right edge, its tail in the room the slab keeps for it,
+ * and moves on a little when the button is pointed at or focused.
+ * Decorative: the words name the link. */
+.fx-ink-button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -1.3em;
+  width: 2.6em;
+  aspect-ratio: 96 / 32;
+  transform: translateY(-50%);
+  background: url("../images/marker/paint-arrow-pink.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+  transition: transform 0.2s ease-out;
+}
+
+.fx-ink-button:is(:hover, :focus-visible)::after {
+  transform: translate(0.35em, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-ink-button::after {
+    transition: none;
+  }
+}
+
 .fx-ink-button:hover .fx-ink-button__label {
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -2871,9 +3030,62 @@ main:has(.fx-spread) ~ .canopy-footer {
   outline-offset: 5px;
 }
 
-/* The ink button that leads on at the end of a Collaborate page. */
+/* The ink button that leads on at the end of a Collaborate page, centered
+ * under the column, three blank lines below the text as a picture is. */
 .fx-next {
-  margin: calc(2 * var(--fx-line)) 0;
+  margin: var(--fx-air, calc(2 * var(--fx-line))) 0;
+  text-align: center;
+}
+
+/* Windows' high-contrast themes keep the drawn slabs but set the words in
+ * the theme's colors, which could leave them black on black: there each
+ * control is a plain box in the theme's colors, the one that is on in its
+ * highlight. */
+@media (forced-colors: active) {
+  :is(.canopy-button, .canopy-search-filters__button),
+  :is(.canopy-button, .canopy-search-filters__button):is(:hover, :focus-visible),
+  :is(.fx-lang, .fx-strada__compare, .fx-strada__button, .fx-strada__share, .fx-strada__chapters-button),
+  :is(.fx-lang a, .fx-strada__segment, .fx-strada__variation)[aria-current="true"],
+  .fx-strada__segment[aria-pressed="true"],
+  .fx-strada__variation.is-pressed,
+  .fx-strada__chapters-button[aria-expanded="true"] {
+    background-image: none;
+  }
+
+  :is(.canopy-button, .canopy-search-filters__button),
+  :is(.canopy-button, .canopy-search-filters__button):is(:hover, :focus-visible),
+  :is(.fx-lang, .fx-strada__compare, .fx-strada__button, .fx-strada__share, .fx-strada__chapters-button) {
+    border: 1px solid ButtonText;
+  }
+
+  .fx-lang a[aria-current="true"],
+  .fx-strada__segment[aria-pressed="true"],
+  .fx-strada__variation.is-pressed,
+  .fx-strada__chapters-button[aria-expanded="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  /* The highlight says which language is current; the pink loop isn't needed. */
+  .fx-lang a[aria-current="true"]::after {
+    display: none;
+  }
+
+  /* The drawn slab and rule are black on any ground; borders take the
+   * system's ink. */
+  .fx-plate__note::before {
+    background-image: none;
+  }
+
+  .fx-plate__note {
+    border: 1px solid CanvasText;
+  }
+
+  main .fx-citation {
+    background-image: none;
+    border-left: 2px solid CanvasText;
+  }
 }
 
 /* -------------------------------------------------------------------------

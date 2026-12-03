@@ -4,7 +4,8 @@ import {seeded} from "./roughLines";
 
 /**
  * A link set as a button, like La Strada's Start: a slab of ink with a
- * hand-drawn edge and the words struck bold in paper white. The type is
+ * hand-drawn edge and the words typed in paper white, and the pink arrow a
+ * linked caption ends in coming out of its right edge. The type is
  * monospaced, so the slab is drawn at build time to fit its words; each label
  * draws its own edge, the same on every load. Long labels wrap on narrow
  * screens and the slab stretches to fit.
@@ -16,8 +17,10 @@ import {seeded} from "./roughLines";
 const U = 10;
 /** Courier's advance, in ems. */
 const ADVANCE = 0.6;
-/** Padding either side and the slab's height, in ems (matches custom.css). */
-const PAD_X = 1.1;
+/** Padding left and right and the slab's height, in ems (matches custom.css).
+ * The right keeps room for the arrow's tail, as a linked caption does. */
+const PAD_L = 1.1;
+const PAD_R = 2.85;
 const HEIGHT = 2.1;
 
 function text(node: React.ReactNode): string {
@@ -59,7 +62,7 @@ function slab(label: string, w: number, h: number): string {
 
 export default function InkButton({href, children}: {href: string; children?: React.ReactNode}) {
   const label = text(children).trim();
-  const w = (label.length * ADVANCE + 2 * PAD_X) * U;
+  const w = (label.length * ADVANCE + PAD_L + PAD_R) * U;
   const h = HEIGHT * U;
   const m = 2;
   return (

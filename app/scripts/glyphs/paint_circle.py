@@ -11,12 +11,19 @@ angle and overshoot, so two circles never look alike.
 Writes assets/images/marker/paint-circle-<name>.svg (black) and
 paint-circle-pink-<name>.svg. The viewBox is 4:1,
 close to the shape of a circled word, so stretching barely distorts it.
+paint-circle-1.svg to -5.svg are five more loops, in black only: the Watch
+page's shelf uses them as masks, painting the loaded film's name round in a
+random paint.
+Also writes paint-rule.svg, a marker stroke drawn down the page (the rule
+at a caption's or citation's left), paint-arrow-pink.svg, an arrow
+written in two strokes (off a linked picture's caption and an ink button),
+and paint-crosses.svg, a bold row of X's on the annotations' 280 × 50 box
+(the home page's splash).
 Also writes paint-magnifier.svg, paint-close-pink.svg (the search field's
 clear button), and paint-frame.svg with paint-frame-mask.svg (a sketched box
 for panels and the matching fill that masks a panel to it, both used as
 9-slice images; and paint-frame-pink.svg, the same box in pink, round the La
-Strada seek bar's block that is pointed at) with the same brush, and paint-block.svg (a solid black block
-laid in flat-brush strokes, the background of the /search Filter button).
+Strada seek bar's block that is pointed at) with the same brush.
 """
 import math, os, random
 
@@ -32,6 +39,15 @@ VARIANTS = {
 
 # Each loop is drawn in black (for <Mark>) and in pink (the current language).
 COLORS = {"": "#000", "pink-": "#E5199A"}
+
+# The shelf's loops (black only, used as masks), each its own hand.
+SHELF = {
+    "1": dict(seed=41, tilt=-3.5, start=2.9, overshoot=-0.35, width=6.0),
+    "2": dict(seed=53, tilt=2.0, start=0.3, overshoot=0.25, width=5.6),
+    "3": dict(seed=67, tilt=-1.0, start=-2.2, overshoot=-0.7, width=6.4),
+    "4": dict(seed=79, tilt=4.0, start=1.4, overshoot=0.4, width=5.2),
+    "5": dict(seed=97, tilt=-4.5, start=-0.9, overshoot=-0.2, width=6.0),
+}
 
 
 def wobble(rng, n=3, amp=1.0):
@@ -113,6 +129,91 @@ def loop(seed, tilt, start, overshoot, width, color="#000"):
 
     paths, fibres = brush(rng, centre, widths, width, color)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="none">'
+            f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
+
+
+def rule(seed=17, width=7.5, color="#000"):
+    """A marker stroke pulled down a 12 × 240 box, for a rule at the left of
+    a caption: one solid stroke with a slow tremor and a little swell, landing
+    and lifting a touch thinner, and a fibre or two at the end. Drawn tall, so
+    stretching it to a short caption only squashes it a little."""
+    rng = random.Random(seed)
+    tremor, w_w = wobble(rng, n=3, amp=0.7), wobble(rng, n=2, amp=0.6)
+    steps = 120
+    centre, widths = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        t = u * 2 * math.pi
+        centre.append((6 + tremor(t) + 0.6 * math.sin(math.pi * u), 4 + 232 * u))
+        ends = min(1, u / 0.04, (1 - u) / 0.06)
+        widths.append(max(0.6, width * (0.75 + 0.25 * ends) + w_w(t)))
+    paths, fibres = brush(rng, centre, widths, width, color, jag=0.35, dry=0.96)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 240" preserveAspectRatio="none">'
+            f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
+
+
+def arrow(seed=23, width=6.5, color="#E5199A"):
+    """An arrow pointing right on a 96 × 32 box, written in two strokes as a
+    quick hand does: the shaft pulled left to right with a slight bow, then
+    the head in one stroke, down to the tip and back out."""
+    rng = random.Random(seed)
+    paths, fibres = [], []
+    tip = (88, 15.5)
+    steps = 60
+    centre, widths = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        centre.append((6 + (tip[0] - 7) * u, 17.5 - 2 * u - 1.6 * math.sin(math.pi * u)))
+        press = min(1, u / 0.1) * (1 - max(0, (u - 0.8) / 0.2) ** 1.5)
+        widths.append(max(0.5, width * (0.6 + 0.4 * press)))
+    p, f = brush(rng, centre, widths, width, color, jag=0.3, dry=0.9)
+    paths += p
+    fibres += f
+    # The head: in from above, to the tip, and back out below, in one stroke.
+    head = [(71, 4), tip, (72, 28.5)]
+    steps = 50
+    centre, widths = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        (x0, y0), (x1, y1) = (head[0], head[1]) if u <= 0.5 else (head[1], head[2])
+        v = u / 0.5 if u <= 0.5 else (u - 0.5) / 0.5
+        bow = 0.8 * math.sin(math.pi * v)
+        centre.append((x0 + (x1 - x0) * v - bow, y0 + (y1 - y0) * v))
+        press = min(1, u / 0.08) * (1 - max(0, (u - 0.85) / 0.15) ** 1.4)
+        widths.append(max(0.5, width * (0.65 + 0.35 * press)))
+    p, f = brush(rng, centre, widths, width, color, jag=0.3, dry=0.88)
+    paths += p
+    fibres += f
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 32">'
+            f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
+
+
+def crosses(seed=31, width=7.5, count=7, color="#000"):
+    """A row of X's struck across a 280 × 50 box, as a typist x-es out a word
+    but by marker: each X two quick strokes, the first down to the right, the
+    second down to the left, a little uneven in size, lean and spacing. Bold:
+    the stroke is as heavy as the hatching's. On the annotations' box, so it
+    sets as they do."""
+    rng = random.Random(seed)
+    paths, fibres = [], []
+    x = 12.0
+    for _ in range(count):
+        w, top, foot = rng.uniform(22, 27), rng.uniform(6, 10), rng.uniform(40, 44)
+        lean = rng.uniform(-2.5, 2.5)
+        for a, b in (((x + lean, top), (x + w - lean, foot)), ((x + w + lean, top + rng.uniform(-1.5, 1.5)), (x - lean, foot))):
+            steps = 24
+            centre, widths = [], []
+            for i in range(steps + 1):
+                u = i / steps
+                bow = 0.9 * math.sin(math.pi * u)
+                centre.append((a[0] + (b[0] - a[0]) * u + bow, a[1] + (b[1] - a[1]) * u))
+                press = min(1, u / 0.12) * (1 - max(0, (u - 0.8) / 0.2) ** 1.5)
+                widths.append(max(0.6, width * (0.6 + 0.4 * press)))
+            p, f = brush(rng, centre, widths, width, color, jag=0.35, dry=0.9)
+            paths += p
+            fibres += f
+        x += w + rng.uniform(9, 13)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 50">'
             f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
 
 
@@ -218,29 +319,6 @@ def frame(seed=21, width=13.0, color="#000"):
     return drawn, mask
 
 
-def block(seed=41, w=200, h=60, color="#000"):
-    """A blocky patch of black laid in with a flat brush: overlapping
-    horizontal strokes, each a little off true in length and height, so the
-    edges are ragged and the corners are square but not exact. Stretches to
-    any button; the inset keeps the rough edge inside the viewBox."""
-    rng = random.Random(seed)
-    rows = 5
-    band = (h - 8) / rows
-    parts = []
-    for r in range(rows):
-        y = 4 + band * (r + 0.5) + rng.uniform(-0.8, 0.8)
-        x0 = 4 + rng.uniform(0, 3.5)
-        x1 = w - 4 - rng.uniform(0, 3.5)
-        n = 30
-        wob = wobble(rng, n=2, amp=0.9)
-        centre = [(x0 + (x1 - x0) * i / n, y + wob(i / n * 6)) for i in range(n + 1)]
-        widths = [band * 1.35 + rng.uniform(-0.6, 0.6) for _ in centre]
-        paths, _ = brush(rng, centre, widths, band * 1.35, color, jag=1.1, worn=False)
-        parts += paths
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="none">'
-            f'<path fill="{color}" d="{" ".join(parts)}"/></svg>\n')
-
-
 if __name__ == "__main__":
     # Importable: annotations.py reuses brush() and wobble().
     for prefix, color in COLORS.items():
@@ -248,6 +326,16 @@ if __name__ == "__main__":
             path = os.path.join(OUT, f"paint-circle-{prefix}{name}.svg")
             open(path, "w").write(loop(**params, color=color))
             print(os.path.normpath(path))
+
+    for name, params in SHELF.items():
+        path = os.path.join(OUT, f"paint-circle-{name}.svg")
+        open(path, "w").write(loop(**params))
+        print(os.path.normpath(path))
+
+    for name, svg in (("paint-rule.svg", rule()), ("paint-arrow-pink.svg", arrow()), ("paint-crosses.svg", crosses())):
+        path = os.path.join(OUT, name)
+        open(path, "w").write(svg)
+        print(os.path.normpath(path))
 
     path = os.path.join(OUT, "paint-magnifier.svg")
     open(path, "w").write(magnifier())
@@ -263,7 +351,3 @@ if __name__ == "__main__":
         path = os.path.join(OUT, name)
         open(path, "w").write(svg)
         print(os.path.normpath(path))
-
-    path = os.path.join(OUT, "paint-block.svg")
-    open(path, "w").write(block())
-    print(os.path.normpath(path))

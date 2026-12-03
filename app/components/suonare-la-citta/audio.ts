@@ -17,6 +17,8 @@ export interface AudioManager {
   // Unlock the browser's audio context and start all loaded players.
   start(): Promise<void>;
   updateAudio(screenHeight: number, screenWidth: number): void;
+  // Pause or resume all playback. Suspends the audio clock, so resuming continues where it left off.
+  setPaused(paused: boolean): Promise<void>;
   dispose(): void;
 }
 
@@ -26,6 +28,7 @@ export async function createAudioManager(): Promise<AudioManager> {
   const audioBySprite = new Map<Container, SpriteAudio>();
   const playingPlayers = new WeakSet<Player>();
   let started = false;
+  let paused = false;
   let disposed = false;
   let startPromise: Promise<void> | null = null;
 
@@ -70,6 +73,8 @@ export async function createAudioManager(): Promise<AudioManager> {
 
     startPromise = (async () => {
       await Tone.start();
+      // Tone.start() resumes the context; honor a pause requested before first unlock.
+      if (paused) await rawContext().suspend();
       await Tone.loaded();
       if (disposed) return;
 
@@ -85,6 +90,22 @@ export async function createAudioManager(): Promise<AudioManager> {
     return startPromise;
   }
 
+  function rawContext(): AudioContext {
+    return Tone.getContext().rawContext as AudioContext;
+  }
+
+  async function setPaused(next: boolean): Promise<void> {
+    paused = next;
+    // Before the first unlock the context isn't running yet; start() applies the flag.
+    if (disposed || !started) return;
+    const context = rawContext();
+    if (next) {
+      if (context.state === 'running') await context.suspend();
+    } else if (context.state === 'suspended') {
+      await context.resume();
+    }
+  }
+
   function updateAudio(screenHeight: number, screenWidth: number): void {
     if (disposed || screenHeight <= 0 || screenWidth <= 0) return;
     for (const [sprite, { gain, pitch, player }] of audioBySprite) {
@@ -93,6 +114,7 @@ export async function createAudioManager(): Promise<AudioManager> {
 
       gain.gain.rampTo(1 - y, 0.05);
       // pitch.pitch = (0.5 - x) * -48;
+      // TODO reduce freq maximum.
       player.playbackRate = 0.5 + x * 1.5;
     }
   }
@@ -116,5 +138,5 @@ export async function createAudioManager(): Promise<AudioManager> {
     for (const sprite of Array.from(audioBySprite.keys())) remove(sprite);
   }
 
-  return { attach, remove, start, updateAudio, dispose };
+  return { attach, remove, start, updateAudio, setPaused, dispose };
 }

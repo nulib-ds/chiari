@@ -2,11 +2,13 @@ import React from "react";
 import fs from "node:fs";
 import path from "node:path";
 import Plate from "./Plate";
+import {localeRoute, usePageContext} from "./pageContext";
 
 /**
  * A work from the collection, shown as a plate: its picture from the IIIF
  * image server, with the children as the caption. The picture and the
- * caption together link to the work's page. Name it by its slug, the last part of its
+ * caption together link to the work's page, in the page's language (/it/works/…
+ * on an Italian page). Name it by its slug, the last part of its
  * work page's address (/works/bussotti-cage.html → "bussotti-cage"). Takes
  * <Plate>'s `float` and `floatWidth`; `canvas` picks another of the work's
  * pictures (counting from 1).
@@ -54,6 +56,7 @@ export default function Work({
   floatWidth?: string;
   children?: React.ReactNode;
 }) {
+  const works = localeRoute(usePageContext(), "works");
   const picture = pictureOf(slug, Number(canvas) || 1);
   if (!picture) return null;
   // The image server refuses a size larger than the image, so ask for no more.
@@ -63,7 +66,7 @@ export default function Work({
     <Plate
       src={src}
       alt={alt}
-      href={`/works/${slug}.html`}
+      href={`${works}/${slug}.html`}
       width={picture.width}
       height={picture.height}
       float={float}

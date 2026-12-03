@@ -1,26 +1,31 @@
 import React from "react";
 import {withBasePath} from "@nulib/canopy/base-path";
 import Hand from "./Hand";
+import InkButton from "./InkButton";
 
 type Item = {
   src: string;
   alt: string;
   /** Where the picture links. */
   href: string;
-  /** The link under the picture, naming where it goes. */
+  /** The ink button under the picture, naming where it goes. */
   label: string;
+  /** A line saying what there is to do there, between the picture and its button. */
+  text?: string;
   width: number;
   height: number;
 };
 
 /**
- * Two linked pictures from `assets/` side by side, each with its `label` under
- * it as a link circled in pink paint marker, like <Plate>. An optional
- * `caption` goes under both, set in Chiari's hand. They stack on narrow screens.
+ * Two linked pictures from `assets/` side by side, each with a line of
+ * `text` under it, if given, and its `label` as an ink button (<InkButton>),
+ * as the Collaborate page leads on to its essays. An optional `caption` goes
+ * under both, set in Chiari's hand. They stack on narrow screens. The Play
+ * choices on the home and Play pages are one (<PlayChoices>).
  *
  * <PlatePair items={[
- *   {src: "/images/play-la-strada.jpg", alt: "…", href: "/play/la-strada", label: "Play La Strada", width: 2288, height: 1716},
- *   {src: "/images/play-suonare-la-citta.jpg", alt: "…", href: "/play/soundscape", label: "Play Suonare la città", width: 2286, height: 1714},
+ *   {src: "/images/play-la-strada.jpg", alt: "…", href: "/play/la-strada", label: "Play La Strada", text: "…", width: 2288, height: 1716},
+ *   {src: "/images/play-suonare-la-citta.jpg", alt: "…", href: "/play/suonare-la-citta", label: "Play Suonare la città", width: 2286, height: 1714},
  * ]} />
  */
 export default function PlatePair({caption, items = []}: {caption?: string; items?: Item[]}) {
@@ -39,9 +44,8 @@ export default function PlatePair({caption, items = []}: {caption?: string; item
                 decoding="async"
               />
             </a>
-            <a className="fx-plate__action fx-pair__action" href={withBasePath(item.href)}>
-              {item.label}
-            </a>
+            {item.text ? <p className="fx-pair__text">{item.text}</p> : null}
+            <InkButton href={item.href}>{item.label}</InkButton>
           </div>
         ))}
       </div>

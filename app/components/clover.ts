@@ -9,9 +9,9 @@
  * three come from the same module, so they share one i18n. La Strada's chapters
  * panel borrows Clover's Split, its panel glyph and its popover from the same.
  *
- * There is one Clover. package.json asks for the latest (4.12) and an npm
- * `overrides` entry gives Canopy the same copy in place of the 4.10 it pins,
- * so Canopy's Viewer, its Clover stylesheet and these pieces all agree.
+ * There is one Clover. package.json asks for the range Canopy does (~4.12.7),
+ * so npm installs a single copy, and Canopy's Viewer, its Clover stylesheet
+ * and these pieces all agree. Move the two together.
  */
 export {chaptersOf, decodeContentState, tableOfContents} from "@nulib/clover/helpers";
 export {Canvas} from "@nulib/clover/canvas";

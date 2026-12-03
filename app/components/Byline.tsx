@@ -13,7 +13,7 @@ import React from "react";
  * page's own language. A page without one shows nothing.
  *
  * Each name is underlined with a paint-marker stroke, its color picked at
- * random on every load (blue, green, yellow or pink, never the same twice
+ * random on every load (blue, green or yellow, never the same twice
  * running). The names are what follows the first "by" (or Italian "di"/"da"),
  * split at "and"/"e" and commas: "Text by Ann Lee and Bo Ray" marks two.
  * To mark other words, put the names in square brackets:
@@ -57,9 +57,10 @@ export function partsOf(byline: string): Part[] {
 }
 
 // Gives each marked name a paint color at random, never the same as the
-// name before it; without the script they stay pink.
+// name before it; without the script they stay blue. Pink is the links'
+// underline, so a name is never marked in it.
 const COLOR_SCRIPT = `(function () {
-  var colors = ["blue", "green", "yellow", "pink"];
+  var colors = ["blue", "green", "yellow"];
   var last = "";
   document.querySelectorAll(".fx-byline__name").forEach(function (name) {
     var color;
@@ -77,7 +78,7 @@ export default function Byline() {
       <p className="fx-byline">
         {partsOf(byline).map((part, n) =>
           part.name ? (
-            <span key={n} className="fx-byline__name fx-mark fx-mark--underline fx-mark--pink">
+            <span key={n} className="fx-byline__name fx-mark fx-mark--underline fx-mark--blue">
               {part.text}
             </span>
           ) : (

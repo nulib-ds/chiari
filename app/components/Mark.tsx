@@ -10,7 +10,7 @@ export const GESTURES = [
   "verticals", "spiral", "wave", "hook", "crossing-diagonals", "taps", "lasso",
 ];
 
-/** A gesture's number, 1 to 20, from its name as the lookbook captions it or from the number itself. */
+/** A gesture's number, 1 to 20, from its name (GESTURES, as annotations.py orders them) or from the number itself. */
 export function gestureNumber(gesture: string | number): number {
   const byName = GESTURES.indexOf(String(gesture).toLowerCase().replace(/\s+/g, "-")) + 1;
   const n = byName || Number(gesture);
@@ -20,11 +20,11 @@ export function gestureNumber(gesture: string | number): number {
 /**
  * A paint-marker annotation over text, using the same marks as the site
  * chrome: the main menu's colored underlines, the search bar's black stroke,
- * the language toggle's open brush loops, and the search results' hover
+ * the home page links' open brush loops, and the search results' hover
  * annotations. Styles live in `app/styles/custom.css` (`.fx-mark`). Use
- * sparingly.
+ * sparingly, and not in pink in running text: a pink underline is a link's.
  *
- * <Mark color="pink">underlined in pink paint</Mark>
+ * <Mark color="blue">underlined in blue paint</Mark>
  * <Mark>underlined in black, like the search bar</Mark>
  * <Mark type="circle">circled</Mark>
  * <Mark type="circle" variant="b">circled with the other loop</Mark>
@@ -44,7 +44,7 @@ export default function Mark({
   color?: MarkColor;
   /** Which of the two loops to circle with. */
   variant?: "a" | "b";
-  /** Annotation gesture, by name (as in the lookbook) or number, 1 to 20. */
+  /** Annotation gesture, by name (see GESTURES) or number, 1 to 20. */
   gesture?: string | number;
   /** Annotations: which margin the mark sits in, beside the line. */
   side?: "left" | "right";

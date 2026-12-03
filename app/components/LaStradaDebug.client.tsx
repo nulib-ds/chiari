@@ -19,7 +19,7 @@ import {localise, rebaser} from "./la-strada/playthrough.mts";
  * <LaStradaDebug /> from the page to take it away.
  */
 
-const CLOVER = "https://cdn.jsdelivr.net/npm/@nulib/clover@4.10.2/dist/web-components/viewer/index.umd.js";
+const CLOVER = "https://cdn.jsdelivr.net/npm/@nulib/clover@4.12.7/dist/web-components/viewer/index.umd.js";
 
 type Arrangement = {items: any[]; [key: string]: unknown};
 

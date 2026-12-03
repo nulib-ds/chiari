@@ -1,5 +1,9 @@
 import React from "react";
 import {withBasePath} from "@nulib/canopy/base-path";
+import {pageLocale, usePageContext} from "./pageContext";
+
+/** The button's name, by the page's language. */
+const LABEL: Record<string, string> = {en: "View larger image", it: "Ingrandisci l’immagine"};
 
 /**
  * The small "view larger" button set in the corner of a picture (a <Plate>
@@ -9,6 +13,7 @@ import {withBasePath} from "@nulib/canopy/base-path";
  * visitors reach; the click on the picture is a shortcut for the mouse.
  */
 export function ZoomButton({src, alt, className = ""}: {src: string; alt?: string; className?: string}) {
+  const locale = pageLocale(usePageContext());
   return (
     <button
       type="button"
@@ -21,7 +26,7 @@ export function ZoomButton({src, alt, className = ""}: {src: string; alt?: strin
         <path d="M9.5 2.5h4v4M13.5 2.5l-4.5 4.5M6.5 13.5h-4v-4M2.5 13.5l4.5-4.5" />
       </svg>
       <span className="sr-only" data-fx-zoom-label>
-        View larger image
+        {LABEL[locale] || LABEL.en}
       </span>
     </button>
   );

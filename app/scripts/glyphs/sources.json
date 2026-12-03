@@ -1,5 +1,5 @@
 {
- "_about": "Letter sources: PDF page renders at 400 dpi (pdftoppm -gray -r 400), boxes in page pixels. Bold uppercase passages only. Rebuild with build.py.",
+ "_about": "Letter sources: PDF page renders at 400 dpi (pdftoppm -gray -r 400), boxes in page pixels. Bold uppercase passages only. Rebuild with build.py. Digits come from the numbered score on p. 134; quotation marks, apostrophe, comma, period, colon, semicolon, exclamation mark and grave accent from the bridge hand on p. 61; the dashes from p. 60.",
  "A": {
   "page": "p-060.png",
   "box": [
@@ -225,5 +225,265 @@
    1189
   ],
   "from": "PIZZICATO FORTISSIMO"
+ },
+ "0": {
+  "page": "p-134.png",
+  "box": [
+   877,
+   254,
+   941,
+   313
+  ],
+  "from": "1 0 2 0 4 0 8 0 (Musica senza contrappunto, p. 134)"
+ },
+ "1": {
+  "page": "p-134.png",
+  "box": [
+   624,
+   244,
+   687,
+   325
+  ],
+  "from": "1 0 2 0 4 0 8 0"
+ },
+ "2": {
+  "page": "p-134.png",
+  "box": [
+   1156,
+   263,
+   1218,
+   318
+  ],
+  "from": "1 0 2 0 4 0 8 0"
+ },
+ "3": {
+  "page": "p-134.png",
+  "box": [
+   2221,
+   630,
+   2266,
+   693
+  ],
+  "from": "16 0 . 6 1 12 2 . 2 3"
+ },
+ "4": {
+  "page": "p-134.png",
+  "box": [
+   1577,
+   254,
+   1626,
+   317
+  ],
+  "from": "1 0 2 0 4 0 8 0"
+ },
+ "5": {
+  "page": "p-134.png",
+  "box": [
+   2560,
+   1068,
+   2608,
+   1143
+  ],
+  "from": "4 6 8 12 . 9 2 18 4 . 8 5"
+ },
+ "6": {
+  "page": "p-134.png",
+  "box": [
+   1166,
+   639,
+   1222,
+   710
+  ],
+  "from": "16 0 . 6 1 12 2 . 2 3"
+ },
+ "7": {
+  "page": "p-134.png",
+  "box": [
+   1609,
+   2337,
+   1664,
+   2416
+  ],
+  "from": "16 12 . 6 13 . 7 3"
+ },
+ "8": {
+  "page": "p-134.png",
+  "box": [
+   2025,
+   239,
+   2075,
+   306
+  ],
+  "from": "1 0 2 0 4 0 8 0"
+ },
+ "9": {
+  "page": "p-134.png",
+  "box": [
+   1597,
+   1075,
+   1646,
+   1148
+  ],
+  "from": "4 6 8 12 . 9 2 18 4 . 8 5"
+ },
+ "quotedbl.src": {
+  "page": "p-061.png",
+  "box": [
+   432,
+   1275,
+   469,
+   1309
+  ],
+  "cap": 37,
+  "baseline": 1341,
+  "min_area": 8,
+  "from": "\" SUD : 4 SENZA ATOUT (p. 61)"
+ },
+ "colon": {
+  "page": "p-061.png",
+  "box": [
+   1955,
+   1474,
+   1994,
+   1516
+  ],
+  "cap": 36,
+  "baseline": 1510,
+  "weight_ref": [
+   1504,
+   1475,
+   1548,
+   1508
+  ],
+  "min_area": 4,
+  "from": "PICCHE : FANTE,"
+ },
+ "comma": {
+  "page": "p-061.png",
+  "box": [
+   597,
+   1586,
+   620,
+   1611
+  ],
+  "cap": 42,
+  "baseline": 1594,
+  "weight_ref": [
+   491,
+   1549,
+   546,
+   1594
+  ],
+  "min_area": 4,
+  "from": "RE, ASSO."
+ },
+ "period": {
+  "page": "p-061.png",
+  "box": [
+   856,
+   1588,
+   868,
+   1598
+  ],
+  "cap": 42,
+  "baseline": 1594,
+  "weight_ref": [
+   491,
+   1549,
+   546,
+   1594
+  ],
+  "min_area": 4,
+  "from": "RE, ASSO."
+ },
+ "semicolon": {
+  "page": "p-061.png",
+  "box": [
+   1966,
+   1811,
+   2014,
+   1865
+  ],
+  "cap": 38,
+  "baseline": 1846,
+  "weight_ref": [
+   1844,
+   1807,
+   1892,
+   1844
+  ],
+  "min_area": 4,
+  "from": "DAL MORTO ;"
+ },
+ "quotesingle.src": {
+  "page": "p-061.png",
+  "box": [
+   1333,
+   1965,
+   1353,
+   1992
+  ],
+  "cap": 39,
+  "baseline": 2016,
+  "min_area": 8,
+  "from": "PER L'ASSO"
+ },
+ "grave.src": {
+  "page": "p-061.png",
+  "box": [
+   838,
+   2127,
+   857,
+   2151
+  ],
+  "cap": 36,
+  "baseline": 2183,
+  "min_area": 8,
+  "from": "OVEST E` COMPRESSO"
+ },
+ "exclam": {
+  "page": "p-061.png",
+  "box": [
+   2231,
+   2393,
+   2265,
+   2438
+  ],
+  "cap": 39,
+  "baseline": 2437,
+  "weight_ref": [
+   2284,
+   2401,
+   2339,
+   2439
+  ],
+  "min_area": 4,
+  "from": "LA DONNA ! SLAM"
+ },
+ "endash": {
+  "page": "p-060.png",
+  "box": [
+   1562,
+   1917,
+   1613,
+   1931
+  ],
+  "cap": 39,
+  "baseline": 1943,
+  "min_area": 8,
+  "from": "LAMIERA DI LATTA — DOPPIA (p. 60)"
+ },
+ "emdash": {
+  "page": "p-060.png",
+  "box": [
+   1892,
+   1919,
+   1960,
+   1931
+  ],
+  "cap": 39,
+  "baseline": 1943,
+  "min_area": 8,
+  "from": "DOPPIA — CON BACCHETTE"
  }
 }

@@ -60,9 +60,11 @@ const FLIP_SCRIPT = `(function () {
 })();`;
 
 /**
- * Home-page spread: one full-width column. The MDX children are the text;
- * drop <FeaturedWork n={…} /> between paragraphs to place the works listed
- * under `featured:` in canopy.yml.
+ * Home-page spread: the MDX children keep to the reading column, while its
+ * pictures (the <Splash>, <PlayChoices>, a <Portrait> or <FeaturedWork>) reach
+ * out to the site's gutter (`.fx-spread` in custom.css). Drop
+ * <FeaturedWork n={…} /> between paragraphs to place the works listed under
+ * `featured:` in canopy.yml.
  *
  * <FeaturedWorks>
  *   Paragraph…
