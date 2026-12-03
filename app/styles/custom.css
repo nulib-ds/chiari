@@ -1391,10 +1391,11 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 /* Language toggle (LanguageToggle in _app.mdx): English and Italiano typed
  * on one drawn edge, as La Strada's Original and Variation are, the current
- * one filled in ink with its name in the paper's white. Pointed at, the
- * other's name is underlined, as an ink button's is. On desktop it sits at
- * the right end of the main nav row, level with its labels; below 70rem it
- * shares the small row with About / Works. */
+ * one filled in ink with its name in the paper's white, and circled in pink
+ * paint marker as it was when the two were drawn in Chiari's hand. Pointed
+ * at, the other's name is underlined, as an ink button's is. On desktop it
+ * sits at the right end of the main nav row, level with its labels; below
+ * 70rem it shares the small row with About / Works. */
 .fx-lang {
   display: inline-flex;
   flex: none;
@@ -1403,6 +1404,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 }
 
 .fx-lang a {
+  position: relative;
   display: block;
   padding: 0.3em 0.9em;
   line-height: 1.5;
@@ -1419,6 +1421,20 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   background: var(--fx-slab) center / 100% 100% no-repeat;
   color: var(--fx-paper);
   cursor: default;
+}
+
+/* The loop goes round the slab and over the edge. Each language has its own
+ * (paint_circle.py), so the two circles are drawn differently. */
+.fx-lang a[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.45em -0.6em;
+  background: url("../images/marker/paint-circle-pink-a.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.fx-lang a[aria-current="true"]:lang(it)::after {
+  background-image: url("../images/marker/paint-circle-pink-b.svg");
 }
 
 /* -------------------------------------------------------------------------
@@ -2623,39 +2639,6 @@ main .fx-citation p {
   margin: 0;
 }
 
-/* About's centenary program, typed as a concert program is: each date in a
- * column of its own, its place and event beside it, a blank line between
- * events. On a phone the date stands over its event. */
-main .fx-program {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-  margin: var(--fx-line) 0 calc(2 * var(--fx-line));
-}
-
-main .fx-program dt {
-  margin: var(--fx-line) 0 0;
-}
-
-main .fx-program dd {
-  margin: 0;
-}
-
-@media (min-width: 40rem) {
-  main .fx-program {
-    grid-template-columns: 27ch 1fr;
-    column-gap: 2ch;
-  }
-
-  main .fx-program :is(dt, dd) {
-    margin-top: var(--fx-line);
-  }
-
-  main .fx-program :is(dt, dd):nth-of-type(1) {
-    margin-top: 0;
-  }
-}
-
 /* About's credits: the two teams side by side on a wide screen. */
 main .fx-credits {
   display: grid;
@@ -2755,6 +2738,11 @@ main .fx-credits {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+  }
+
+  /* The highlight says which language is current; the pink loop isn't needed. */
+  .fx-lang a[aria-current="true"]::after {
+    display: none;
   }
 }
 

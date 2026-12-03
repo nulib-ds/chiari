@@ -386,7 +386,7 @@ export function siteString(site, key, fallback) {
 
 export function LanguageToggle({page, site}) {
   // English and Italiano typed on one drawn edge, as La Strada's Original
-  // and Variation are: the current one filled in ink, the other a link to
+  // and Variation are: the current one filled in ink and circled, the other a link to
   // the same page in its language.
   const locales = (site && site.languageToggle && site.languageToggle.locales) || [];
   if (locales.length < 2) return null;
@@ -438,6 +438,10 @@ export function ChiariHeader() {
   }));
   const isSecondary = (link) => SECONDARY_SECTIONS.includes(navSection(link.href));
   const secondary = links.filter(isSecondary);
+  // The brand leads to the home page in the page's language: / or /it/.
+  const locales = (site.languageToggle && site.languageToggle.locales) || [];
+  const pageLocale = locales.find((l) => !l.default && l.lang === page.locale);
+  const home = withBasePath(pageLocale ? `/${pageLocale.lang}/` : "/");
   // Each main label is drawn in Chiari's hand at the language toggle's size
   // (falling back to type if <Hand> is unavailable); Canopy renders the label
   // as given inside its link. The head script gives each a random annotation
@@ -460,6 +464,7 @@ export function ChiariHeader() {
           (Cerca; Canopy's own, common.nouns.search, is the noun, Ricerca).
           It names the button, its submit and the phone's search sheet. */}
       <CanopyHeader
+        brandHref={home}
         title={HEADER_TAGLINE}
         navigation={main}
         searchLabel={siteString(site, "common.actions.search")}
