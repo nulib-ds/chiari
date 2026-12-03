@@ -1,4 +1,4 @@
-"""Set traced glyphs into a word: word.py WORD out.svg [--glyphs dir] [--tracking 6] [--paint]
+"""Set traced glyphs into a word: word.py WORD out.svg [--glyphs dir] [--tracking 16] [--paint]
 
 Glyphs come from glyph.py (100-unit cap height, baseline at y=0). Letters sit
 on a shared baseline with --tracking units between them. --paint adds an SVG
@@ -11,7 +11,7 @@ import argparse, json, os
 ap = argparse.ArgumentParser()
 ap.add_argument("word"); ap.add_argument("out")
 ap.add_argument("--glyphs", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "glyphs"))
-ap.add_argument("--tracking", type=float, default=6)
+ap.add_argument("--tracking", type=float, default=16)
 ap.add_argument("--paint", action="store_true")
 ap.add_argument("--color", default="#000")
 ap.add_argument("--stroke", type=float, default=5)
@@ -24,7 +24,7 @@ for ch in a.word:
     x += KERN.get(prev + ch.upper(), 0)
     prev = ch.upper()
     if ch == " ":
-        x += 32; continue
+        x += 60; continue  # SPACE in Hand.tsx
     path = os.path.join(a.glyphs, f"{ch.upper()}.json")
     if not os.path.exists(path):
         raise SystemExit(f"no glyph for {ch!r}; trace it into {a.glyphs}")

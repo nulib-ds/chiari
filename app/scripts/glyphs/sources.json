@@ -145,15 +145,15 @@
   "from": "TUTTE LE CAMPANE"
  },
  "Q": {
-  "page": "p-058.png",
+  "page": "p-060.png",
   "box": [
-   1913,
-   2930,
-   1990,
-   3020
+   1983,
+   2642,
+   2035,
+   2698
   ],
-  "baseline": 2975,
-  "from": "QUARTA CORDA"
+  "baseline": 2683,
+  "from": "VASCA D'ACQUA"
  },
  "R": {
   "page": "p-056.png",
