@@ -441,7 +441,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     volumeLabel.eventMode = 'none';
     app.stage.addChild(volumeLabel);
 
-    const pitchLabel = new Text({ text: '<--pitch-->', style: axisStyle });
+    const pitchLabel = new Text({ text: '<--tempo & pitch-->', style: axisStyle });
     pitchLabel.anchor.set(0.5);
     pitchLabel.eventMode = 'none';
     app.stage.addChild(pitchLabel);
