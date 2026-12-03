@@ -1028,7 +1028,6 @@ export default function LaStrada({
   const tipDrawing = useRef<SVGSVGElement>(null);
   const tipPath = useRef<SVGPathElement>(null);
   const tipDots = useRef<SVGPathElement>(null);
-  const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
   // Where the tip's box is cut off: at the top of the seek bar's black, under which the
   // tip itself goes as the sheet scrolls.
@@ -1890,14 +1889,6 @@ export default function LaStrada({
       const hand = seeded("La strada, the tip");
       const d = marker(roughBox(r.left - out, r.top - out, r.right + out, r.bottom + out, ink * 0.5, hand), ink * 0.7, hand, true);
       let dots = "";
-      // The Start button's edge, drawn by the same hand in a heavier stroke, in ink.
-      const pressed = pop.querySelector(".fx-strada__tip-start")?.getBoundingClientRect();
-      const go = pressed && local(pressed);
-      const press = seeded("La strada, start");
-      tipStart.current?.setAttribute(
-        "d",
-        go && go.width > 0 ? marker(roughBox(go.left, go.top, go.right, go.bottom, ink * 0.45, press), ink * 1.05, press, true) : "",
-      );
       // The line, from the middle of the action's chapter, as the bar marks it out in
       // blue, to arrive under the middle of its last line as the pink line does, a
       // little under its foot. None while the action is off the sheet (it has no
@@ -2683,8 +2674,8 @@ export default function LaStrada({
           scrolls under it: the work's credit, then what changes the sheet below,
           together at the end of the row. Original and Variation are one control in
           two, as tabs are: the score as typed, or the sheet as arranged, the
-          arrangement kept while the original is shown, to compare. In Variation's
-          pill, its menu, a menu button dropping down under it: Reset puts the sheet
+          arrangement kept while the original is shown, to compare. On Variation's
+          slab, its menu, a menu button dropping down under it: Reset puts the sheet
           back as it was typed and keeps no variation; Clear and Shuffle make the sheet
           a variation of their own, and Shuffle plays its own, and says Stop while it
           does. Each says what it does under the pointer. Then Share, which gives a link
@@ -2725,7 +2716,7 @@ export default function LaStrada({
             >
               {text.original}
             </button>
-            {/* Variation, and beside it in the same pill, its menu's button (a split
+            {/* Variation, and beside it on the same slab, its menu's button (a split
                 button): what makes a variation of the sheet, or lets it go, dropping
                 down under Variation. Variation itself shows the variation, as it did. */}
             <div className={`fx-strada__variation fx-strada__menu${mode !== "original" ? " is-pressed" : ""}`}>
@@ -2977,7 +2968,6 @@ export default function LaStrada({
           </clipPath>
           <g clipPath="url(#fx-strada-tip-clip)">
             <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
-            <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
           </g>
           {/* The dotted line, unfiltered (see the effect that draws it). */}
           <path ref={tipDots} />
@@ -3057,10 +3047,13 @@ export default function LaStrada({
                 >
                   <div className="fx-strada__tip-body">
                     <p>{text.tip}</p>
-                    {/* Start closes the tip, as × does; its edge is drawn by the marker. */}
-                    <button type="button" className="fx-strada__tip-start" onClick={(e) => closeTip(e.detail === 0)}>
-                      {/* Bold as the typewriter rules allow it: a key struck hard (DESIGN.md). */}
-                      <strong>{text.start}</strong>
+                    {/* Start closes the tip, as × does: an ink button, as the bar's are. */}
+                    <button
+                      type="button"
+                      className="fx-strada__button fx-strada__tip-start"
+                      onClick={(e) => closeTip(e.detail === 0)}
+                    >
+                      {text.start}
                     </button>
                   </div>
                   <button

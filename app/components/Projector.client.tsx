@@ -22,6 +22,11 @@ import type {Pt, Rand} from "./roughLines";
  * State's parameter, and may also carry a content state, as Clover writes one.
  * Only a film on the shelf is loaded from a link.
  *
+ * Scrolled past while a film plays, the screen leaves its place (which keeps
+ * its room) and floats at the window's lower right as the page scrolls on,
+ * until the projector is scrolled back to or its × is pressed, which pauses
+ * the film and puts the screen back. Paused there, it stays.
+ *
  * <Projector
  *   cartridges={[
  *     {manifest: "https://…/manifest.json", work: "Per Arco", by: "Charlotte Moorman", date: "1983", href: "/works/per-arco-performance-1.html"},
@@ -51,6 +56,8 @@ type Labels = {
   empty: string;
   /** Before the loaded film's name. */
   showing: string;
+  /** The × on the floating screen, for screen readers. */
+  close: string;
 };
 
 const DEFAULT_LABELS: Labels = {
@@ -59,12 +66,14 @@ const DEFAULT_LABELS: Labels = {
   eject: "Eject",
   empty: "Load a film, then press Play.",
   showing: "Now showing",
+  close: "Close the small screen",
 };
 
 const credit = (c: Cartridge) => [c.by, c.date].filter(Boolean).join(", ");
 
-/** The site's twenty annotation gestures (annotations.css) and its paints. */
-const GESTURES = Array.from({length: 20}, (_, i) => i + 1);
+/** The shelf's five paint loops (paint-circle-1…5.svg, from paint_circle.py)
+ * and the site's paints. */
+const LOOPS = [1, 2, 3, 4, 5];
 const PAINTS = ["blue", "green", "yellow", "pink"];
 
 /** Any one of `items` but `not`, so the same mark never comes twice running. */
@@ -73,11 +82,11 @@ function pick<T>(items: T[], not?: T): T {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-type Mark = {gesture: number; color: string; key: number};
+type Mark = {loop: number; color: string; key: number};
 
-/** A new mark, unlike the last in both gesture and paint. */
+/** A new mark, unlike the last in both loop and paint. */
 const nextMark = (last: Mark | null): Mark => ({
-  gesture: pick(GESTURES, last?.gesture),
+  loop: pick(LOOPS, last?.loop),
   color: pick(PAINTS, last?.color),
   key: (last?.key || 0) + 1,
 });
@@ -472,7 +481,7 @@ export default function Projector({
   const [media, setMedia] = useState<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [poster, setPoster] = useState<string | null>(null);
-  // The paint mark laid over a cartridge's empty place once it is loaded.
+  // The paint loop drawn round the loaded cartridge's name.
   const [mark, setMark] = useState<Mark | null>(() => (start.index == null ? null : nextMark(null)));
   // A shared link's time, until the film is far enough along to go to it.
   const seekTo = useRef<number | null>(start.time);
@@ -561,6 +570,42 @@ export default function Projector({
     events.forEach((e) => media.addEventListener(e, note));
     return () => events.forEach((e) => media.removeEventListener(e, note));
   }, [media, manifest]);
+
+  // The screen's place has been scrolled past: wholly above the window.
+  const slotRef = useRef<HTMLDivElement>(null);
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const slot = slotRef.current;
+    if (!slot || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPast(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, []);
+
+  // Floating: it starts while a film plays, and stays if it's paused there.
+  // Scrolling back to its place, ejecting or the × puts it back; after the ×
+  // it waits until its place has been seen again.
+  const [floating, setFloating] = useState(false);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    if (!past) {
+      setFloating(false);
+      setClosed(false);
+    } else if (playing && !closed) {
+      setFloating(true);
+    }
+  }, [past, playing, closed]);
+  useEffect(() => {
+    if (!current || dimming) setFloating(false);
+  }, [current, dimming]);
+
+  const closeFloating = () => {
+    if (media) media.pause();
+    setFloating(false);
+    setClosed(true);
+  };
 
   const unload = () => {
     if (media) media.pause();
@@ -707,37 +752,49 @@ export default function Projector({
     seated ? "is-seated" : "",
     playing ? "is-playing" : "",
     dimming ? "is-dimming" : "",
+    floating ? "is-floating" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
     <div className={`fx-projector ${state}`.trim()}>
-      <div className="fx-projector__screen">
-        {current ? (
-          // The lamp: each film warms up on its own, from black (watch.css),
-          // once its cartridge has landed in the gate.
-          <div
-            className="fx-projector__film"
-            key={current.manifest}
-            style={{"--fx-lamp-delay": `${lampDelay}ms`} as React.CSSProperties}
-          >
-            <Canvas
-              iiifContent={current.manifest}
-              language={language}
-              label={[current.work, credit(current)].filter(Boolean).join(", ")}
-              className="fx-projector__canvas"
-              onMediaElement={setMedia}
-              options={{hideDelay: 2000}}
-            />
-          </div>
-        ) : (
-          // Nothing loaded: what to do, in the middle of the dark screen. The
-          // caption below says the same to a screen reader, once.
-          <p className="fx-projector__idle" aria-hidden="true">
-            {labels.empty}
-          </p>
-        )}
+      {/* The screen's place, which keeps its room while the screen floats. */}
+      <div className="fx-projector__slot" ref={slotRef}>
+        <div className="fx-projector__screen">
+          {floating ? (
+            <button type="button" className="fx-projector__close" onClick={closeFloating}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+              </svg>
+              <span className="sr-only">{labels.close}</span>
+            </button>
+          ) : null}
+          {current ? (
+            // The lamp: each film warms up on its own, from black (watch.css),
+            // once its cartridge has landed in the gate.
+            <div
+              className="fx-projector__film"
+              key={current.manifest}
+              style={{"--fx-lamp-delay": `${lampDelay}ms`} as React.CSSProperties}
+            >
+              <Canvas
+                iiifContent={current.manifest}
+                language={language}
+                label={[current.work, credit(current)].filter(Boolean).join(", ")}
+                className="fx-projector__canvas"
+                onMediaElement={setMedia}
+                options={{hideDelay: 2000}}
+              />
+            </div>
+          ) : (
+            // Nothing loaded: what to do, in the middle of the dark screen. The
+            // caption below says the same to a screen reader, once.
+            <p className="fx-projector__idle" aria-hidden="true">
+              {labels.empty}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* The film's name, under the screen. With nothing loaded the line is
@@ -836,22 +893,23 @@ export default function Projector({
                   aria-pressed={loaded === i}
                   // Off the shelf: in the gate, or in the air either way.
                   data-away={loaded === i || inFlight(i) ? "" : undefined}
-                  data-fx-ann-color={loaded === i && mark ? mark.color : undefined}
                   onClick={() => load(i)}
                 >
                   <span className="fx-cartridge__face">
                     <CartridgeShape className="fx-cartridge__shape" variant={i} filter={`url(#${wobble})`} />
+                  </span>
+                  <span className="fx-cartridge__work">
+                    {c.work}
                     {loaded === i && mark ? (
                       <span
                         key={mark.key}
-                        className="fx-cartridge__mark"
-                        data-fx-ann={mark.gesture}
+                        className="fx-cartridge__loop"
+                        data-fx-loop={mark.loop}
                         data-fx-ann-color={mark.color}
                         aria-hidden="true"
                       />
                     ) : null}
                   </span>
-                  <span className="fx-cartridge__work">{c.work}</span>
                   {credit(c) ? <span className="fx-cartridge__by">{credit(c)}</span> : null}
                 </button>
               </li>

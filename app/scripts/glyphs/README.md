@@ -24,13 +24,29 @@ All 26 uppercase letters live in `glyphs/*.json` (100-unit cap height, baseline 
 book (Italian doesn't use them), so `compose.py` builds them from his traced V, I and U
 strokes; their JSON says `"constructed": true` with the recipe.
 
-`sources.json` records where every traced letter came from. To rebuild:
+## Digits and marks
+
+Titles need more than letters, so the set also holds:
+
+- **Digits 0–9**, traced from the numbers he wrote over the staff on p.134 (render that page as above, with `-f 134 -l 134`).
+- **Punctuation** (`colon`, `comma`, `period`, `semicolon`, `exclam`), traced from the bridge passage on p.61 where he wrote them in line. A mark has no cap height of its own, so `sources.json` gives each one its line's: `cap` (the line's cap height in source pixels) and `baseline`. `weight_ref` names a letter's box on the same line, and the mark is thickened by the steps that letter needed to reach the set's weight, so marks and letters match. `min_area` keeps small dots that the default despeckle would drop.
+- **Dashes** (`endash`, `emdash`), traced from p.60.
+- **Quotes and the grave accent** (`quotedbl.src`, `quotesingle.src`, `grave.src`), traced from p.61 at the size he wrote them, as large as a capital. `marks.py` cuts them to a title's size and hangs them from the cap line as `quotedbl` and `quotesingle`, makes the hyphen from the en dash at half its length, and builds À È É Ì Ò Ó Ù from his letters with his grave over them (turned over for the acute). Its results say `"constructed": true` with the recipe.
+
+`<Hand>` maps the characters to these files (`NAMED` in `Hand.tsx`): straight and curly quotes alike draw his tick marks, and ’ is the apostrophe.
+
+## Rebuilding
+
+`sources.json` records where every traced glyph came from. To rebuild, in this order:
 
 ```bash
-python build.py pages/          # trace every letter in sources.json at --weight 0.15
+python build.py pages/          # trace every glyph in sources.json at --weight 0.15
 python compose.py               # rebuild J, K, W, Y from the traced strokes
+python marks.py                 # quotes, hyphen and accented capitals from the traced marks
 python word.py "ART IS EASY" out.svg --paint
 ```
+
+`glyph.py`, which `build.py` calls for each entry, also takes `--cap`, `--weight-ref x0 y0 x1 y1` and `--min-area` for a single mark.
 
 To swap a letter:
 1. Find candidates with `segment.py page.png x0 y0 x1 y1 sheet.png`. It numbers each letter in a line and prints its box.
@@ -49,9 +65,12 @@ To swap a letter:
 ```
 
 - **Output:** inline SVG with solid letters and a slightly wet edge, while the real text stays in the heading for screen readers and search.
-- **Other characters:** anything outside A–Z falls back to Courier Prime.
+- **Other characters:** A–Z, 0–9, the accented capitals and the marks above are drawn; a heading with any other character (such as `&`) is set whole in Courier Prime instead, as any heading, and the build warns.
+- **Long titles:** `wrap` draws each word apart, so the title breaks between words and its lines balance.
+- **Spacing:** words stand `SPACE` (60) apart and letters `tracking` (16 by default), in glyph units; `KERN` closes pairs whose shapes gape (A then B). In a wrapped title, “and” and Italian “e” are drawn at `MINOR_SCALE` (0.72) on the baseline, underlined in black marker.
+- **Inside a paragraph:** `as="span"` draws a phrase in line with the type (the home page's opener).
 - **Quotations:** `<Hand as="blockquote" cite="Giuseppe Chiari">Art is easy</Hand>` sets a short drawn quotation with a Courier Prime attribution.
-- **Use it sparingly:** an occasional short heading or quotation, never every one. `content/about/lookbook.mdx` (`/about/lookbook`) shows the intended balance in placeholder text.
+- **Where it goes:** page and section titles (see DESIGN.md, Titles in his hand), and otherwise sparingly: an occasional short phrase or quotation.
 
 ## Printed lettering (`extract.py`)
 
@@ -76,7 +95,7 @@ python app/scripts/glyphs/masthead.py letter.jpg bag.jpg
 ## Marks and annotations
 
 ```bash
-python app/scripts/glyphs/paint_circle.py   # loops, magnifier, clear ×, panel frame + mask
+python app/scripts/glyphs/paint_circle.py   # loops, magnifier, clear ×, panel frame + mask, rule, arrow, row of X's
 python app/scripts/glyphs/annotations.py    # 20 hover annotations + app/styles/annotations.css
 ```
 

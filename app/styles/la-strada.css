@@ -91,12 +91,15 @@ main:has(.fx-strada) ~ .canopy-footer {
   margin-inline-start: auto;
 }
 
+/* Drawn as the site's ink buttons are (ink_slab.py): a slab of ink, or for a
+ * quiet one the paper drawn round in ink. Pointed at, the words are
+ * underlined, as an ink button's are. */
 .fx-strada__button {
   min-width: 6rem;
   padding: 0.65rem 1.4rem;
   border: 0;
-  border-radius: var(--fx-pill);
-  background: var(--fx-ink);
+  border-radius: 0;
+  background: var(--fx-slab) center / 100% 100% no-repeat;
   color: var(--fx-paper);
   font: inherit;
   line-height: 1;
@@ -104,9 +107,13 @@ main:has(.fx-strada) ~ .canopy-footer {
 }
 
 .fx-strada__button--quiet {
-  background: transparent;
+  background-image: var(--fx-slab-edge);
   color: var(--fx-ink);
-  box-shadow: inset 0 0 0 1.5px var(--fx-ink);
+}
+
+.fx-strada__button:hover:not(:disabled, [aria-disabled="true"]) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .fx-strada__button:is(:disabled, [aria-disabled="true"]) {
@@ -119,20 +126,19 @@ main:has(.fx-strada) ~ .canopy-footer {
   outline-offset: 3px;
 }
 
-/* Original and Variation: one pill in two, as tabs are, edged in ink as the quiet
- * buttons are, the sheet shown filled in ink. Neither plays, so neither is ever
- * filled to say Stop, as Clear and Shuffle are. */
+/* Original and Variation: one drawn edge in two, as tabs are, as the quiet
+ * buttons are drawn, the sheet shown on a slab of ink. Neither plays, so
+ * neither is ever filled to say Stop, as Clear and Shuffle are. */
 .fx-strada__compare {
   display: inline-flex;
   flex: none;
-  border-radius: var(--fx-pill);
-  box-shadow: inset 0 0 0 1.5px var(--fx-ink);
+  background: var(--fx-slab-edge) center / 100% 100% no-repeat;
 }
 
 .fx-strada__segment {
   padding: 0.65rem 1.2rem;
   border: 0;
-  border-radius: var(--fx-pill);
+  border-radius: 0;
   background: transparent;
   color: var(--fx-ink);
   font: inherit;
@@ -141,9 +147,14 @@ main:has(.fx-strada) ~ .canopy-footer {
 }
 
 .fx-strada__segment[aria-pressed="true"] {
-  background: var(--fx-ink);
+  background: var(--fx-slab) center / 100% 100% no-repeat;
   color: var(--fx-paper);
   cursor: default;
+}
+
+.fx-strada__segment:hover:not([aria-pressed="true"], :disabled, [aria-disabled="true"]) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .fx-strada__segment:is(:disabled, [aria-disabled="true"]) {
@@ -156,8 +167,8 @@ main:has(.fx-strada) ~ .canopy-footer {
   outline-offset: 3px;
 }
 
-/* Variation and its menu's button, one pill in Original and Variation's (a split
- * button): filled in ink together while the variation is shown, the button a little
+/* Variation and its menu's button, one part of Original and Variation's (a split
+ * button): on one slab of ink together while the variation is shown, the button a little
  * way in from Variation's word and ruled off from it, its chevron turning over while
  * the menu is out. The menu drops down under them. */
 .fx-strada__menu {
@@ -167,12 +178,11 @@ main:has(.fx-strada) ~ .canopy-footer {
 .fx-strada__variation {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--fx-pill);
   color: var(--fx-ink);
 }
 
 .fx-strada__variation.is-pressed {
-  background: var(--fx-ink);
+  background: var(--fx-slab) center / 100% 100% no-repeat;
   color: var(--fx-paper);
 }
 
@@ -191,7 +201,7 @@ main:has(.fx-strada) ~ .canopy-footer {
   align-self: stretch;
   padding: 0 0.85rem 0 0.6rem;
   border: 0;
-  border-radius: 0 var(--fx-pill) var(--fx-pill) 0;
+  border-radius: 0;
   background: transparent;
   color: inherit;
   box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 35%, transparent);
@@ -228,26 +238,31 @@ main:has(.fx-strada) ~ .canopy-footer {
   outline-offset: 3px;
 }
 
-/* Share and the Actions panel's button: pills edged in ink, as Original and
- * Variation are and as tall, so they read as one set of controls over the sheet. */
+/* Share and the Actions panel's button: drawn round in ink, as Original and
+ * Variation are and as tall, so they read as one set of controls over the sheet;
+ * Actions on a slab of ink while its panel is out. */
 :is(.fx-strada__share, .fx-strada__chapters-button) {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   padding: 0.65rem 1.2rem 0.65rem 1rem;
   border: 0;
-  border-radius: var(--fx-pill);
-  background: transparent;
+  border-radius: 0;
+  background: var(--fx-slab-edge) center / 100% 100% no-repeat;
   color: var(--fx-ink);
-  box-shadow: inset 0 0 0 1.5px var(--fx-ink);
   font: inherit;
   line-height: 1;
   cursor: pointer;
 }
 
 .fx-strada__chapters-button[aria-expanded="true"] {
-  background: var(--fx-ink);
+  background-image: var(--fx-slab);
   color: var(--fx-paper);
+}
+
+:is(.fx-strada__share, .fx-strada__chapters-button):hover:not(:disabled, [aria-disabled="true"]) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 :is(.fx-strada__share, .fx-strada__chapters-button) svg {
@@ -1183,7 +1198,7 @@ html:has(.fx-strada) {
     box-shadow: Canvas 0 0 0 2px;
   }
 
-  /* Where the system's colours take the ink away, the pill keeps its edge and the
+  /* Where the system's colours take the ink away, the control keeps its edge and the
    * sheet shown is marked in the system's own colour for what is selected. */
   .fx-strada__compare {
     border: 1px solid ButtonText;
@@ -1345,31 +1360,11 @@ html:has(.fx-strada) {
   padding-bottom: 0.25rem;
 }
 
-/* Start: solid ink, its word in the paper's white (21:1) and struck hard (a <strong>,
- * the one bold the typewriter rules allow), its edge drawn round it by the marker in
- * ink, in the tip's drawing (.fx-strada__tipline). It closes the tip. Pointed at, it
- * stays all ink; its focus is ringed in the page's ink, outside the drawn edge, as the
- * controls' is. */
+/* Start: an ink button, as the bar's are (.fx-strada__button), at the tip's size. It
+ * closes the tip. */
 .fx-strada__tip-start {
-  min-height: 2rem;
-  padding: 0.25rem 1.1rem;
-  border: 0;
-  border-radius: 2px;
-  background: var(--fx-ink);
-  color: var(--fx-paper);
-  font-family: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.fx-strada__tip-start:focus-visible {
-  outline: 2px solid var(--fx-ink);
-  outline-offset: 5px;
-}
-
-/* Start's drawn edge, in ink, where the rest of the tip's drawing is blue. */
-.fx-strada__tipline .is-start {
-  fill: var(--fx-ink);
+  min-width: 0;
+  font-size: inherit;
 }
 
 /* Its close button: a cross, 28px square, which is more than the 24px a target
