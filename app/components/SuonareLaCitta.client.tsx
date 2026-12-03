@@ -55,7 +55,14 @@ export default function SuonareLaCitta() {
   }
 
   return (
-    <section style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1' }}>
+    <section style={{
+      position: 'relative',
+      // Break out of parent columns' allowed width.
+      width: '100vw',
+      marginLeft: 'calc(50% - 50vw)',
+      // Default aspect ratio, will be overridden by app.
+      aspectRatio: '1 / 1',
+    }}>
       {/* Nerd Fonts official webfont stylesheet, for browsers without local fonts. */}
       <link rel="stylesheet" href="https://www.nerdfonts.com/assets/css/webfont.css" />
       <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
