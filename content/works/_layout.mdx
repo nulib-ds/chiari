@@ -39,7 +39,7 @@ import {References} from "@nulib/canopy/ui/server";
 <Container>
   {/* Canopy builds the Italian work pages from this layout too, so the
       heading takes its words from the page's locale.yml. */}
-  <h2><LocaleString id="common.misc.related_items">Related Items</LocaleString></h2>
+  <Hand as="h2" id="" size="1.35rem" wrap><LocaleString id="common.misc.related_items">Related Items</LocaleString></Hand>
   <RelatedItems iiifContent={props.manifest.id} top={3} />
   <RelatedItemsLinks />
 </Container>

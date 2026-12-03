@@ -21,16 +21,18 @@
 .fx-watch {
   max-width: var(--fx-container);
   margin-inline: auto;
-  /* The screen starts a line under the menu, higher than other pages start. */
-  padding-top: var(--fx-line);
-  padding-inline: var(--fx-inset);
+  /* Inset like every page's content box (custom.css, "Page whitespace"). */
+  padding: var(--fx-inset) var(--fx-inset) 0;
 }
 
 /* The essays under the projector keep the reading column of the Play,
  * Write and Collaborate pages (.fx-reading, 54rem, in custom.css); the
- * projector above them keeps the container's full width. */
+ * projector above them keeps the container's full width. Their <Container>
+ * pads them itself, so on a narrow window it reaches over the Watch page's
+ * own inset rather than doubling it. */
 .fx-watch > .max-w-content {
   max-width: 54rem;
+  margin-inline: max(-1 * var(--fx-inset), (100% - 54rem) / 2);
 }
 
 .fx-projector {
@@ -41,13 +43,91 @@
 
 /* --- Screen ------------------------------------------------------------ */
 
-/* The screen runs the container's full width. */
-.fx-projector__screen {
+/* The screen runs the container's full width, in a place of its own that
+ * keeps its room when the screen floats. */
+.fx-projector__slot {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+}
+
+.fx-projector__screen {
+  position: absolute;
+  inset: 0;
   /* A darkened room: the screen is black until a lamp lights it. */
   background: var(--fx-ink);
+}
+
+/* Floating: scrolled past while a film plays, the screen sits at the
+ * window's lower right as the page scrolls on (Projector.client.tsx). It is
+ * a third of the window wide, between 16rem and 28rem, and never wider than
+ * the window allows. The paper round it, out to its frame, keeps the text
+ * behind from showing through. The gap leaves room for the frame, 14px out. */
+.fx-projector.is-floating .fx-projector__screen {
+  --fx-float-gap: calc(14px + 1rem);
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: var(--fx-float-gap);
+  bottom: calc(var(--fx-float-gap) + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  width: 33vw;
+  min-width: min(16rem, 100vw - 2 * var(--fx-float-gap));
+  max-width: 28rem;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 0 0 14px var(--fx-paper);
+  animation: fx-float-in 0.25s ease-out both;
+}
+
+@keyframes fx-float-in {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+/* While it floats, what the keyboard moves to is kept clear of it, scrolled
+ * up above it rather than left under it (WCAG 2.4.11). */
+html:has(.fx-projector.is-floating) {
+  scroll-padding-bottom: calc(28rem * 9 / 16 + 3rem);
+}
+
+/* The floating screen's ×, as the View larger button: paper with an ink
+ * edge, 2rem square, in its top right corner. It pauses the film and puts
+ * the screen back. */
+.fx-projector__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--fx-ink);
+  border-radius: 2px;
+  background: var(--fx-paper);
+  color: var(--fx-ink);
+  cursor: pointer;
+}
+
+.fx-projector__close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.fx-projector__close:hover {
+  background: var(--fx-ink);
+  color: var(--fx-paper);
+  border-color: var(--fx-paper);
+}
+
+.fx-projector__close:focus-visible {
+  outline: 2px solid var(--fx-paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--fx-ink);
 }
 
 /* The lamp. A loaded film warms up over 2.4s: from black, warm and out of
@@ -424,7 +504,7 @@ main .fx-projector__shelf li::marker {
   cursor: pointer;
 }
 
-/* The drawing and, once loaded, the paint mark laid over it. */
+/* The drawing, dashed once it has left the shelf. */
 .fx-cartridge__face {
   position: relative;
   display: block;
@@ -463,47 +543,30 @@ main .fx-projector__shelf li::marker {
   display: none;
 }
 
-/* Its name gets a marker stroke underneath, in its mark's paint, as a search
- * result's title shares its mark's (pink until a mark is chosen). The padding
- * makes room for the stroke and the margin gives it back, so nothing moves. */
-.fx-cartridge[aria-pressed="true"] .fx-cartridge__work {
-  padding-bottom: 0.3em;
-  margin-bottom: -0.3em;
-  background: var(--fx-ann-paint, url("../images/marker/paint-pink.svg")) left bottom / 100% 0.45em no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
 .fx-cartridge__work {
+  position: relative;
   text-transform: uppercase;
 }
 
-/* A loaded cartridge's empty place gets a paint mark: a random one of the
- * twenty gestures, in a random paint, never the last one's. It keeps the
- * shape it was drawn in (280 by 50), across the outline and clear of the
- * name beside it, and paints in from left to right. Decorative: the dashed
- * outline and aria-pressed carry the state. */
-.fx-cartridge__mark {
+/* The loaded film's name is circled in paint marker, as the current language
+ * is in the header: one of five loops (paint-circle-1…5.svg), in a random
+ * paint, never the last one's loop or paint, painted in from left to right.
+ * Decorative: the dashed outline and aria-pressed carry the state. */
+.fx-cartridge__loop {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 160%;
-  aspect-ratio: 280 / 50;
-  transform: translate(-50%, -50%);
+  inset: -0.4em -1em;
   pointer-events: none;
-}
-
-.fx-cartridge__mark::after {
-  content: "";
-  position: absolute;
-  inset: 0;
   background-color: var(--fx-ann, var(--fx-pink));
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  -webkit-mask: var(--fx-loop-mask) center / 100% 100% no-repeat;
+  mask: var(--fx-loop-mask) center / 100% 100% no-repeat;
   animation: fx-mark-paint 0.4s cubic-bezier(0.3, 0.6, 0.3, 1) both;
 }
+
+.fx-cartridge__loop[data-fx-loop="1"] { --fx-loop-mask: url("../images/marker/paint-circle-1.svg"); }
+.fx-cartridge__loop[data-fx-loop="2"] { --fx-loop-mask: url("../images/marker/paint-circle-2.svg"); }
+.fx-cartridge__loop[data-fx-loop="3"] { --fx-loop-mask: url("../images/marker/paint-circle-3.svg"); }
+.fx-cartridge__loop[data-fx-loop="4"] { --fx-loop-mask: url("../images/marker/paint-circle-4.svg"); }
+.fx-cartridge__loop[data-fx-loop="5"] { --fx-loop-mask: url("../images/marker/paint-circle-5.svg"); }
 
 @keyframes fx-mark-paint {
   from { clip-path: inset(0 100% 0 0); }
@@ -550,7 +613,8 @@ main .fx-projector__shelf li::marker {
     grid-template-columns: auto auto;
     grid-template-rows: auto auto;
     column-gap: var(--fx-tab);
-    row-gap: 0;
+    /* Room under the name for the loop drawn round it. */
+    row-gap: 0.35em;
     align-items: center;
     justify-items: start;
     max-width: none;
@@ -564,12 +628,6 @@ main .fx-projector__shelf li::marker {
 
   .fx-cartridge__shape {
     width: 3.75rem;
-  }
-
-  /* Twice the drawing's width, centered on it; the tab before the name
-   * leaves it room to overhang without covering the words. */
-  .fx-cartridge__mark {
-    width: 200%;
   }
 
   /* Two lines each, room allowing: the score, then what this recording of
@@ -594,10 +652,11 @@ main .fx-projector__shelf li::marker {
   .fx-reel--rear,
   .fx-projector.is-playing .fx-film,
   .fx-gate__film,
-  .fx-cartridge__mark::after,
+  .fx-cartridge__loop,
   .fx-projector__film,
   .fx-projector.is-dimming .fx-projector__film,
-  .fx-projector__idle {
+  .fx-projector__idle,
+  .fx-projector.is-floating .fx-projector__screen {
     animation: none;
   }
 

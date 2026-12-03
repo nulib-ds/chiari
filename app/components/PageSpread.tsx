@@ -1,5 +1,6 @@
 import React from "react";
 import {withBasePath} from "@nulib/canopy/base-path";
+import Hand from "./Hand";
 import Plate from "./Plate";
 import {typedColumns} from "./Typed";
 import {pageLocale, usePageContext} from "./pageContext";
@@ -74,7 +75,7 @@ export default function PageSpread({
   const slug = `page-${src.split("/").pop()!.replace(/\.[^.]+$/, "")}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-");
-  const H = `h${headingLevel}` as "h2";
+  const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const caption = CAPTION[pageLocale(usePageContext())] || CAPTION.en;
   return (
     <section
@@ -87,10 +88,11 @@ export default function PageSpread({
         } as React.CSSProperties
       }
     >
-      <H id={slug} className="fx-leaf__title">
-        <cite>{work}</cite>
-        {page != null ? `, p. ${page}` : null}
-      </H>
+      {/* The book and page, in Chiari's hand: drawn, a book's title needs no
+          underline to set it apart. */}
+      <Hand as={H} id={slug} size="1.35rem" className="fx-leaf__title" wrap>
+        {`${work}${page != null ? `, p. ${page}` : ""}`}
+      </Hand>
       <div className="fx-leaf__scan">
         <Plate src={src} alt={alt} width={width} height={height} zoom>
           {caption.page}

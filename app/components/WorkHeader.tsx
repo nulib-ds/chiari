@@ -1,21 +1,29 @@
 import React from "react";
-import {Label, Summary} from "@nulib/canopy/ui/server";
+import {Summary} from "@nulib/canopy/ui/server";
+import Hand from "./Hand";
 import {pageLocale, usePageContext} from "./pageContext";
 import {inLanguage} from "./workLanguage";
 
 /**
  * A work page's title and summary in the page's language (see
- * workLanguage.ts): Italian on /it/ pages where the manifest has it.
+ * workLanguage.ts): Italian on /it/ pages where the manifest has it. The
+ * title is drawn in Chiari's hand (<Hand>), breaking between words; one with
+ * a character he never wrote is set in type.
  *
  * <WorkHeader manifest={props.manifest} />
  */
 export default function WorkHeader({manifest}: {manifest: any}) {
   const locale = pageLocale(usePageContext());
   const label = inLanguage(manifest && manifest.label, locale);
+  const title = label ? Object.values(label)[0].join(" ").trim() : "";
   const summary = inLanguage(manifest && manifest.summary, locale);
   return (
     <header>
-      {label ? <Label label={label} as="h1" /> : null}
+      {title ? (
+        <Hand as="h1" id="" size="clamp(1.25rem, 4.5vw, 1.75rem)" className="clover-label" wrap>
+          {title}
+        </Hand>
+      ) : null}
       {summary ? <Summary summary={summary} as="p" className="canopy-lead" /> : null}
     </header>
   );

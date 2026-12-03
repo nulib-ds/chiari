@@ -1360,31 +1360,11 @@ html:has(.fx-strada) {
   padding-bottom: 0.25rem;
 }
 
-/* Start: solid ink, its word in the paper's white (21:1) and struck hard (a <strong>,
- * the one bold the typewriter rules allow), its edge drawn round it by the marker in
- * ink, in the tip's drawing (.fx-strada__tipline). It closes the tip. Pointed at, it
- * stays all ink; its focus is ringed in the page's ink, outside the drawn edge, as the
- * controls' is. */
+/* Start: an ink button, as the bar's are (.fx-strada__button), at the tip's size. It
+ * closes the tip. */
 .fx-strada__tip-start {
-  min-height: 2rem;
-  padding: 0.25rem 1.1rem;
-  border: 0;
-  border-radius: 2px;
-  background: var(--fx-ink);
-  color: var(--fx-paper);
-  font-family: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.fx-strada__tip-start:focus-visible {
-  outline: 2px solid var(--fx-ink);
-  outline-offset: 5px;
-}
-
-/* Start's drawn edge, in ink, where the rest of the tip's drawing is blue. */
-.fx-strada__tipline .is-start {
-  fill: var(--fx-ink);
+  min-width: 0;
+  font-size: inherit;
 }
 
 /* Its close button: a cross, 28px square, which is more than the 24px a target

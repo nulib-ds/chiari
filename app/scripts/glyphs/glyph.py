@@ -11,6 +11,13 @@ glyph.py page.png x0 y0 x1 y1 --char C [--weight 0.17] [--out glyphs/]
    passages match.
 4. Trace with potrace and write path data scaled to a 100-unit cap height,
    origin at the left of the baseline.
+
+A mark (a digit's neighbours: quotation marks, commas, accents) isn't as tall
+as a capital, so it is sized against its line instead: --cap gives the line's
+cap height and --baseline its baseline, in page pixels. Its stroke is grown
+by as many steps as a letter on the same line needs to reach --weight
+(--weight-ref, that letter's box), since a dot's area-to-edge ratio says
+nothing about the pen.
 """
 import argparse, json, os
 import numpy as np
@@ -28,66 +35,90 @@ ap.add_argument("--id", default=None, help="variant name, e.g. C.2")
 ap.add_argument("--clip", action="store_true", help="cut ink at the box edge (for joined letters)")
 ap.add_argument("--baseline", type=int, default=None,
                 help="page y of the baseline, for letters with descenders (Q); default is the ink's bottom")
+ap.add_argument("--cap", type=float, default=None,
+                help="page px of the line's cap height, to size a mark against its line (with --baseline)")
+ap.add_argument("--weight-ref", nargs=4, type=int, default=None,
+                help="box of a letter on the mark's line: grow the mark as that letter is grown to --weight")
+ap.add_argument("--min-area", type=float, default=40, help="smallest piece of ink kept, in source pixels")
 a = ap.parse_args()
+if a.cap and a.baseline is None:
+    raise SystemExit("--cap needs --baseline")
 
 x0, y0, x1, y1 = a.box
-im = Image.open(a.page).convert("L").crop((x0 - a.pad, y0 - a.pad, x1 + a.pad, y1 + a.pad))
-# Work at a common resolution (box ~240px tall) so weight matching moves in
+# Work at a common resolution (cap ~240px tall) so weight matching moves in
 # small steps for every letter, and potrace gets smooth input.
-up = 240.0 / (y1 - y0)
-im = im.resize((round(im.width * up), round(im.height * up)), Image.LANCZOS)
-pad = round(a.pad * up)
-g = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8 * up)), dtype=np.float64)
+up = 240.0 / (a.cap or (y1 - y0))
 
-# Otsu threshold
-hist, edges = np.histogram(g, bins=256, range=(0, 256))
-w = np.cumsum(hist); m = np.cumsum(hist * np.arange(256))
-between = (m[-1] * w / w[-1] - m) ** 2 / np.maximum(w * (w[-1] - w), 1)
-t = int(np.argmax(between))
-ink = g < t
+def ink_of(box, clip):
+    """Threshold one box (Otsu on a lightly blurred crop) and keep the strokes
+    that live mostly inside it. With clip, cut at the box edge first, so a
+    stroke joined to a neighbour survives."""
+    bx0, by0, bx1, by1 = box
+    im = Image.open(a.page).convert("L").crop((bx0 - a.pad, by0 - a.pad, bx1 + a.pad, by1 + a.pad))
+    im = im.resize((round(im.width * up), round(im.height * up)), Image.LANCZOS)
+    pad = round(a.pad * up)
+    g = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8 * up)), dtype=np.float64)
+    hist, edges = np.histogram(g, bins=256, range=(0, 256))
+    w = np.cumsum(hist); m = np.cumsum(hist * np.arange(256))
+    between = (m[-1] * w / w[-1] - m) ** 2 / np.maximum(w * (w[-1] - w), 1)
+    ink = g < int(np.argmax(between))
+    inner = np.zeros_like(ink); inner[pad:-pad, pad:-pad] = True
+    if clip:
+        ink = ink & inner
+    lab, n = ndimage.label(ink, structure=np.ones((3, 3)))
+    keep = np.zeros_like(ink)
+    for i in range(1, n + 1):
+        comp = lab == i
+        area = comp.sum()
+        if area < a.min_area * up * up:
+            continue
+        if clip or (comp & inner).sum() / area >= 0.7: keep |= comp
+    return keep
 
-# Keep components that live mostly inside the requested box. With --clip,
-# cut at the box edge first, so a stroke joined to a neighbour survives.
-inner = np.zeros_like(ink); inner[pad:-pad, pad:-pad] = True
-if a.clip:
-    ink = ink & inner
-lab, n = ndimage.label(ink, structure=np.ones((3, 3)))
-keep = np.zeros_like(ink)
-for i in range(1, n + 1):
-    comp = lab == i
-    area = comp.sum()
-    if area < 40 * up * up: continue
-    if a.clip or (comp & inner).sum() / area >= 0.7: keep |= comp
-ink = keep
-if not ink.any():
-    raise SystemExit(f"{a.id or a.char}: no ink kept in box {a.box}; if the letter is joined to a neighbour, try --clip")
-
-def stroke_ratio(mask):
+def stroke_ratio(mask, cap=None):
     ys, xs = np.nonzero(mask)
-    cap = ys.max() - ys.min() + 1
+    cap = cap or ys.max() - ys.min() + 1
     per = (mask ^ ndimage.binary_erosion(mask)).sum()
     return (2 * mask.sum() / max(per, 1)) / cap, cap
 
-ratio, cap = stroke_ratio(ink)
-before = ratio
-if a.weight:
+def match(ink, cap=None):
+    """Grow or shrink ink toward --weight; returns it and the steps taken
+    (positive grows)."""
+    steps, start = 0, ink.sum()
     for _ in range(60):
-        ratio, cap = stroke_ratio(ink)
-        if abs(ratio - a.weight) * cap < 0.75: break
+        ratio, c = stroke_ratio(ink, cap)
+        if abs(ratio - a.weight) * c < 0.75: break
         nxt = ndimage.binary_dilation(ink) if ratio < a.weight else ndimage.binary_erosion(ink)
-        if nxt.sum() < 0.35 * keep.sum(): break  # never erode a letter away
+        if nxt.sum() < 0.35 * start: break  # never erode a letter away
+        steps += 1 if ratio < a.weight else -1
         ink = nxt
-ratio, cap = stroke_ratio(ink)
+    return ink, steps
+
+ink = keep = ink_of(a.box, a.clip)
+if not ink.any():
+    raise SystemExit(f"{a.id or a.char}: no ink kept in box {a.box}; if the letter is joined to a neighbour, try --clip")
+cap_px = a.cap * up if a.cap else None
+before = stroke_ratio(ink, cap_px)[0]
+steps = 0
+if a.weight_ref:
+    _, steps = match(ink_of(a.weight_ref, False), cap_px)
+    for _ in range(abs(steps)):
+        ink = ndimage.binary_dilation(ink) if steps > 0 else ndimage.binary_erosion(ink)
+elif a.weight:
+    ink, steps = match(ink, cap_px)
+ratio, cap = stroke_ratio(ink, cap_px)
 
 ys, xs = np.nonzero(ink)
 top, bottom, left, right = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 ink = ink[top:bottom, left:right]
 # Cap height runs from the ink's top to the baseline; a descender hangs below.
+# A mark (--cap) keeps its place on its line: its top may sit below the cap
+# line, its foot above or below the baseline.
 base = ink.shape[0] if a.baseline is None else (a.baseline - (y0 - a.pad)) * up - top
-scale = 100.0 / base
+scale = 100.0 / (cap_px or base)
 
 # potracer traces False pixels as ink, so hand it the inverse.
-path = potrace.Bitmap(~ink).trace(turdsize=round(12 * up * up), alphamax=1.0, opticurve=True, opttolerance=0.25)
+path = potrace.Bitmap(~ink).trace(turdsize=round(min(12, a.min_area) * up * up), alphamax=1.0, opticurve=True, opttolerance=0.25)
 def pt(p):  # potrace y grows downward like SVG; shift so baseline is y=0
     return f"{p.x * scale:.1f} {(p.y - base) * scale:.1f}"
 d = []
@@ -103,7 +134,9 @@ gid = a.id or a.char
 rec = {"char": a.char, "id": gid, "d": " ".join(d), "advance": round(ink.shape[1] * scale, 1),
        "descent": round(max(0, ink.shape[0] - base) * scale, 1),
        "source": {"page": os.path.basename(a.page), "box": a.box},
-       "weight": {"measured": round(before, 3), "final": round(ratio, 3)}}
+       "weight": {"measured": round(before, 3), "final": round(ratio, 3), "steps": steps}}
+if a.cap:
+    rec["source"]["line"] = {"cap": a.cap, "baseline": a.baseline}
 json.dump(rec, open(os.path.join(a.out, f"{gid}.json"), "w"), indent=1)
 Image.fromarray((~ink * 255).astype("uint8")).save(os.path.join(a.out, f"{gid}.png"))
 print(gid, "advance", rec["advance"], "weight", rec["weight"], "curves", len(path))

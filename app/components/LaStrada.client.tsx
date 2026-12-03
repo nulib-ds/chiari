@@ -1028,7 +1028,6 @@ export default function LaStrada({
   const tipDrawing = useRef<SVGSVGElement>(null);
   const tipPath = useRef<SVGPathElement>(null);
   const tipDots = useRef<SVGPathElement>(null);
-  const tipStart = useRef<SVGPathElement>(null);
   const tipWarp = useRef<SVGFEDisplacementMapElement>(null);
   // Where the tip's box is cut off: at the top of the seek bar's black, under which the
   // tip itself goes as the sheet scrolls.
@@ -1890,14 +1889,6 @@ export default function LaStrada({
       const hand = seeded("La strada, the tip");
       const d = marker(roughBox(r.left - out, r.top - out, r.right + out, r.bottom + out, ink * 0.5, hand), ink * 0.7, hand, true);
       let dots = "";
-      // The Start button's edge, drawn by the same hand in a heavier stroke, in ink.
-      const pressed = pop.querySelector(".fx-strada__tip-start")?.getBoundingClientRect();
-      const go = pressed && local(pressed);
-      const press = seeded("La strada, start");
-      tipStart.current?.setAttribute(
-        "d",
-        go && go.width > 0 ? marker(roughBox(go.left, go.top, go.right, go.bottom, ink * 0.45, press), ink * 1.05, press, true) : "",
-      );
       // The line, from the middle of the action's chapter, as the bar marks it out in
       // blue, to arrive under the middle of its last line as the pink line does, a
       // little under its foot. None while the action is off the sheet (it has no
@@ -2977,7 +2968,6 @@ export default function LaStrada({
           </clipPath>
           <g clipPath="url(#fx-strada-tip-clip)">
             <path ref={tipPath} filter="url(#fx-strada-tip-marker)" />
-            <path ref={tipStart} className="is-start" filter="url(#fx-strada-tip-marker)" />
           </g>
           {/* The dotted line, unfiltered (see the effect that draws it). */}
           <path ref={tipDots} />
@@ -3057,10 +3047,13 @@ export default function LaStrada({
                 >
                   <div className="fx-strada__tip-body">
                     <p>{text.tip}</p>
-                    {/* Start closes the tip, as × does; its edge is drawn by the marker. */}
-                    <button type="button" className="fx-strada__tip-start" onClick={(e) => closeTip(e.detail === 0)}>
-                      {/* Bold as the typewriter rules allow it: a key struck hard (DESIGN.md). */}
-                      <strong>{text.start}</strong>
+                    {/* Start closes the tip, as × does: an ink button, as the bar's are. */}
+                    <button
+                      type="button"
+                      className="fx-strada__button fx-strada__tip-start"
+                      onClick={(e) => closeTip(e.detail === 0)}
+                    >
+                      {text.start}
                     </button>
                   </div>
                   <button

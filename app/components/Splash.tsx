@@ -24,10 +24,10 @@ import {gestureNumber} from "./Mark";
 type Color = "blue" | "green" | "yellow" | "pink" | "black";
 
 const DEFAULT_LEFT_MARKS: {gesture: string; color: Color}[] = [
-  {gesture: "hook", color: "pink"},
-  {gesture: "spiral", color: "yellow"},
-  {gesture: "hatching", color: "blue"},
-  {gesture: "ticks", color: "green"},
+  {gesture: "hook", color: "green"},
+  {gesture: "crosses", color: "blue"},
+  {gesture: "hatching", color: "yellow"},
+  {gesture: "ticks", color: "pink"},
 ];
 
 const DEFAULT_MARKS: {gesture: string; color: Color}[] = [
@@ -36,6 +36,13 @@ const DEFAULT_MARKS: {gesture: string; color: Color}[] = [
   {gesture: "arc", color: "green"},
   {gesture: "taps", color: "yellow"},
 ];
+
+/** Besides the annotation gestures (GESTURES in Mark.tsx), the splash has
+ * "crosses": a bold row of X's struck in marker (paint-crosses.svg, drawn by
+ * paint_circle.py). */
+function markAttrs(gesture: string | number) {
+  return gesture === "crosses" ? {"data-fx-mark": "crosses"} : {"data-fx-ann": gestureNumber(gesture)};
+}
 
 export default function Splash({
   src,
@@ -55,9 +62,9 @@ export default function Splash({
   height?: number;
   /** Words drawn in the left margin instead of strokes, one per line. Letters A–Z only. */
   phrase?: string;
-  /** Strokes in the left margin, top to bottom (when there is no phrase). */
+  /** Strokes in the left margin, top to bottom (when there is no phrase): a gesture's name or number, or "crosses". */
   leftMarks?: {gesture: string | number; color: Color}[];
-  /** Strokes in the right margin, top to bottom. */
+  /** Strokes in the right margin, top to bottom, as for leftMarks. */
   marks?: {gesture: string | number; color: Color}[];
   /** Crop to this shape, width ÷ height (e.g. 0.8 for 4:5). Uncropped when omitted. */
   crop?: number;
@@ -82,7 +89,7 @@ export default function Splash({
               </Hand>
             ))
           : leftMarks.map((m, i) => (
-              <span key={i} className="fx-splash__mark" data-fx-ann={gestureNumber(m.gesture)} data-fx-ann-color={m.color} />
+              <span key={i} className="fx-splash__mark" {...markAttrs(m.gesture)} data-fx-ann-color={m.color} />
             ))}
       </div>
       <span className="fx-splash__frame">
@@ -99,7 +106,7 @@ export default function Splash({
       </span>
       <div className="fx-splash__margin fx-splash__margin--right" aria-hidden="true">
         {marks.map((m, i) => (
-          <span key={i} className="fx-splash__mark" data-fx-ann={gestureNumber(m.gesture)} data-fx-ann-color={m.color} />
+          <span key={i} className="fx-splash__mark" {...markAttrs(m.gesture)} data-fx-ann-color={m.color} />
         ))}
       </div>
       {children ? (
