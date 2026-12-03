@@ -24,4 +24,5 @@ for gid, s in src.items():
     if s.get("cap"): cmd += ["--cap", str(s["cap"])]
     if s.get("weight_ref"): cmd += ["--weight-ref", *map(str, s["weight_ref"])]
     if s.get("min_area"): cmd += ["--min-area", str(s["min_area"])]
+    if s.get("trim_left"): cmd += ["--trim-left", str(s["trim_left"])]
     subprocess.run(cmd, check=True)

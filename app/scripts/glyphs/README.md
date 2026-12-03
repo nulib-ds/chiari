@@ -24,6 +24,10 @@ All 26 uppercase letters live in `glyphs/*.json` (100-unit cap height, baseline 
 book (Italian doesn't use them), so `compose.py` builds them from his traced V, I and U
 strokes; their JSON says `"constructed": true` with the recipe.
 
+B has a second form for inside a word, `B.medial`: the same tracing with its long top bar cut back
+35 units at the left, the end rounded and the letter cropped to it (`trim_left` in `sources.json`), so
+it sits closer to the letter before it without the bar running into it.
+
 The PDF's pp.55–61 are the book's plates VIII–XIV (Lerici, 1969). About's Colophon shows the alphabet beside plate XIII (p.60, where most letters come from): `assets/images/musica-senza-contrappunto-xiii.jpg`, rendered at 400 dpi as above, cropped of the binding and scaled to 1200 px wide.
 
 ## Digits and marks
@@ -48,7 +52,7 @@ python marks.py                 # quotes, hyphen and accented capitals from the 
 python word.py "ART IS EASY" out.svg --paint
 ```
 
-`glyph.py`, which `build.py` calls for each entry, also takes `--cap`, `--weight-ref x0 y0 x1 y1` and `--min-area` for a single mark.
+`glyph.py`, which `build.py` calls for each entry, also takes `--cap`, `--weight-ref x0 y0 x1 y1` and `--min-area` for a single mark, and `--trim-left` (`trim_left`), which cuts back the stroke that reaches furthest left by that many units, rounds its end and crops the letter to it.
 
 To swap a letter:
 1. Find candidates with `segment.py page.png x0 y0 x1 y1 sheet.png`. It numbers each letter in a line and prints its box.
@@ -69,7 +73,7 @@ To swap a letter:
 - **Output:** inline SVG with solid letters and a slightly wet edge, while the real text stays in the heading for screen readers and search.
 - **Other characters:** A–Z, 0–9, the accented capitals and the marks above are drawn; a heading with any other character (such as `&`) is set whole in Courier Prime instead, as any heading, and the build warns.
 - **Long titles:** `wrap` draws each word apart, so the title breaks between words and its lines balance.
-- **Spacing:** words stand `SPACE` (60) apart and letters `tracking` (16 by default), in glyph units; `KERN` closes pairs whose shapes gape (A then B). In a wrapped title, “and” and Italian “e” are drawn at `MINOR_SCALE` (0.72) on the baseline, underlined in black marker.
+- **Spacing:** words stand `SPACE` (60) apart and letters `tracking` (16 by default), in glyph units; `KERN` closes pairs whose shapes gape (A then B). After a letter, a B takes its inside-a-word form (`MEDIAL`); `word.py` follows the same rules. In a wrapped title, “and” and Italian “e” are drawn at `MINOR_SCALE` (0.72) on the baseline, underlined in black marker.
 - **Inside a paragraph:** `as="span"` draws a phrase in line with the type (the home page's opener).
 - **Quotations:** `<Hand as="blockquote" cite="Giuseppe Chiari">Art is easy</Hand>` sets a short drawn quotation with a Courier Prime attribution.
 - **Where it goes:** page and section titles (see DESIGN.md, Titles in his hand), and otherwise sparingly: an occasional short phrase or quotation.

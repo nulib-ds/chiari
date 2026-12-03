@@ -11,15 +11,29 @@
   "from": "VUOTO CAPOVOLTO"
  },
  "B": {
-  "page": "p-058.png",
+  "page": "p-060.png",
   "box": [
-   2318,
-   3212,
-   2424,
-   3294
+   1944,
+   2724,
+   2004,
+   2771
   ],
   "clip": true,
-  "from": "ARMONICA A BOCCA"
+  "min_area": 100,
+  "from": "ABBASSANDO, the first B"
+ },
+ "B.medial": {
+  "page": "p-060.png",
+  "box": [
+   1944,
+   2724,
+   2004,
+   2771
+  ],
+  "clip": true,
+  "min_area": 100,
+  "from": "ABBASSANDO, the first B, its top bar cut back for a B inside a word",
+  "trim_left": 35
  },
  "C": {
   "page": "p-060.png",
