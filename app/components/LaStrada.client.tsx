@@ -1426,7 +1426,7 @@ export default function LaStrada({
     const list = chaptersList.current;
     const to =
       list?.querySelector<HTMLElement>('[aria-current="true"]') ??
-      list?.querySelector<HTMLElement>(".clover-contents-button") ??
+      list?.querySelector<HTMLElement>(".clover-contents-entry") ??
       list?.querySelector<HTMLElement>(".fx-strada__chapters-empty");
     to?.focus({preventScroll: true});
   }, [chaptersOpen]);
@@ -3217,11 +3217,16 @@ export default function LaStrada({
                 {chapterList.map(({piece, start}) => (
                   <li key={piece.id} className="clover-contents-item">
                     <div className="clover-contents-row" data-current={now === piece.id ? "true" : undefined}>
+                      {/* A button that plays from here, drawn as a row of Clover's
+                          contents: since Clover 4.12.7 its row (clover-contents-entry)
+                          is a radio, marked with data-selected; this one stays a
+                          button, so arrowing through the list never plays each. */}
                       <button
                         type="button"
-                        className="clover-contents-button"
+                        className="clover-contents-entry"
                         data-timed="true"
                         data-action={piece.id}
+                        data-selected={now === piece.id ? "true" : undefined}
                         aria-current={now === piece.id ? "true" : undefined}
                         data-highlighted={marked === piece.id ? "true" : undefined}
                         onClick={() => playFrom(piece)}

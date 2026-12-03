@@ -663,6 +663,13 @@ main:has(.fx-strada) ~ .canopy-footer {
   list-style: none;
 }
 
+/* A chapter's button, drawn as Clover's row (.clover-contents-entry), whose grid
+ * leaves a first column for the radio it holds; with none here, the time and the
+ * text take the two columns. */
+.fx-strada__chapters .clover-contents-entry[data-timed="true"] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
 /* A chapter as typed: its lines broken where the typescript breaks them. */
 .fx-strada__chapters .clover-cue-text {
   white-space: pre-line;
