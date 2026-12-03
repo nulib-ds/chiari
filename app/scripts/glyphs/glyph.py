@@ -40,6 +40,9 @@ ap.add_argument("--cap", type=float, default=None,
 ap.add_argument("--weight-ref", nargs=4, type=int, default=None,
                 help="box of a letter on the mark's line: grow the mark as that letter is grown to --weight")
 ap.add_argument("--min-area", type=float, default=40, help="smallest piece of ink kept, in source pixels")
+ap.add_argument("--trim-left", type=float, default=0,
+                help="glyph units cut from the stroke that reaches furthest left, its end rounded; "
+                     "the letter keeps its origin and advance (B.medial)")
 a = ap.parse_args()
 if a.cap and a.baseline is None:
     raise SystemExit("--cap needs --baseline")
@@ -117,6 +120,21 @@ ink = ink[top:bottom, left:right]
 base = ink.shape[0] if a.baseline is None else (a.baseline - (y0 - a.pad)) * up - top
 scale = 100.0 / (cap_px or base)
 
+if a.trim_left:
+    # A form for inside a word: the stroke that reaches furthest left (B's
+    # bar) is cut back and its end rounded like a pen's, a half circle as
+    # tall as the stroke there. Pixels are only cleared, so the letter keeps
+    # its origin and advance and the rest of it stays where it was.
+    cut = round(a.trim_left / scale)
+    ink = ink.copy(); ink[:, :cut] = False
+    rows = np.nonzero(ink[:, cut])[0]
+    yy, xx = np.ogrid[:ink.shape[0], :ink.shape[1]]
+    for run in (np.split(rows, np.nonzero(np.diff(rows) > 1)[0] + 1) if rows.size else []):
+        r = (run[-1] - run[0] + 1) / 2
+        cy, cx = (run[0] + run[-1]) / 2, cut + r
+        end = (xx >= cut) & (xx < cx) & (yy >= run[0]) & (yy <= run[-1])
+        ink[end & ((xx - cx) ** 2 + (yy - cy) ** 2 > r * r)] = False
+
 # potracer traces False pixels as ink, so hand it the inverse.
 path = potrace.Bitmap(~ink).trace(turdsize=round(min(12, a.min_area) * up * up), alphamax=1.0, opticurve=True, opttolerance=0.25)
 def pt(p):  # potrace y grows downward like SVG; shift so baseline is y=0
@@ -137,6 +155,8 @@ rec = {"char": a.char, "id": gid, "d": " ".join(d), "advance": round(ink.shape[1
        "weight": {"measured": round(before, 3), "final": round(ratio, 3), "steps": steps}}
 if a.cap:
     rec["source"]["line"] = {"cap": a.cap, "baseline": a.baseline}
+if a.trim_left:
+    rec["source"]["trim_left"] = a.trim_left
 json.dump(rec, open(os.path.join(a.out, f"{gid}.json"), "w"), indent=1)
 Image.fromarray((~ink * 255).astype("uint8")).save(os.path.join(a.out, f"{gid}.png"))
 print(gid, "advance", rec["advance"], "weight", rec["weight"], "curves", len(path))

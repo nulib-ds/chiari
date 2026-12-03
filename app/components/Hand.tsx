@@ -56,8 +56,12 @@ const STROKE = (() => {
   };
 })();
 // Pair kerning, in glyph units, for pairs whose drawn shapes leave a gap the
-// advances don't: A's right leg slants away from B's left spur.
+// advances don't: A's right leg slants away from B's stem.
 const KERN: Record<string, number> = {AB: -16};
+// Letters drawn another way after a letter, inside a word, by the file they're
+// in: B's long top bar is shortened at the left, so it doesn't run into the
+// letter before it. A B that starts a word keeps the whole bar.
+const MEDIAL: Record<string, string> = {B: "B.medial"};
 // Characters drawn from a glyph with a name, by the file they're in. Curly and
 // straight quotation marks, and primes, are all his one mark.
 const NAMED: Record<string, string> = {
@@ -83,13 +87,19 @@ function paintStroke(color: string) {
 }
 
 let cache: Record<string, Glyph | null> = {};
-function glyph(ch: string): Glyph | null {
-  if (!(ch in cache)) {
-    const name = /^[A-Z0-9]$/.test(ch) ? ch : NAMED[ch];
-    const file = name ? path.join(GLYPH_DIR, `${name}.json`) : "";
-    cache[ch] = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+function load(name: string): Glyph | null {
+  if (!(name in cache)) {
+    const file = path.join(GLYPH_DIR, `${name}.json`);
+    cache[name] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
   }
-  return cache[ch];
+  return cache[name];
+}
+// A character's glyph, or null if the hand has none. `after` is the character
+// before it in the word: after a letter, a letter in MEDIAL takes that form.
+function glyph(ch: string, after = ""): Glyph | null {
+  const name = /^[A-Z0-9]$/.test(ch) ? ch : NAMED[ch];
+  if (!name) return null;
+  return (MEDIAL[name] && /\p{L}/u.test(after) && load(MEDIAL[name])) || load(name);
 }
 
 // The words of the children; a <LocaleString> gives its words in the page's
@@ -189,12 +199,13 @@ export default function Hand({
     for (const raw of word) {
       const ch = raw.toUpperCase();
       x += KERN[prev + ch] || 0;
+      const before = prev;
       prev = ch;
       if (ch === " ") {
         x += SPACE;
         continue;
       }
-      const g = glyph(ch)!;
+      const g = glyph(ch, before)!;
       parts.push(<path key={parts.length} transform={`translate(${x.toFixed(1)} 0)`} d={g.d} />);
       ascent = Math.max(ascent, g.ascent || 0);
       descent = Math.max(descent, g.descent || 0);

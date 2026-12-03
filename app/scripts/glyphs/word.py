@@ -18,14 +18,18 @@ ap.add_argument("--stroke", type=float, default=5)
 a = ap.parse_args()
 
 KERN = {"AB": -16}  # as in Hand.tsx
+MEDIAL = {"B": "B.medial"}  # as in Hand.tsx: B after a letter, its bar shortened
 
 x, parts, descent, prev = 0.0, [], 0.0, ""
 for ch in a.word:
     x += KERN.get(prev + ch.upper(), 0)
-    prev = ch.upper()
+    before, prev = prev, ch.upper()
     if ch == " ":
         x += 60; continue  # SPACE in Hand.tsx
-    path = os.path.join(a.glyphs, f"{ch.upper()}.json")
+    name = ch.upper()
+    if name in MEDIAL and before.isalpha() and os.path.exists(os.path.join(a.glyphs, f"{MEDIAL[name]}.json")):
+        name = MEDIAL[name]
+    path = os.path.join(a.glyphs, f"{name}.json")
     if not os.path.exists(path):
         raise SystemExit(f"no glyph for {ch!r}; trace it into {a.glyphs}")
     g = json.load(open(path))
