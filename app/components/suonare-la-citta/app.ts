@@ -26,6 +26,7 @@ export interface InitializePixiAppOptions {
   backgroundImageUrl: string;
   isDisposed: () => boolean;
   controllerRef: PixiAppControllerRef;
+  lang: string;
 }
 
 /**
@@ -35,11 +36,11 @@ export interface InitializePixiAppOptions {
  * setup are handled by the caller (see mount-application.ts).
  */
 export async function initializePixiApp(options: InitializePixiAppOptions): Promise<void> {
-  const { container, getMode, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef } = options;
+  const { container, getMode, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang } = options;
   const { Assets, Application, BlurFilter, Graphics, Rectangle, Sprite, Text } = await import('pixi.js');
 
   const app = new Application();
-  await app.init({ background: '#fbfbf900', resizeTo: container });
+  await app.init({ background: '#fbfbf9', backgroundAlpha: 0, resizeTo: container });
 
   if (isDisposed()) {
     app.destroy(true, { children: true });
@@ -62,7 +63,7 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   const pixiClasses: PixiClasses = { Graphics, BlurFilter, Text, Rectangle, Sprite };
   const hoverLabel = createHoverLabel(app, pixiClasses);
   const dragController = createDragController(app, getMode, (target) => hoverLabel.repositionIfHovering(target));
-  const sonicObjectManager = createSonicObjectManager(app, pixiClasses, audio, dragController, hoverLabel);
+  const sonicObjectManager = createSonicObjectManager(app, pixiClasses, audio, dragController, hoverLabel, lang);
 
   function onStagePointerDown(event: FederatedPointerEvent): void {
     if (getMode() === 'move') return;
@@ -190,6 +191,7 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
 
   function registerName(target: Graphics, name: string): void {
     names.set(target, name);
+    console.log(`register name '${name}' for target ${target.toString()}`);
   }
 
   function onHoverStart(this: Graphics): void {
@@ -224,12 +226,13 @@ function createSonicObjectManager(
   audio: AudioManager,
   dragController: ReturnType<typeof createDragController>,
   hoverLabel: ReturnType<typeof createHoverLabel>,
+  lang: string,
 ) {
   const graphicsMap = new Set<Graphics>();
 
   function instantiate(x: number, y: number, sonicObject: VirtualSonicObject): void {
     console.log(`Instantancing...`);
-    const { name, audioPath, svgContext, color } = sonicObject;
+    const { audioPath, svgContext, color, label_en, label_it } = sonicObject;
     console.log(`Instantiating ${audioPath} at ${x}, ${y} (${color}).`);
     const objInstance = new Graphics();
     colorizeMark(objInstance, svgContext, color);
@@ -243,7 +246,16 @@ function createSonicObjectManager(
     objInstance.cursor = 'pointer';
     objInstance.hitArea = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
     objInstance.filters = [hoverLabel.defaultBlur];
-    hoverLabel.registerName(objInstance, name);
+    // Use correct label depending on language.
+    if (lang === 'it') {
+      hoverLabel.registerName(objInstance, label_it);
+    } else if (lang === 'en') {
+      hoverLabel.registerName(objInstance, label_en);
+    } else {
+      // Debugging helper; if lang isn't it or en, show the name instead.
+      console.warn(`No label for ${lang} - showing ${sonicObject.name} instead.`);
+      hoverLabel.registerName(objInstance, sonicObject.name);
+    }
 
     graphicsMap.add(objInstance);
     objInstance.on('pointerdown', dragController.onDragStart, objInstance);

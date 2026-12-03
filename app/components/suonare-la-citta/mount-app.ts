@@ -49,7 +49,7 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
     // and resolve each sonic object's audio file path.
     try {
       sonicObjectArray.forEach(async (sonicObject) => {
-        const { svg, audioFile, color } = sonicObject;
+        const { svg, audioFile, color, label_en, label_it } = sonicObject;
         const svgPath = withBasePath(`${marksPath}annotate-${svg}.svg`);
         const svgContext = await loadSafeSvgGraphicsContext(svgPath);
         const audioPath = withBasePath(`${audioFilesPath}${audioFile}.mp3`);
@@ -58,16 +58,18 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
           audioPath,
           svgContext,
           color: colorMap[color],
+          label_en,
+          label_it,
         });
       });
-      console.log('sonicObjects:', sonicObjects);
+      console.log(`Loaded ${sonicObjectArray.length} sonic objects.`);
     } catch (error) {
       console.error('Unable to load SVG marks:', error);
       return;
     }
 
     if (disposed) return;
-
+    const lang = container.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang;
     // Init PixiApp
     await initializePixiApp({
       container,
@@ -77,7 +79,9 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
       backgroundImageUrl,
       isDisposed: () => disposed,
       controllerRef, // Pass dipose reference.
+      lang,
     });
+    console.log(`Initialized pixi with lang=${lang}`);
   })().catch((error) => {
     console.error('Unable to initialize SuonareLaCitta:', error);
   });

@@ -7,4 +7,6 @@ export type VirtualSonicObject = {
   audioPath: string;
   svgContext: GraphicsContext;
   color: number;
+  label_en: string;
+  label_it: string;
 };
