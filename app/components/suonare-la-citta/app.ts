@@ -91,7 +91,7 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   const backgroundTexture = await Assets.load(backgroundImageUrl);
   if (isDisposed()) return;
 
-  backgroundFitter = createBackgroundFitter(app, container, pixiClasses, backgroundTexture);
+  backgroundFitter = createBackgroundFitter(app, container, pixiClasses, backgroundTexture, sonicObjectManager.objects);
   backgroundFitter.update();
 
   if (isDisposed()) return;
@@ -286,7 +286,7 @@ function createSonicObjectManager(
     closest.destroy();
   }
 
-  return { instantiate, eraseClosestTo };
+  return { instantiate, eraseClosestTo, objects: graphicsMap as ReadonlySet<Graphics> };
 }
 
 type BackgroundFitter = ReturnType<typeof createBackgroundFitter>;
@@ -296,6 +296,7 @@ function createBackgroundFitter(
   container: HTMLElement,
   { Sprite, Text }: Pick<PixiClasses, 'Sprite' | 'Text'>,
   backgroundTexture: Texture,
+  sonicObjects: Iterable<Graphics>,
 ) {
   const backgroundSprite = new Sprite(backgroundTexture);
   backgroundSprite.anchor.set(0.5);
@@ -324,36 +325,62 @@ function createBackgroundFitter(
   let backgroundScreenWidth = -1;
   let backgroundScreenHeight = -1;
   let resizeObserver: ResizeObserver | null = null;
+  // Track abs scale/pos to calculate new relative scale/pos
+  let prevScale: number | null = null;
+  let prevX = 0;
+  let prevY = 0;
+
+  const backgroundMargin = 48;
+  // The <section> host; its height follows the image's aspect ratio.
+  const host = container.parentElement as HTMLElement;
+  let lastFitWidth = -1;
+
+  function fitHeightToBackground(): void {
+    const width = container.clientWidth;
+    if (width === 0 || width === lastFitWidth) return;
+    lastFitWidth = width;
+
+    const scale = (width - backgroundMargin * 2) / backgroundTexture.width;
+    host.style.height = `${Math.round(backgroundTexture.height * scale + backgroundMargin * 2)}px`;
+    app.resize(); // have Pixi re-read the container size now
+  }
 
   function update(): void {
+    if (!resizeObserver) {
+      // Set up once (previously a new observer was created on every size change).
+      resizeObserver = new ResizeObserver(fitHeightToBackground);
+      resizeObserver.observe(container);
+    }
+    if (app.screen.width === backgroundScreenWidth && app.screen.height === backgroundScreenHeight) return;
+
+    fitHeightToBackground();
+    // Read the size after fitting, since app.resize() may have changed it.
     const { width, height } = app.screen;
-    if (width === backgroundScreenWidth && height === backgroundScreenHeight) return;
     console.log(`Updating Background Image to ${width}x${height}`);
 
-    const backgroundMargin = 48;
-    // Make the app's height follow the image's aspect ratio, keeping the width as it is.
-    const host = container.parentElement as HTMLElement; // the <section>
-    let lastFitWidth = -1;
-    function fitHeightToBackground(): void {
-      const width = container.clientWidth;
-      if (width === 0 || width === lastFitWidth) return;
-      lastFitWidth = width;
-
-      const scale = (width - backgroundMargin * 2) / backgroundTexture.width;
-      host.style.height = `${Math.round(backgroundTexture.height * scale + backgroundMargin * 2)}px`;
-      app.resize(); // have Pixi re-read the container size now
-    }
-    fitHeightToBackground();
-
-    resizeObserver = new ResizeObserver(fitHeightToBackground);
-    resizeObserver.observe(container);
     // "Contain" scaling inside the margin: the whole image is visible, aspect ratio preserved.
     const availableWidth = Math.max(0, width - backgroundMargin * 2);
     const availableHeight = Math.max(0, height - backgroundMargin * 2);
-    console.log(backgroundTexture);
-    console.log(`backgroundTexture: ${backgroundTexture.width}x${backgroundTexture.height}, available ${availableWidth}x${availableHeight}`);
-    backgroundSprite.scale.set(Math.min(availableWidth / backgroundTexture.width, availableHeight / backgroundTexture.height));
-    backgroundSprite.position.set(width / 2, height / 2);
+    const newScale = Math.min(availableWidth / backgroundTexture.width, availableHeight / backgroundTexture.height);
+    const newX = width / 2;
+    const newY = height / 2;
+
+    // Maintain sonic object relative pos and scale.
+    if (prevScale !== null && prevScale > 0 && newScale > 0) {
+      const ratio = newScale / prevScale;
+      for (const obj of sonicObjects) {
+        obj.position.set((obj.x - prevX) * ratio + newX, (obj.y - prevY) * ratio + newY);
+        obj.scale.set(obj.scale.x * ratio, obj.scale.y * ratio);
+      }
+    }
+    if (newScale > 0) {
+      prevScale = newScale;
+      prevX = newX;
+      prevY = newY;
+    }
+
+    backgroundSprite.scale.set(newScale);
+    backgroundSprite.position.set(newX, newY);
     // Reposition Labels
     volumeLabel.position.set(backgroundMargin / 2, height / 2);
     pitchLabel.position.set(width / 2, height - backgroundMargin / 2);
