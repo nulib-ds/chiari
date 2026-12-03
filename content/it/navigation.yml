@@ -1,13 +1,13 @@
 navigation:
-  - href: /it/about
+  - href: /it/chi-siamo
     label: Chi Siamo
-  - href: /it/watch
+  - href: /it/guardare
     label: Guardare
-  - href: /it/play
+  - href: /it/giocare
     label: Giocare
-  - href: /it/write
+  - href: /it/scrivere
     label: Scrivere
-  - href: /it/collaborate
+  - href: /it/collaborazioni
     label: Collaborazioni
-  - href: /it/search
+  - href: /it/cerca
     label: Opere

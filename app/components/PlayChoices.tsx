@@ -35,7 +35,7 @@ const CHOICES = {
     {
       ...LA_STRADA,
       alt: "La pagina di La Strada: i pulsanti Originale, Svuota e Mescola sopra il dattiloscritto di Chiari del 1964, le sue righe battute a macchina sparse lungo il foglio ingiallito.",
-      href: "/it/play/la-strada",
+      href: "/it/giocare/la-strada",
       label: "Gioca con La Strada",
       text: "Togli le azioni dal dattiloscritto di Chiari del 1964 e rimettile in un ordine tutto tuo, poi ascoltalo eseguito.",
     },

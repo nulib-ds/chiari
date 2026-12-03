@@ -1,6 +1,8 @@
 routes:
-  search: /it/search
-  works: /it/works
+  # The Italian works and search pages' folders, as SLUGS.it in content/_app.mdx
+  # names them (works → opere, search → cerca); keep the two the same.
+  search: /it/cerca
+  works: /it/opere
 common:
   actions:
     open: "Apri"
