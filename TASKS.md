@@ -63,14 +63,10 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 - [ ] Instructions Text
 - [ ] Flavor summary Text
 #### Buttons
-- [x] Move the Pencil and Move buttons above the photo, as La Strada has its buttons above the sheet.
-- [x] Make buttons look like La Strada's Original and Variation buttons: rounded, outlined in black, with a word on each, and the one in use filled in black.
 - [ ] Add a Share button to that row of buttons above the photo, next to Pencil and Move, as La Strada does.
 - [ ] Share should copy a link that opens the soundscape just as the visitor left it, with every annotation in its place.
-- [x] Add "Pause" button.
 ####  Size and annotations
-- [x] Let the photo area fill the window from edge to edge, as La Strada's sheet does.
-- [x] Keep each annotation in its place on the photo when the window changes size. Now they stay put as the photo shrinks, and some end up off it.
+- [ ] Have annotation size remain constant relative to background image size.
 #### Annotations interaction
 - [ ] When someone hovers over or selects an annotation, show its name in white on a black box, so it's easy to read anywhere on the photo and meets accessibility guidelines.
 - [x] With the black box, we no longer need to blur the annotation.

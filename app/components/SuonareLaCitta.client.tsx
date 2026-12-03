@@ -23,6 +23,8 @@ export default function SuonareLaCitta() {
     appRef.current?.setPaused(next);
   }
 
+  // Construct toolbar
+
   return (
     <section
     style={{
@@ -34,6 +36,7 @@ export default function SuonareLaCitta() {
     }}>
       {/* Nerd Fonts official webfont stylesheet, for browsers without local fonts. */}
       <link rel="stylesheet" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+      {/* Main app container. */}
       <div ref={containerRef} style={{
         position: 'absolute',
         width: '100vw',
@@ -42,7 +45,7 @@ export default function SuonareLaCitta() {
       }}
       />
 
-      {/* Position is relative to the app container, not the Pixi scene. */}
+      {/* Toolbar */}
       <div
         role="toolbar"
         className="fx-strada__tools"
@@ -55,6 +58,7 @@ export default function SuonareLaCitta() {
           boxSizing: 'border-box',
         }}
       >
+        {/* Three buttons, each inside its own fx-strada__compare div */}
         <div className="fx-strada__compare" role="group" style={{ justifySelf:'start'}}>
           <button
           type="button"
@@ -89,7 +93,9 @@ export default function SuonareLaCitta() {
           <i className="nf nf-oct-share" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Share
           </button>
         </div>
+        {/* End three buttons */}
       </div>
+      {/* End toolbar */}
     </section>
   );
 }
