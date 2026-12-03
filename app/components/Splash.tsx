@@ -33,7 +33,7 @@ const DEFAULT_LEFT_MARKS: {gesture: string; color: Color}[] = [
 const DEFAULT_MARKS: {gesture: string; color: Color}[] = [
   {gesture: "arc", color: "blue"},
   {gesture: "wave", color: "pink"},
-  {gesture: "arc", color: "green"},
+  {gesture: "brush-swipes", color: "green"},
   {gesture: "taps", color: "yellow"},
 ];
 
