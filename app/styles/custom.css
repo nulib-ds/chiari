@@ -2949,6 +2949,19 @@ main .fx-citation p {
   margin: 0;
 }
 
+/* About's colophon: Chiari's alphabet, A–Z in two rows, as the lookbook
+ * showed it, beside a plate of the book it was traced from (<Beside>). One
+ * picture to a screen reader (role="img", named in the page's language). */
+main .fx-alphabet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+main .fx-alphabet .fx-hand {
+  margin: 0;
+}
+
 /* -------------------------------------------------------------------------
  * Ink buttons (InkButton.tsx): links set like La Strada's Start, a slab of
  * ink with a drawn edge, the words in paper white. The slab is an SVG
