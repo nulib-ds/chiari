@@ -11,15 +11,16 @@
   "from": "VUOTO CAPOVOLTO"
  },
  "B": {
-  "page": "p-058.png",
+  "page": "p-060.png",
   "box": [
-   2318,
-   3212,
-   2424,
-   3294
+   1944,
+   2724,
+   2004,
+   2771
   ],
   "clip": true,
-  "from": "ARMONICA A BOCCA"
+  "min_area": 100,
+  "from": "ABBASSANDO, the first B"
  },
  "C": {
   "page": "p-060.png",
