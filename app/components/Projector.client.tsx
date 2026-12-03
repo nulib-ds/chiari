@@ -29,10 +29,13 @@ import type {Pt, Rand} from "./roughLines";
  *
  * <Projector
  *   cartridges={[
- *     {manifest: "https://…/manifest.json", work: "Per Arco", by: "Charlotte Moorman", date: "1983", href: "/works/per-arco-performance-1.html"},
+ *     {manifest: "https://…/manifest.json", work: "Per Arco", by: "Charlotte Moorman", date: "1983"},
  *   ]}
  *   labels={{items: "Items to view", play: "Play", eject: "Eject"}}
  * />
+ *
+ * MDX's <Projector> is Projector.tsx, which finds each film's work page from
+ * its Manifest at build time, then hands the films to this one.
  */
 
 export type Cartridge = {
@@ -43,7 +46,8 @@ export type Cartridge = {
   /** Who performs it, or made it. */
   by?: string;
   date?: string;
-  /** Its work page, root-relative (the base path is added). */
+  /** Its work page, root-relative (the base path is added); Projector.tsx
+   * finds it from the Manifest when it is left out. */
   href?: string;
 };
 

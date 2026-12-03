@@ -11,6 +11,7 @@ export const components = {
   FeaturedWork: './FeaturedWork.tsx',
   Plate: './Plate.tsx',
   Work: './Work.tsx',
+  WorkLink: './WorkLink.tsx',
   Splash: './Splash.tsx',
   Beside: './Beside.tsx',
   Figure: './Figure.tsx',
@@ -28,6 +29,9 @@ export const components = {
   RelatedItemsLinks: './RelatedItemsLinks.tsx',
   Partners: './Partners.tsx',
   PlayChoices: './PlayChoices.tsx',
+  // The Watch page's projector: finds each film's work page, then hands the
+  // films to ProjectorClient, below, which draws it in the browser.
+  Projector: './Projector.tsx',
   // `# Title` in MDX: the title, then the page's byline.
   h1: './Heading.tsx',
 };
@@ -41,5 +45,5 @@ export const clientComponents = {
   LaStrada: './LaStrada.client.tsx',
   LaStradaDebug: './LaStradaDebug.client.tsx',
   SuonareLaCitta: './SuonareLaCitta.client.tsx',
-  Projector: './Projector.client.tsx',
+  ProjectorClient: './Projector.client.tsx',
 };
