@@ -2,24 +2,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { mountApplication } from './suonare-la-citta/mount-app';
 import type { ToolMode } from './suonare-la-citta/types';
 
-/**
- * The tools' words, in English. A page in another language passes its own
- * through `labels` (see content/it/play/suonare-la-citta/index.mdx). Each
- * button is named by the word it shows, so its name matches what is seen
- * (WCAG 2.5.3); the title says what the tool does.
- */
-const LABELS = {
-  toolbar: 'Sonic object tools',
-  move: 'Move',
-  moveTitle: 'Move: drag sonic annotations around the canvas',
-  add: 'Add',
-  addTitle: 'Add: click the canvas to add a sonic annotation',
-  remove: 'Delete',
-  removeTitle: 'Delete: click within 10 pixels of a sonic annotation to remove it',
+const toolButtonStyle: React.CSSProperties = {
+  display: 'grid',
+  placeItems: 'center',
+  width: 44,
+  height: 44,
+  padding: 0,
+  borderRadius: 8,
+  border: '1px solid rgba(0, 0, 0, 0.2)',
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+  cursor: 'pointer',
+  touchAction: 'manipulation',
 };
 
-export default function SuonareLaCitta({ labels }: { labels?: Partial<typeof LABELS> } = {}) {
-  const text = { ...LABELS, ...(labels || {}) };
+export default function SuonareLaCitta() {
   const containerRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<ToolMode>('move');
   const [mode, setMode] = useState<ToolMode>('move');
@@ -53,35 +49,38 @@ export default function SuonareLaCitta({ labels }: { labels?: Partial<typeof LAB
       <div
         role="toolbar"
         className="fx-strada__tools"
-        aria-label={text.toolbar}
+        aria-label="Sonic object tools"
       >
         <div className="fx-strada__compare" role="group">
           <button
           type="button"
           className="fx-strada__segment"
+          aria-label="Move tool"
           aria-pressed={mode === 'move'}
-          title={text.moveTitle}
+          title="Move: drag sonic annotations around the canvas"
           onClick={() => selectMode('move')}
           >
-          <i className="nf nf-cod-move" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {text.move}
+          <i className="nf nf-cod-move" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Move
           </button>
           <button
             type="button"
             className="fx-strada__segment"
+            aria-label="Pencil tool"
             aria-pressed={mode === 'pencil'}
-            title={text.addTitle}
+            title="Pencil: click the canvas to add a sonic annotation"
             onClick={() => selectMode('pencil')}
           >
-          <i className="nf nf-fa-pencil" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {text.add}
+          <i className="nf nf-fa-pencil" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Add
           </button>
           <button
             type="button"
             className="fx-strada__segment"
+            aria-label="Eraser tool"
             aria-pressed={mode === 'eraser'}
-            title={text.removeTitle}
+            title="Eraser: click within 10 pixels of a sonic annotation to remove it"
             onClick={() => selectMode('eraser')}
           >
-          <i className="nf nf-fa-eraser" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {text.remove}
+          <i className="nf nf-fa-eraser" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Delete
           </button>
         </div>
       </div>

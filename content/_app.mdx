@@ -340,7 +340,12 @@ export function Head() {
   );
 }
 
-export const HEADER_TAGLINE = "Giuseppe Chiari at 100";
+export const HEADER_TAGLINE = {
+  // The typed line under the drawn title, by language. It also names the
+  // phone's menu and search dialogs.
+  en: "Giuseppe Chiari at 100",
+  it: "Giuseppe Chiari a 100 anni",
+};
 
 export const SECONDARY_SECTIONS =
   // Sections that sit in the quiet secondary menu beside search instead of
@@ -438,10 +443,12 @@ export function ChiariHeader() {
   }));
   const isSecondary = (link) => SECONDARY_SECTIONS.includes(navSection(link.href));
   const secondary = links.filter(isSecondary);
-  // The brand leads to the home page in the page's language: / or /it/.
+  // The brand leads to the home page in the page's language (/ or /it/), and
+  // its tagline is in that language.
   const locales = (site.languageToggle && site.languageToggle.locales) || [];
   const pageLocale = locales.find((l) => !l.default && l.lang === page.locale);
   const home = withBasePath(pageLocale ? `/${pageLocale.lang}/` : "/");
+  const tagline = HEADER_TAGLINE[page.locale] || HEADER_TAGLINE.en;
   // Each main label is drawn in Chiari's hand at the language toggle's size
   // (falling back to type if <Hand> is unavailable); Canopy renders the label
   // as given inside its link. The head script gives each a random annotation
@@ -465,7 +472,7 @@ export function ChiariHeader() {
           It names the button, its submit and the phone's search sheet. */}
       <CanopyHeader
         brandHref={home}
-        title={HEADER_TAGLINE}
+        title={tagline}
         navigation={main}
         searchLabel={siteString(site, "common.actions.search")}
         searchPlaceholder=""

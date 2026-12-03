@@ -754,9 +754,10 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
  * first one on page 1 of the "Art is Easy" text pieces; Italian pages show
  * L'ARTE È FACILE from the "Art is Easy" bag, set on one line. Both are built
  * by app/scripts/glyphs/masthead.py (assets/images/glyphs/art-is-easy.svg,
- * l-arte-e-facile.svg). The tagline "Giuseppe Chiari at 100" stays live text
- * below. The image is generated content with alt text, so the link reads
- * "Art is easy, Giuseppe Chiari at 100".
+ * l-arte-e-facile.svg). The tagline stays live text below: "Giuseppe Chiari
+ * at 100", or "Giuseppe Chiari a 100 anni" on Italian pages (HEADER_TAGLINE
+ * in _app.mdx). The image is generated content with alt text, so the link
+ * reads "Art is easy, Giuseppe Chiari at 100".
  *
  * The two SVGs share a cap height, baseline and viewBox height, and the
  * Italian is spaced like the English, so at one CSS height (--fx-mast-h)
