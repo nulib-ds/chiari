@@ -1,24 +1,75 @@
 ---
 title: Chi Siamo
-description: Segnaposto — sostituire con una breve descrizione del progetto Chiari.
+description: "Art is Easy. Giuseppe Chiari at 100: chi ha realizzato la mostra, il programma del centenario e come è stato realizzato il sito."
 ---
 
 <h1 className="sr-only">Chi Siamo</h1>
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+*Art is Easy. Giuseppe Chiari at 100* è una mostra online partecipativa promossa e organizzata da ICONE – Centro europeo di ricerca sulla storia e teoria dell’immagine dell’Università Vita-Salute San Raffaele di Milano, in collaborazione con la Northwestern University e le Northwestern University Libraries (Charles Deering McCormick Library of Special Collections and University Archives, e Digital Collections). Celebra il centenario della nascita del compositore e artista Fluxus Giuseppe Chiari (Firenze, 1926–2007).
 
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+<Partners />
 
-## The Project
+<Plate src="/images/chiari-0.jpeg" alt="Fotografia in bianco e nero di Giuseppe Chiari a un pianoforte a coda, sorridente, il capo chino sulla tastiera, mentre intorno a lui il pubblico sta in piedi e seduto." width={1388} height={926} />
 
-Curabitur pretium tincidunt lacus. Nulla gravida orci a odio, et tempus feugiat. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida.
+La mostra nasce da un progetto di ricerca che ha messo in relazione archivi, studiosi e istituzioni sulle due sponde dell’Atlantico. Alla Northwestern, il Charlotte Moorman Archive della McCormick Library e il John Cage Notations Project della sua Music Collection conservano un corpus ricco e in gran parte inesplorato di materiali di Chiari: partiture, lettere e documenti dei suoi scambi con la rete internazionale di Fluxus. Questi materiali rivelano come un compositore fiorentino abbia preso parte a una delle conversazioni artistiche più transnazionali del Novecento.
 
-- Lorem ipsum dolor sit amet
-- Consectetur adipiscing elit
-- Sed do eiusmod tempor incididunt
+## Il centenario, 2026
 
-> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae eros eget tellus tristique bibendum.
+Le celebrazioni del centenario sono cominciate alla Northwestern, aprendo il programma dell’anniversario negli Stati Uniti e in Italia. Sono proseguite in Italia, e con altre iniziative in Europa, prima di tornare a Evanston.
 
-## Credits
+<dl className="fx-program">
+  <dt>26 febbraio</dt>
+  <dd>Northwestern University, Evanston<br />Seminario: <cite lang="en">Giuseppe Chiari in context: Intermedia practices and original findings in Northwestern’s Archives</cite></dd>
+  <dt>29 maggio – 27 settembre</dt>
+  <dd>MAMbo, Bologna<br />Retrospettiva: <cite>Giuseppe Chiari 1926–2026. Partitura per un museo</cite></dd>
+  <dt>24 settembre</dt>
+  <dd>Fondazione Mudima, Milano<br />Seminario internazionale: <cite>Giuseppe Chiari: una prospettiva internazionale</cite></dd>
+  <dt>25 settembre – 20 novembre</dt>
+  <dd>Galleria Il Ponte, Firenze<br />Mostra: <cite>Giuseppe Chiari. Tra suono, segno e colore</cite></dd>
+  <dt>8 dicembre</dt>
+  <dd>Evanston<br />Concerto: <cite lang="en">Art is Easy: Giuseppe Chiari at 100</cite></dd>
+  <dt>9 dicembre</dt>
+  <dd>Evanston<br />Simposio interdisciplinare: <cite lang="en">Art is Easy: Giuseppe Chiari at 100</cite></dd>
+</dl>
 
-Phasellus ultrices nulla quis nibh. Quisque a lectus. Donec consectetuer ligula vulputate sem tristique cursus. Nam nulla quam, gravida non, commodo a, sodales sit amet, nisi. [Placeholder link](/).
+Al centro di questa mostra c’è un’idea semplice: le partiture di Chiari non sono documenti da conservare dietro una teca, ma inviti ad agire. Come molte opere Fluxus, sono istruzioni aperte, spesso giocose, che chiunque può eseguire, a prescindere dalla formazione musicale.
+
+Qui ricerca d’archivio e riattivazione procedono insieme: i materiali vengono studiati e contestualizzati, poi riportati in vita con nuove esecuzioni e, nella sezione [Giocare](/it/play), con la partecipazione dei visitatori, invitati a sperimentare in prima persona con le partiture.
+
+<h2 id="come-e-stato-realizzato-questo-sito">Come è stato realizzato questo sito</h2>
+
+La mostra è un sito web statico realizzato con [Canopy IIIF](https://nulib-ds.github.io/canopy/), uno strumento open source delle Northwestern University Libraries che costruisce un sito a partire da collezioni descritte con [IIIF](https://iiif.io/), l’International Image Interoperability Framework. Le opere provengono dalle Digital Collections delle Libraries. Le loro immagini sono servite da Understory, il servizio di immagini IIIF delle Libraries, e mostrate, come i film della pagina Guardare, in [Clover IIIF](https://clover.iiif.library.northwestern.edu/), il visualizzatore delle Libraries.
+
+Le due partiture della pagina Giocare sono state rese suonabili per la mostra. In *La Strada*, ogni azione battuta a macchina sul foglio di Chiari è ritagliata dalla scansione delle Libraries, così da poterla spostare, ed è eseguita da una registrazione o annunciata; l’ordine che il visitatore dà alle azioni diventa un manifesto IIIF a sé, che Clover suona. In *Suonare la città*, i suoni di una città sono posati su una fotografia di Firenze come segni di pennarello, disegnati con [PixiJS](https://pixijs.com/), e mixati con [Tone.js](https://tonejs.github.io/) mentre vengono spostati.
+
+Le scritte a mano sono quelle di Chiari, ricalcate dalle sue partiture e dai suoi testi nelle collezioni delle Libraries, e il carattere tipografico è [Courier Prime](https://fonts.google.com/specimen/Courier+Prime), un carattere da macchina da scrivere. I saggi sono firmati dai loro autori; le traduzioni inglesi degli scritti di Chiari nella pagina Scrivere sono di Tanya Landau. Il codice del sito è open source, [su GitHub](https://github.com/nulib-ds/chiari).
+
+<h2 id="crediti-e-ringraziamenti">Crediti e ringraziamenti</h2>
+
+<div className="fx-credits">
+<section>
+
+### Gruppo curatoriale e di ricerca
+
+Prof. Ryan Dohoney, Department of Musicology, Bienen School of Music, Northwestern University  
+Prof. Francesca Pola, Università Vita-Salute San Raffaele / ICONE  
+Elena Colzi, PhD candidate, Università degli Studi di Roma Tor Vergata / ICONE  
+Devin Kaveler, PhD candidate, Northwestern University  
+Tanya Landau, PhD candidate, Northwestern University
+
+</section>
+
+<section>
+
+### Progettazione e sviluppo digitale
+
+Basia Kapolka, Northwestern University Libraries  
+Mat Jordan, Northwestern University Libraries  
+Theo Molina Wong, sviluppo software (freelance)
+
+</section>
+</div>
+
+### Ringraziamenti
+
+La Charles Deering McCormick Library of Special Collections and University Archives e le Digital Collections delle Northwestern University Libraries, per aver messo a disposizione i loro fondi e per il sostegno durante tutto il progetto. Il Department of Musicology della Bienen School of Music, Northwestern University. L’Università Vita-Salute San Raffaele e ICONE, per il sostegno scientifico alla ricerca. Mario Chiari e l’Estate di Giuseppe Chiari, per la generosa collaborazione e per il permesso di riprodurre le opere dell’artista.

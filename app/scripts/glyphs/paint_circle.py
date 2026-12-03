@@ -16,7 +16,8 @@ clear button), and paint-frame.svg with paint-frame-mask.svg (a sketched box
 for panels and the matching fill that masks a panel to it, both used as
 9-slice images; and paint-frame-pink.svg, the same box in pink, round the La
 Strada seek bar's block that is pointed at) with the same brush, and paint-block.svg (a solid black block
-laid in flat-brush strokes, the background of the /search Filter button).
+laid in flat-brush strokes, unused since the /search Filter button moved to
+ink_slab.py's slab with the other buttons).
 """
 import math, os, random
 

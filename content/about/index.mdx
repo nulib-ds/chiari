@@ -1,39 +1,75 @@
 ---
 title: About
-description: "About Art is Easy: Chiari at 100"
+description: "Art is Easy. Giuseppe Chiari at 100: who made the exhibition, the centenary program, and how the site was built."
 ---
 
 <h1 className="sr-only">About</h1>
 
 *Art is Easy. Giuseppe Chiari at 100* is a participatory online exhibition promoted and organized by ICONE – European Research Centre for the History and Theory of the Image of Università Vita-Salute San Raffaele in Milan, in collaboration with Northwestern University and Northwestern University Libraries (Charles Deering McCormick Library of Special Collections and University Archives, and Digital Collections). It marks the centenary of the birth of composer and Fluxus artist Giuseppe Chiari (Florence, 1926–2007).
 
+<Partners />
+
+<Plate src="/images/chiari-0.jpeg" alt="Black-and-white photograph of Giuseppe Chiari at a grand piano, smiling with his head bent low over the keys, as a crowd stands and sits around him." width={1388} height={926} />
 
 The exhibition grows out of a research project that has connected archives, scholars and institutions on both sides of the Atlantic. At Northwestern, the McCormick Library’s Charlotte Moorman Archive and the John Cage Notations Project in its Music Collection hold a rich and largely unexplored body of material by Chiari: scores, letters and documents of his exchanges with the international Fluxus network. These materials reveal how a Florentine composer took part in one of the most transnational artistic conversations of the twentieth century.
 
+## The centenary, 2026
 
-The centenary celebrations began at Northwestern on February 26, with the seminar *Giuseppe Chiari in context: Intermedia practices and original findings in Northwestern’s Archives*, which opened the anniversary program in both the United States and Italy. They continued in Italy with the retrospective *Giuseppe Chiari 1926–2026. Partitura per un museo* at MAMbo in Bologna (May 29 – September 27), the international seminar *Giuseppe Chiari: una prospettiva internazionale* at Fondazione Mudima in Milan (September 24), and the exhibition *Giuseppe Chiari. Tra suono, segno e colore* at Galleria Il Ponte in Florence (September 25 – November 20). Followed by further initiatives across Europe, the celebrations now return to Evanston with *Art is Easy: Giuseppe Chiari at 100*, a concert on December 8 and an interdisciplinary Symposium on December 9, 2026.
+The centenary celebrations began at Northwestern, opening the anniversary program in both the United States and Italy. They continued in Italy, and with further initiatives across Europe, before returning to Evanston.
 
+<dl className="fx-program">
+  <dt>February 26</dt>
+  <dd>Northwestern University, Evanston<br />Seminar: <cite>Giuseppe Chiari in context: Intermedia practices and original findings in Northwestern’s Archives</cite></dd>
+  <dt>May 29 – September 27</dt>
+  <dd>MAMbo, Bologna<br />Retrospective: <cite lang="it">Giuseppe Chiari 1926–2026. Partitura per un museo</cite></dd>
+  <dt>September 24</dt>
+  <dd>Fondazione Mudima, Milan<br />International seminar: <cite lang="it">Giuseppe Chiari: una prospettiva internazionale</cite></dd>
+  <dt>September 25 – November 20</dt>
+  <dd>Galleria Il Ponte, Florence<br />Exhibition: <cite lang="it">Giuseppe Chiari. Tra suono, segno e colore</cite></dd>
+  <dt>December 8</dt>
+  <dd>Evanston<br />Concert: <cite>Art is Easy: Giuseppe Chiari at 100</cite></dd>
+  <dt>December 9</dt>
+  <dd>Evanston<br />Interdisciplinary symposium: <cite>Art is Easy: Giuseppe Chiari at 100</cite></dd>
+</dl>
 
-At the heart of this exhibition is a simple idea: Chiari’s scores are not documents to be preserved behind glass but invitations to act. Like many Fluxus works, they are open, often playful instructions that anyone can carry out, regardless of musical training. 
+At the heart of this exhibition is a simple idea: Chiari’s scores are not documents to be preserved behind glass but invitations to act. Like many Fluxus works, they are open, often playful instructions that anyone can carry out, regardless of musical training.
 
+Here, archival research and reactivation proceed together: the materials are studied and placed in context, then brought back to life through new performances and, in the [Play](/play) section, through the participation of visitors, who are invited to experiment with the scores themselves.
 
-Here, archival research and reactivation proceed together: the materials are studied and placed in context, then brought back to life through new performances and, in the [**Play**](/play) section, through the participation of visitors, who are invited to experiment with the scores themselves.
+## How this site was built
 
+The exhibition is a static website made with [Canopy IIIF](https://nulib-ds.github.io/canopy/), an open-source tool from Northwestern University Libraries that builds a site from collections described in [IIIF](https://iiif.io/), the International Image Interoperability Framework. The works come from the Libraries’ Digital Collections. Their images are served by Understory, the Libraries’ IIIF image service, and shown, as the films on the Watch page are, in [Clover IIIF](https://clover.iiif.library.northwestern.edu/), the Libraries’ viewer.
+
+The two scores on the Play page were made playable for the exhibition. In *La Strada*, each action typed on Chiari’s sheet is cut out of the Libraries’ scan of it, so that it can be moved, and is performed from a recording or announced; the order a visitor gives the actions becomes a IIIF manifest of its own, which Clover plays. In *Suonare la città*, sounds of a city are set over a photograph of Florence as marks of paint marker, drawn with [PixiJS](https://pixijs.com/), and mixed with [Tone.js](https://tonejs.github.io/) as they are moved.
+
+The lettering is Chiari’s own hand, traced from his scores and text pieces in the Libraries’ collections, and the type is [Courier Prime](https://fonts.google.com/specimen/Courier+Prime), a typewriter face. The essays are signed by their authors; the translations of Chiari’s writings on the Write page are Tanya Landau’s. The site’s code is open source, [on GitHub](https://github.com/nulib-ds/chiari).
 
 ## Credits and Acknowledgments
 
+<div className="fx-credits">
+<section>
+
 ### Curatorial and research team
+
 Prof. Ryan Dohoney, Department of Musicology, Bienen School of Music, Northwestern University  
 Prof. Francesca Pola, Università Vita-Salute San Raffaele / ICONE  
 Elena Colzi, PhD candidate, Università degli Studi di Roma Tor Vergata / ICONE  
 Devin Kaveler, PhD candidate, Northwestern University  
-Tanya Landau, PhD candidate, Northwestern University  
+Tanya Landau, PhD candidate, Northwestern University
+
+</section>
+
+<section>
 
 ### Digital design and development
+
 Basia Kapolka, Northwestern University Libraries  
 Mat Jordan, Northwestern University Libraries  
-Theo Molina Wong, freelance software engineer  
+Theo Molina Wong, freelance software engineer
+
+</section>
+</div>
 
 ### With thanks to
-The Charles Deering McCormick Library of Special Collections and University Archives and Northwestern University Libraries Digital Collections, for making their holdings available and for their support throughout the project. The Department of Musicology at the Bienen School of Music, Northwestern University. Università Vita-Salute San Raffaele and ICONE, for their scholarly support of the research. Mario Chiari and the Estate of Giuseppe Chiari, for their generous collaboration and for permission to reproduce the artist’s work 
 
+The Charles Deering McCormick Library of Special Collections and University Archives and Northwestern University Libraries Digital Collections, for making their holdings available and for their support throughout the project. The Department of Musicology at the Bienen School of Music, Northwestern University. Università Vita-Salute San Raffaele and ICONE, for their scholarly support of the research. Mario Chiari and the Estate of Giuseppe Chiari, for their generous collaboration and for permission to reproduce the artist’s work.

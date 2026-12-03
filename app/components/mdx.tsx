@@ -20,9 +20,13 @@ export const components = {
   Portrait: './Portrait.tsx',
   PlatePair: './PlatePair.tsx',
   Hand: './Hand.tsx',
-  Palette: './Palette.tsx',
   LocaleString: './LocaleString.tsx',
   Byline: './Byline.tsx',
+  WorkHeader: './WorkHeader.tsx',
+  WorkMetadata: './WorkMetadata.tsx',
+  RelatedItemsLinks: './RelatedItemsLinks.tsx',
+  Partners: './Partners.tsx',
+  PlayChoices: './PlayChoices.tsx',
   // `# Title` in MDX: the title, then the page's byline.
   h1: './Heading.tsx',
 };

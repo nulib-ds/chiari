@@ -1,9 +1,34 @@
 ---
 title: Suonare la città
-description: Blank description
+description: Posa i suoni di una città su una fotografia di Firenze e suonali, come chiede Suonare la città di Giuseppe Chiari.
 ---
 <Container>
 # Suonare la città
-<SuonareLaCitta />
-<a href="https://commons.wikimedia.org/wiki/File:Florens_-_KMB_-_16001000114324.jpg">Berit Wallenberg</a>, Public domain, via Wikimedia Commons
+
+In *Suonare la città*, Giuseppe Chiari esplora i suoni degli oggetti e delle attività di ogni giorno, e concepisce l’intera città come un potenziale strumento musicale. Qui i suoni di una città sono posati su una fotografia di Firenze, dove Chiari visse tutta la vita, perché tu li disponga, li sposti e li mescoli.
+
+<div className="fx-citation">
+
+Giuseppe Chiari, “Suonare la città”, in *Il metodo per suonare di Giuseppe Chiari*, a cura di Gillo Dorfles (Martano, 1976).
+
+</div>
+
+## Come si gioca
+1. Seleziona **Aggiungi** per entrare in ‘modalità aggiungi’. Fai clic sull’immagine per aggiungere un’*annotazione sonora* a caso.
+2. Seleziona **Sposta** per entrare in ‘modalità sposta’. Fai clic sulla tua nuova *annotazione sonora* e trascinala: in alto e in basso ne regoli il volume, a destra e a sinistra il tempo!
+3. Un suono non ti piace? Seleziona **Elimina** per entrare in ‘modalità elimina’. Fai clic su un’annotazione per eliminarla.
+
+<SuonareLaCitta
+  labels={{
+    toolbar: "Strumenti delle annotazioni sonore",
+    move: "Sposta",
+    moveTitle: "Sposta: trascina le annotazioni sonore sull’immagine",
+    add: "Aggiungi",
+    addTitle: "Aggiungi: fai clic sull’immagine per aggiungere un’annotazione sonora",
+    remove: "Elimina",
+    removeTitle: "Elimina: fai clic entro 10 pixel da un’annotazione sonora per rimuoverla",
+  }}
+/>
+
+Fotografia di Firenze di [Berit Wallenberg](https://commons.wikimedia.org/wiki/File:Florens_-_KMB_-_16001000114324.jpg), pubblico dominio, via Wikimedia Commons.
 </Container>

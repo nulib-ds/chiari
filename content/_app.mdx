@@ -5,8 +5,6 @@ import {useMDXComponents} from "@mdx-js/react";
 import {withBasePath} from "@nulib/canopy/base-path";
 import {CanopyHeader, CanopyFooter} from "@nulib/canopy/ui";
 
-export const NU_CDN = "https://common.northwestern.edu/v8/css";
-
 export const IIIF_SIZE_FALLBACK =
   // Canopy builds IIIF srcsets as `!w,w` at fixed widths (360–1600). The
   // Understory image server rejects `!w,h` whenever w or h exceeds the
@@ -325,7 +323,8 @@ export function Head() {
     <>
       <Meta />
       {/* Courier Prime is the site's only typeface besides the hand-drawn
-          Chiari glyphs. The wordmark image still comes from NU_CDN. */}
+          Chiari glyphs. The Northwestern wordmark (Partners.tsx) comes
+          from Northwestern's CDN. */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link
@@ -386,9 +385,9 @@ export function siteString(site, key, fallback) {
 }
 
 export function LanguageToggle({page, site}) {
-  // English / Italiano drawn in Chiari's hand, both black; the current one is
-  // circled, and the other links to the same page there.
-  const {Hand} = useMDXComponents();
+  // English and Italiano typed on one drawn edge, as La Strada's Original
+  // and Variation are: the current one filled in ink, the other a link to
+  // the same page in its language.
   const locales = (site && site.languageToggle && site.languageToggle.locales) || [];
   if (locales.length < 2) return null;
   const pathname = String(page.href || "/").split(/[?#]/)[0];
@@ -407,7 +406,7 @@ export function LanguageToggle({page, site}) {
             lang={locale.lang}
             aria-current={current ? "true" : undefined}
           >
-            {Hand ? <Hand as="span" size={HAND_LABEL_SIZE} tracking={8}>{label}</Hand> : label}
+            {label}
           </a>
         );
       })}
@@ -416,8 +415,7 @@ export function LanguageToggle({page, site}) {
 }
 
 export const HAND_LABEL_SIZE =
-  // Cap height of the drawn header labels: the main menu and the language
-  // toggle share it.
+  // Cap height of the main menu's drawn labels.
   "1.1rem";
 
 export function ChiariHeader() {
@@ -484,26 +482,60 @@ export function ChiariHeader() {
   );
 }
 
+export const FOOTER = {
+  // The footer's words by language: who made the exhibition, under the
+  // partners' logos (<Partners>), then links to the About page's credits and
+  // its account of how the site was built (their headings' ids).
+  en: {
+    credit:
+      "Promoted and organized by ICONE – European Research Centre for the History and Theory of the Image of Università Vita-Salute San Raffaele, Milan, in collaboration with Northwestern University and Northwestern University Libraries.",
+    links: [
+      ["Credits", "/about#credits-and-acknowledgments"],
+      ["How this site was built", "/about#how-this-site-was-built"],
+    ],
+    rights: "© 2026 Northwestern University.",
+  },
+  it: {
+    credit:
+      "Promossa e organizzata da ICONE – Centro europeo di ricerca sulla storia e teoria dell’immagine dell’Università Vita-Salute San Raffaele, Milano, in collaborazione con la Northwestern University e le Northwestern University Libraries.",
+    links: [
+      ["Crediti", "/it/about#crediti-e-ringraziamenti"],
+      ["Come è stato realizzato questo sito", "/it/about#come-e-stato-realizzato-questo-sito"],
+    ],
+    rights: "© 2026 Northwestern University.",
+  },
+};
+
+export function ChiariFooter() {
+  // The partners' logos, then the credit line, the links and the copyright,
+  // in the page's language.
+  const PageContext = globalThis[Symbol.for("__CANOPY_PAGE_CONTEXT__")];
+  const context = PageContext ? React.useContext(PageContext) : null;
+  const locale = (context && context.page && context.page.locale) || "en";
+  const text = FOOTER[locale] || FOOTER.en;
+  const {Partners} = useMDXComponents();
+  return (
+    <CanopyFooter>
+      {Partners ? <Partners className="fx-partners--footer" /> : null}
+      <p>{text.credit}</p>
+      <ul className="fx-footer-links">
+        {text.links.map(([label, href]) => (
+          <li key={href}>
+            <a href={withBasePath(href)}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <p>{text.rights}</p>
+    </CanopyFooter>
+  );
+}
+
 export function App({children}) {
   return (
     <>
       <ChiariHeader />
       <main>{children}</main>
-      <CanopyFooter>
-        <p>
-          <a href="https://www.library.northwestern.edu/">Northwestern University Libraries</a>
-        </p>
-        <p>
-          © 2026 Northwestern University. Built with{" "}
-          <a href="https://nulib-ds.github.io/canopy/">Canopy IIIF</a>.
-        </p>
-      </CanopyFooter>
-      {/* Northwestern wordmark, black on white (see .fx-footer-sliver). */}
-      <div className="fx-footer-sliver">
-        <a href="https://www.northwestern.edu/">
-          <img className="nu-wordmark" src={`${NU_CDN}/images/northwestern.svg`} alt="Northwestern University" />
-        </a>
-      </div>
+      <ChiariFooter />
     </>
   );
 }

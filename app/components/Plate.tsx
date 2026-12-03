@@ -1,14 +1,15 @@
 import React from "react";
 import {withBasePath} from "@nulib/canopy/base-path";
 import {ZoomButton} from "./Zoom";
+import InkButton from "./InkButton";
 
 /**
  * A captioned picture from `assets/`, set like the featured plates. Use it
  * for things that are not works in the collection, such as a screenshot of
  * one of the site's interactive pages. With `href` the picture links there
- * and `label` becomes a link circled in pink paint marker under it; the children are the caption, set
+ * and `label` becomes an ink button (InkButton.tsx) under it; the children are the caption, set
  * to the width of the picture. With `href` and no `label` (a work, see
- * Work.tsx) there is no circled link: the picture and the caption together
+ * Work.tsx) there is no button: the picture and the caption together
  * are the link, a click anywhere on either following it. Give `width` and `height` (the file's pixel
  * size) so the plate can be sized before the picture loads.
  *
@@ -86,11 +87,7 @@ export default function Plate({
       )}
       {(to && label) || children ? (
         <figcaption className="fx-plate__caption">
-          {to && label ? (
-            <a className="fx-plate__action" href={to}>
-              {label}
-            </a>
-          ) : null}
+          {href && label ? <InkButton href={href}>{label}</InkButton> : null}
           {children ? (
             <div className="fx-plate__note" id={whole ? noteId : undefined}>
               {children}

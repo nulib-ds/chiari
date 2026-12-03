@@ -2683,8 +2683,8 @@ export default function LaStrada({
           scrolls under it: the work's credit, then what changes the sheet below,
           together at the end of the row. Original and Variation are one control in
           two, as tabs are: the score as typed, or the sheet as arranged, the
-          arrangement kept while the original is shown, to compare. In Variation's
-          pill, its menu, a menu button dropping down under it: Reset puts the sheet
+          arrangement kept while the original is shown, to compare. On Variation's
+          slab, its menu, a menu button dropping down under it: Reset puts the sheet
           back as it was typed and keeps no variation; Clear and Shuffle make the sheet
           a variation of their own, and Shuffle plays its own, and says Stop while it
           does. Each says what it does under the pointer. Then Share, which gives a link
@@ -2725,7 +2725,7 @@ export default function LaStrada({
             >
               {text.original}
             </button>
-            {/* Variation, and beside it in the same pill, its menu's button (a split
+            {/* Variation, and beside it on the same slab, its menu's button (a split
                 button): what makes a variation of the sheet, or lets it go, dropping
                 down under Variation. Variation itself shows the variation, as it did. */}
             <div className={`fx-strada__variation fx-strada__menu${mode !== "original" ? " is-pressed" : ""}`}>

@@ -69,7 +69,7 @@ export default function Hand({
   className?: string;
   /** Attribution under a blockquote, set in Courier Prime. */
   cite?: string;
-  /** A heading only: an annotation drawn to its right, by gesture name (as in the lookbook) or number. */
+  /** A heading only: an annotation drawn to its right, by gesture name (see GESTURES in Mark.tsx) or number. */
   annotate?: string | number;
   /** Paint color of that annotation. */
   annotateColor?: "blue" | "green" | "yellow" | "pink" | "black";

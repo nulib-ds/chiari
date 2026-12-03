@@ -2,6 +2,13 @@ import React from "react";
 import {withBasePath} from "@nulib/canopy/base-path";
 import Plate from "./Plate";
 import {typedColumns} from "./Typed";
+import {pageLocale, usePageContext} from "./pageContext";
+
+/** The scan's caption, by the page's language. */
+const CAPTION: Record<string, {page: string; pdf: string}> = {
+  en: {page: "The page in Italian", pdf: "Download the PDF"},
+  it: {page: "La pagina originale", pdf: "Scarica il PDF"},
+};
 
 /**
  * A scanned page beside its translation, like a book lying open: the scan
@@ -68,6 +75,7 @@ export default function PageSpread({
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-");
   const H = `h${headingLevel}` as "h2";
+  const caption = CAPTION[pageLocale(usePageContext())] || CAPTION.en;
   return (
     <section
       className={`fx-leaf${layout === "stacked" ? " fx-leaf--stacked" : ""}`}
@@ -85,12 +93,13 @@ export default function PageSpread({
       </H>
       <div className="fx-leaf__scan">
         <Plate src={src} alt={alt} width={width} height={height} zoom>
-          The page in Italian{year ? `, ${year}` : ""}.
+          {caption.page}
+          {year ? `, ${year}` : ""}.
           {pdf ? (
             <>
               {" "}
               <a href={withBasePath(pdf)} download>
-                Download the PDF
+                {caption.pdf}
               </a>
             </>
           ) : null}

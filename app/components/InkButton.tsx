@@ -4,7 +4,7 @@ import {seeded} from "./roughLines";
 
 /**
  * A link set as a button, like La Strada's Start: a slab of ink with a
- * hand-drawn edge and the words struck bold in paper white. The type is
+ * hand-drawn edge and the words typed in paper white. The type is
  * monospaced, so the slab is drawn at build time to fit its words; each label
  * draws its own edge, the same on every load. Long labels wrap on narrow
  * screens and the slab stretches to fit.
