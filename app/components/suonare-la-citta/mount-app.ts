@@ -3,7 +3,7 @@ import { createAudioManager, type AudioManager } from './audio';
 import { loadSafeSvgGraphicsContext } from './svg';
 import { colorMap, sonicObjectArray } from './sonic-objects';
 import { initializePixiApp, type PixiAppController, type PixiAppControllerRef } from './app';
-import type { ToolMode, VirtualSonicObject } from './types';
+import type { VirtualSonicObject } from './types';
 
 // ---------------------------------------------------------------------------
 // The exhibit
@@ -11,9 +11,10 @@ import type { ToolMode, VirtualSonicObject } from './types';
 export interface ApplicationHandle {
   dispose(): void;
   setPaused(paused: boolean): void;
+  clear(): void;
 }
 
-export function mountApplication(container: HTMLElement, getMode: () => ToolMode): ApplicationHandle {
+export function mountApplication(container: HTMLElement): ApplicationHandle {
   let disposed = false;
   // Remembered so a pause requested before the audio manager exists still applies.
   let paused = false;
@@ -73,7 +74,6 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
     // Init PixiApp
     await initializePixiApp({
       container,
-      getMode,
       audio: newAudio,
       sonicObjects,
       backgroundImageUrl,
@@ -87,6 +87,9 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
   });
 
   return {
+    clear(): void {
+      controllerRef.current?.clear();
+    },
     setPaused(next: boolean): void {
       paused = next;
       void audio?.setPaused(next).catch((error: unknown) => console.error('Unable to pause audio:', error));

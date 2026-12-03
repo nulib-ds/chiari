@@ -1,31 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { mountApplication, type ApplicationHandle } from './suonare-la-citta/mount-app';
-import type { ToolMode } from './suonare-la-citta/types';
-
-const toolButtonStyle: React.CSSProperties = {
-  display: 'grid',
-  placeItems: 'center',
-  width: 44,
-  height: 44,
-  padding: 0,
-  borderRadius: 8,
-  border: '1px solid rgba(0, 0, 0, 0.2)',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-  cursor: 'pointer',
-  touchAction: 'manipulation',
-};
 
 export default function SuonareLaCitta() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const modeRef = useRef<ToolMode>('move');
   const appRef = useRef<ApplicationHandle | null>(null);
-  const [mode, setMode] = useState<ToolMode>('move');
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    const app = mountApplication(element, () => modeRef.current);
+    const app = mountApplication(element);
     appRef.current = app;
     return () => {
       appRef.current = null;
@@ -37,11 +21,6 @@ export default function SuonareLaCitta() {
     const next = !paused;
     setPaused(next);
     appRef.current?.setPaused(next);
-  }
-
-  function selectMode(nextMode: ToolMode): void {
-    modeRef.current = nextMode;
-    setMode(nextMode);
   }
 
   return (
@@ -80,32 +59,11 @@ export default function SuonareLaCitta() {
           <button
           type="button"
           className="fx-strada__segment"
-          aria-label="Move tool"
-          aria-pressed={mode === 'move'}
-          title="Move: drag sonic annotations around the canvas"
-          onClick={() => selectMode('move')}
+          aria-label="Clear all"
+          title="Clear all sonic objects from the scene."
+          onClick={() => appRef.current?.clear()}
           >
-          <i className="nf nf-cod-move" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Move
-          </button>
-          <button
-            type="button"
-            className="fx-strada__segment"
-            aria-label="Pencil tool"
-            aria-pressed={mode === 'pencil'}
-            title="Pencil: click the canvas to add a sonic annotation"
-            onClick={() => selectMode('pencil')}
-          >
-          <i className="nf nf-fa-pencil" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Add
-          </button>
-          <button
-            type="button"
-            className="fx-strada__segment"
-            aria-label="Eraser tool"
-            aria-pressed={mode === 'eraser'}
-            title="Eraser: click within 10 pixels of a sonic annotation to remove it"
-            onClick={() => selectMode('eraser')}
-          >
-          <i className="nf nf-fa-eraser" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Delete
+            <i className="nf nf-fa-trash" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Clear
           </button>
         </div>
         <div className="fx-strada__compare" role="group" style={{ justifySelf:'center'}}>

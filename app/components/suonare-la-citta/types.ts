@@ -1,7 +1,5 @@
 import type { GraphicsContext } from 'pixi.js';
 
-export type ToolMode = 'move' | 'pencil' | 'eraser';
-
 export type VirtualSonicObject = {
   name: string;
   audioPath: string;

@@ -1,9 +1,11 @@
 import type { Application, BlurFilter, FederatedPointerEvent, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { colorizeMark } from './svg';
 import type { AudioManager } from './audio';
-import type { ToolMode, VirtualSonicObject } from './types';
+import type { VirtualSonicObject } from './types';
 
 export interface PixiAppController {
+  /** Remove every sonic object (and its audio) from the scene. */
+  clear(): void;
   dispose(): void;
 }
 
@@ -18,7 +20,6 @@ export interface PixiAppControllerRef {
 
 export interface InitializePixiAppOptions {
   container: HTMLElement;
-  getMode: () => ToolMode;
   audio: AudioManager;
   // Shared, mutable: new entries may still be pushed onto this by the caller
   // after loading completes, so random picks always see the latest contents.
@@ -36,7 +37,7 @@ export interface InitializePixiAppOptions {
  * setup are handled by the caller (see mount-application.ts).
  */
 export async function initializePixiApp(options: InitializePixiAppOptions): Promise<void> {
-  const { container, getMode, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang } = options;
+  const { container, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang } = options;
   const { Assets, Application, BlurFilter, Graphics, Rectangle, Sprite, Text } = await import('pixi.js');
 
   const app = new Application();
@@ -48,9 +49,14 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   }
 
   let backgroundFitter: BackgroundFitter | null = null;
+  // Assigned once the sonic object manager exists, below.
+  let clearSonicObjects: () => void = () => {};
   // Register the dispose handle as early as possible: everything from here
   // on is cleaned up correctly even if the caller unmounts mid-setup.
   controllerRef.current = {
+    clear(): void {
+      clearSonicObjects();
+    },
     dispose(): void {
       backgroundFitter?.dispose();
       app.destroy(true, { children: true });
@@ -62,24 +68,24 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
 
   const pixiClasses: PixiClasses = { Graphics, BlurFilter, Text, Rectangle, Sprite };
   const hoverLabel = createHoverLabel(app, pixiClasses);
-  const dragController = createDragController(app, getMode, (target) => hoverLabel.repositionIfHovering(target));
+  const dragController = createDragController(
+    app,
+    (target) => hoverLabel.repositionIfHovering(target),
+    // A click (press and release without dragging) on a sonic object deletes it.
+    (target) => sonicObjectManager.erase(target),
+  );
   const sonicObjectManager = createSonicObjectManager(app, pixiClasses, audio, dragController, hoverLabel, lang);
+  clearSonicObjects = sonicObjectManager.clear;
 
   function onStagePointerDown(event: FederatedPointerEvent): void {
-    if (getMode() === 'move') return;
-    const { x, y } = app.stage.toLocal(event.global);
+    // Sonic objects handle their own pointerdown (drag / click-to-delete).
+    // Only a press on empty space, where the stage itself is the target, adds one.
+    if (event.target !== app.stage) return;
+    if (sonicObjects.length === 0) return;
 
-    if (getMode() === 'pencil') {
-      console.log("Pencil click");
-      // Generate random index
-      const randomIndex = Math.floor(Math.random() * sonicObjects.length);
-      console.log(`Picked index ${randomIndex}`);
-      // instantiate sonicObject
-      sonicObjectManager.instantiate(x, y, sonicObjects[randomIndex]);
-    } else if (getMode() === 'eraser') {
-      console.log("Eraser click");
-      sonicObjectManager.eraseClosestTo(x, y);
-    }
+    const { x, y } = app.stage.toLocal(event.global);
+    const randomIndex = Math.floor(Math.random() * sonicObjects.length);
+    sonicObjectManager.instantiate(x, y, sonicObjects[randomIndex]);
   }
 
   app.stage.eventMode = 'static';
@@ -120,33 +126,61 @@ interface PixiClasses {
   Sprite: typeof Sprite;
 }
 
+/** Pointer travel (in screen pixels) before a press on an object counts as a drag, not a click. */
+const DRAG_THRESHOLD = 5;
+
 function createDragController(
   app: Application,
-  getMode: () => ToolMode,
   onDragged: (target: Graphics) => void,
+  onClick: (target: Graphics) => void,
 ) {
   let dragTarget: Graphics | null = null;
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  // Keeps the object from jumping so its center is under the pointer when grabbed.
+  let grabOffsetX = 0;
+  let grabOffsetY = 0;
 
   function onDragMove(event: FederatedPointerEvent): void {
-    if (!dragTarget || !dragTarget.parent || getMode() !== 'move') return;
-    dragTarget.parent.toLocal(event.global, undefined, dragTarget.position);
+    if (!dragTarget || !dragTarget.parent) return;
+    if (!dragging) {
+      if (Math.hypot(event.global.x - startX, event.global.y - startY) < DRAG_THRESHOLD) return;
+      dragging = true;
+    }
+    const local = dragTarget.parent.toLocal(event.global);
+    dragTarget.position.set(local.x + grabOffsetX, local.y + grabOffsetY);
     onDragged(dragTarget);
   }
 
-  function onDragStart(this: Graphics): void {
-    if (getMode() !== 'move') return;
+  function onDragStart(this: Graphics, event: FederatedPointerEvent): void {
+    if (!this.parent) return;
     dragTarget = this;
+    dragging = false;
+    startX = event.global.x;
+    startY = event.global.y;
+    const local = this.parent.toLocal(event.global);
+    grabOffsetX = this.x - local.x;
+    grabOffsetY = this.y - local.y;
     app.stage.on('pointermove', onDragMove);
   }
 
   function onDragEnd(): void {
     if (!dragTarget) return;
+    const target = dragTarget;
+    const wasDrag = dragging;
     dragTarget = null;
+    dragging = false;
     app.stage.off('pointermove', onDragMove);
+    // Released without moving past the threshold: treat it as a click.
+    if (!wasDrag) onClick(target);
   }
 
   function cancelIfDragging(target: Graphics): void {
-    if (dragTarget === target) onDragEnd();
+    if (dragTarget !== target) return;
+    dragTarget = null;
+    dragging = false;
+    app.stage.off('pointermove', onDragMove);
   }
 
   return { onDragStart, onDragEnd, cancelIfDragging };
@@ -265,40 +299,21 @@ function createSonicObjectManager(
     audio.attach(objInstance, audioPath);
   }
 
-  function eraseClosestTo(x: number, y: number): void {
-    const margin = 10;
-    let closest: Graphics | null = null;
-    let closestBoundsDistance = Infinity;
-    let closestCenterDistance = Infinity;
-
-    for (const sonicObject of graphicsMap) {
-      // Test the visible SVG bounds, expanded by +/- 10 screen units.
-      const box = sonicObject.getBounds();
-      const dx = Math.max(box.x - x, 0, x - (box.x + box.width));
-      const dy = Math.max(box.y - y, 0, y - (box.y + box.height));
-      if (dx > margin || dy > margin) continue;
-
-      const boundsDistance = dx * dx + dy * dy;
-      const centerDistance = (sonicObject.x - x) ** 2 + (sonicObject.y - y) ** 2;
-      if (
-        boundsDistance < closestBoundsDistance ||
-        (boundsDistance === closestBoundsDistance && centerDistance < closestCenterDistance)
-      ) {
-        closest = sonicObject;
-        closestBoundsDistance = boundsDistance;
-        closestCenterDistance = centerDistance;
-      }
-    }
-
-    if (!closest) return;
-    dragController.cancelIfDragging(closest);
-    graphicsMap.delete(closest);
-    audio.remove(closest);
-    hoverLabel.releaseIfHovering(closest);
-    closest.destroy();
+  function erase(target: Graphics): void {
+    if (!graphicsMap.has(target)) return;
+    dragController.cancelIfDragging(target);
+    graphicsMap.delete(target);
+    audio.remove(target);
+    hoverLabel.releaseIfHovering(target);
+    target.destroy();
   }
 
-  return { instantiate, eraseClosestTo, objects: graphicsMap as ReadonlySet<Graphics> };
+  function clear(): void {
+    // Copy first: erase() mutates the set while we iterate.
+    for (const target of Array.from(graphicsMap)) erase(target);
+  }
+
+  return { instantiate, erase, clear, objects: graphicsMap as ReadonlySet<Graphics> };
 }
 
 type BackgroundFitter = ReturnType<typeof createBackgroundFitter>;
