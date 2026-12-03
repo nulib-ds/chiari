@@ -2805,11 +2805,13 @@ main:has(.fx-spread) ~ .canopy-footer {
 /* Partners (Partners.tsx): the logos in a row, black on the paper, each at
  * the height Partners.tsx gives it (--fx-logo-h, 28px by default) so their
  * lettering reads at about one size; a partner without a logo yet is typed
- * by name, struck bold as a wordmark is. The row wraps on a phone. */
+ * by name, struck bold as a wordmark is. Centered, on About as in the
+ * footer; the row wraps on a phone. */
 .fx-partners {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 1.25rem 3rem;
   margin: calc(2 * var(--fx-line)) 0;
   padding: 0;
@@ -2826,7 +2828,6 @@ main:has(.fx-spread) ~ .canopy-footer {
 }
 
 .fx-partners--footer {
-  justify-content: center;
   margin-top: 0;
 }
 

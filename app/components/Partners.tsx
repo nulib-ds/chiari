@@ -3,8 +3,9 @@ import {withBasePath} from "@nulib/canopy/base-path";
 import {pageLocale, usePageContext} from "./pageContext";
 
 /**
- * The exhibition's partners, each by its logo, in a row: over the footer's
- * credit line, and on the About page under its opening paragraph. A partner
+ * The exhibition's partners, each by its logo, in a row (UniSR, ICONE, then
+ * Northwestern): over the footer's credit line, and on the About page under
+ * its opening paragraph. A partner
  * whose logo hasn't come yet is typed by name in its place. To add a logo,
  * put the file in assets/images/partners/ and give its path as `logo` below
  * (/images/partners/icone.png), its pixel `size`, and the `height` it is set
@@ -33,6 +34,12 @@ type Partner = {
 
 const PARTNERS: Partner[] = [
   {
+    name: {en: "Università Vita-Salute San Raffaele"},
+    logo: "/images/partners/unisr.png",
+    size: [444, 168],
+    height: 36,
+  },
+  {
     name: {
       en: "ICONE – European Research Centre for the History and Theory of the Image",
       it: "ICONE – Centro europeo di ricerca sulla storia e teoria dell’immagine",
@@ -41,12 +48,6 @@ const PARTNERS: Partner[] = [
     logo: "/images/partners/icone.png",
     size: [93, 42],
     height: 42,
-  },
-  {
-    name: {en: "Università Vita-Salute San Raffaele"},
-    logo: "/images/partners/unisr.png",
-    size: [444, 168],
-    height: 36,
   },
   {
     name: {en: "Northwestern University"},
