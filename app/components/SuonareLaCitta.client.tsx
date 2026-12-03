@@ -55,8 +55,15 @@ export default function SuonareLaCitta() {
         role="toolbar"
         className="fx-strada__tools"
         aria-label="Sonic object tools"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr auto 1fr',
+          alignItems: 'center',
+          width: '100%',
+          boxSizing: 'border-box',
+        }}
       >
-        <div className="fx-strada__compare" role="group">
+        <div className="fx-strada__compare" role="group" style={{ justifySelf:'start'}}>
           <button
           type="button"
           className="fx-strada__segment"
@@ -88,7 +95,7 @@ export default function SuonareLaCitta() {
           <i className="nf nf-fa-eraser" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Delete
           </button>
         </div>
-        <div className="fx-strada__compare" role="group">
+        <div className="fx-strada__compare" role="group" style={{ justifySelf:'center'}}>
           <button
           type="button"
           className="fx-strada__segment"
@@ -99,7 +106,7 @@ export default function SuonareLaCitta() {
           <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Pause
           </button>
         </div>
-        <div className="fx-strada__compare" role="group">
+        <div className="fx-strada__compare" role="group" style={{ justifySelf:'end'}}>
           <button
           type="button"
           className="fx-strada__segment"
