@@ -1,0 +1,85 @@
+import { withBasePath } from '@nulib/canopy/base-path';
+import { createAudioManager, type AudioManager } from './audio';
+import { loadSafeSvgGraphicsContext } from './svg';
+import { colorMap, sonicObjectArray } from './sonic-objects';
+import { initializePixiApp, type PixiAppController, type PixiAppControllerRef } from './app';
+import type { ToolMode, VirtualSonicObject } from './types';
+
+// ---------------------------------------------------------------------------
+// The exhibit
+// ---------------------------------------------------------------------------
+export function mountApplication(container: HTMLElement, getMode: () => ToolMode): () => void {
+  let disposed = false;
+  let audio: AudioManager | null = null;
+  const controllerRef: PixiAppControllerRef = { current: null };
+
+  const unlockAudio = (): void => {
+    void audio?.start().catch((error: unknown) => console.error('Unable to start audio:', error));
+  };
+  container.addEventListener('pointerdown', unlockAudio, { once: true });
+
+  // TODO this is a hack, as withBasePath doesn't handle the website root being website.com/chiari well.
+  // Determine if withBasePath() returns https://*\/chiari\/*, if so, append "/chairi" to the marksPath and audioFilesPath variable
+  const isLiveSite = withBasePath('').endsWith('/chiari');
+  // Relative (to GIT_ROOT/assets/)
+  const marksPath = isLiveSite ? '/chiari/images/marks/' : '/images/marks/';
+  const slcAssetsPath = isLiveSite ? '/chiari/images/slc/' : '/images/slc/';
+  const audioFilesPath = isLiveSite ? '/chiari/audio/' : '/suonarelacitta/audio/';
+  const backgroundImageUrl = withBasePath(`${slcAssetsPath}bg-2.jpg`);
+
+  const sonicObjects: VirtualSonicObject[] = [];
+
+  void (async (): Promise<void> => {
+    const newAudio = await createAudioManager();
+    if (disposed) {
+      newAudio.dispose();
+      return;
+    }
+    audio = newAudio;
+
+    // Fetch and repair malformed point-only paths before PixiJS parses SVG geometry,
+    // and resolve each sonic object's audio file path.
+    try {
+      sonicObjectArray.forEach(async (sonicObject) => {
+        const { svg, audioFile, color } = sonicObject;
+        const svgPath = withBasePath(`${marksPath}annotate-${svg}.svg`);
+        const svgContext = await loadSafeSvgGraphicsContext(svgPath);
+        const audioPath = withBasePath(`${audioFilesPath}${audioFile}.mp3`);
+        sonicObjects.push({
+          name: audioFile,
+          audioPath,
+          svgContext,
+          color: colorMap[color],
+        });
+      });
+      console.log('sonicObjects:', sonicObjects);
+    } catch (error) {
+      console.error('Unable to load SVG marks:', error);
+      return;
+    }
+
+    if (disposed) return;
+
+    // Init PixiApp
+    await initializePixiApp({
+      container,
+      getMode,
+      audio: newAudio,
+      sonicObjects,
+      backgroundImageUrl,
+      isDisposed: () => disposed,
+      controllerRef, // Pass dipose reference.
+    });
+  })().catch((error) => {
+    console.error('Unable to initialize SuonareLaCitta:', error);
+  });
+
+  return () => {
+    disposed = true;
+    container.removeEventListener('pointerdown', unlockAudio);
+    audio?.dispose();
+    audio = null;
+    controllerRef.current?.dispose();
+    controllerRef.current = null;
+  };
+}

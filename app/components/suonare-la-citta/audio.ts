@@ -93,6 +93,7 @@ export async function createAudioManager(): Promise<AudioManager> {
 
       gain.gain.rampTo(1 - y, 0.05);
       // pitch.pitch = (0.5 - x) * -48;
+      // TODO reduce freq maximum.
       player.playbackRate = 0.5 + x * 1.5;
     }
   }
