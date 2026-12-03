@@ -1,4 +1,4 @@
-import type { Application, BlurFilter, FederatedPointerEvent, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
+import type { Application, BlurFilter, FederatedPointerEvent, SmoothGraphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { colorizeMark } from './svg';
 import type { AudioManager } from './audio';
 import type { VirtualSonicObject } from './types';
@@ -38,7 +38,7 @@ export interface InitializePixiAppOptions {
  */
 export async function initializePixiApp(options: InitializePixiAppOptions): Promise<void> {
   const { container, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang } = options;
-  const { Assets, Application, BlurFilter, Graphics, Rectangle, Sprite, Text } = await import('pixi.js');
+  const { Assets, Application, BlurFilter, SmoothGraphics, Rectangle, Sprite, Text } = await import('pixi.js');
 
   const app = new Application();
   await app.init({ background: '#fbfbf9', backgroundAlpha: 0, resizeTo: container });
@@ -66,8 +66,9 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   app.canvas.style.touchAction = 'none';
   container.appendChild(app.canvas);
 
-  const pixiClasses: PixiClasses = { Graphics, BlurFilter, Text, Rectangle, Sprite };
+  const pixiClasses: PixiClasses = { SmoothGraphics, BlurFilter, Text, Rectangle, Sprite };
   const hoverLabel = createHoverLabel(app, pixiClasses);
+  // Bind drag to reposition, and click to erase()
   const dragController = createDragController(
     app,
     (target) => hoverLabel.repositionIfHovering(target),
@@ -119,7 +120,7 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
 
 /** The subset of dynamically-imported pixi.js classes the factories below need. */
 interface PixiClasses {
-  Graphics: typeof Graphics;
+  SmoothGraphics: typeof Graphics;
   BlurFilter: typeof BlurFilter;
   Text: typeof Text;
   Rectangle: typeof Rectangle;
@@ -131,10 +132,10 @@ const DRAG_THRESHOLD = 5;
 
 function createDragController(
   app: Application,
-  onDragged: (target: Graphics) => void,
-  onClick: (target: Graphics) => void,
+  onDragged: (target: SmoothGraphics) => void,
+  onClick: (target: SmoothGraphics) => void,
 ) {
-  let dragTarget: Graphics | null = null;
+  let dragTarget: SmoothGraphics | null = null;
   let dragging = false;
   let startX = 0;
   let startY = 0;
@@ -153,7 +154,7 @@ function createDragController(
     onDragged(dragTarget);
   }
 
-  function onDragStart(this: Graphics, event: FederatedPointerEvent): void {
+  function onDragStart(this: SmoothGraphics, event: FederatedPointerEvent): void {
     if (!this.parent) return;
     dragTarget = this;
     dragging = false;
@@ -176,7 +177,7 @@ function createDragController(
     if (!wasDrag) onClick(target);
   }
 
-  function cancelIfDragging(target: Graphics): void {
+  function cancelIfDragging(target: SmoothGraphics): void {
     if (dragTarget !== target) return;
     dragTarget = null;
     dragging = false;
@@ -189,8 +190,8 @@ function createDragController(
 function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClasses, 'Text' | 'BlurFilter'>) {
   const hoverBlur = new BlurFilter({ strength: 0.75, quality: 4 });
   const defaultBlur = new BlurFilter({ strength: 0.25, quality: 4 });
-  const names = new WeakMap<Graphics, string>();
-  let hovered: Graphics | null = null;
+  const names = new WeakMap<SmoothGraphics, string>();
+  let hovered: SmoothGraphics | null = null;
 
   // One shared label, kept on the stage so it isn't scaled, faded or blurred with the object.
   const nameLabel = new Text({
@@ -208,7 +209,7 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
   nameLabel.visible = false;
   app.stage.addChild(nameLabel);
 
-  function positionLabel(target: Graphics): void {
+  function positionLabel(target: SmoothGraphics): void {
     const box = target.getBounds();
     // Centered above the object, clamped so it never leaves the top of the canvas.
     // nameLabel.position.set(box.x + box.width / 2, Math.max(nameLabel.height + 4, box.y - 6));
@@ -223,12 +224,12 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
     nameLabel.visible = false;
   }
 
-  function registerName(target: Graphics, name: string): void {
+  function registerName(target: SmoothGraphics, name: string): void {
     names.set(target, name);
     console.log(`register name '${name}' for target ${target.toString()}`);
   }
 
-  function onHoverStart(this: Graphics): void {
+  function onHoverStart(this: SmoothGraphics): void {
     this.filters = [hoverBlur];
     hovered = this;
     nameLabel.text = names.get(this) ?? '';
@@ -238,16 +239,16 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
     positionLabel(this);
   }
 
-  function onHoverEnd(this: Graphics): void {
+  function onHoverEnd(this: SmoothGraphics): void {
     this.filters = [defaultBlur];
     if (hovered === this) hide();
   }
 
-  function releaseIfHovering(target: Graphics): void {
+  function releaseIfHovering(target: SmoothGraphics): void {
     if (hovered === target) hide();
   }
 
-  function repositionIfHovering(target: Graphics): void {
+  function repositionIfHovering(target: SmoothGraphics): void {
     if (hovered === target) positionLabel(target);
   }
 
@@ -256,22 +257,22 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
 
 function createSonicObjectManager(
   app: Application,
-  { Graphics, Rectangle }: Pick<PixiClasses, 'Graphics' | 'Rectangle'>,
+  { SmoothGraphics, Rectangle }: Pick<PixiClasses, 'Graphics' | 'Rectangle'>,
   audio: AudioManager,
   dragController: ReturnType<typeof createDragController>,
   hoverLabel: ReturnType<typeof createHoverLabel>,
   lang: string,
 ) {
-  const graphicsMap = new Set<Graphics>();
+  const graphicsMap = new Set<SmoothGraphics>();
 
   function instantiate(x: number, y: number, sonicObject: VirtualSonicObject): void {
     console.log(`Instantancing...`);
     const { audioPath, svgContext, color, label_en, label_it } = sonicObject;
     console.log(`Instantiating ${audioPath} at ${x}, ${y} (${color}).`);
-    const objInstance = new Graphics();
+    const objInstance = new SmoothGraphics();
     colorizeMark(objInstance, svgContext, color);
 
-    // Graphics has no `anchor` property: center using its geometry bounds.
+    // SmoothGraphics has no `anchor` property: center using its geometry bounds.
     const bounds = objInstance.getLocalBounds();
     objInstance.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     objInstance.position.set(x, y);
@@ -299,7 +300,7 @@ function createSonicObjectManager(
     audio.attach(objInstance, audioPath);
   }
 
-  function erase(target: Graphics): void {
+  function erase(target: SmoothGraphics): void {
     if (!graphicsMap.has(target)) return;
     dragController.cancelIfDragging(target);
     graphicsMap.delete(target);
@@ -313,7 +314,7 @@ function createSonicObjectManager(
     for (const target of Array.from(graphicsMap)) erase(target);
   }
 
-  return { instantiate, erase, clear, objects: graphicsMap as ReadonlySet<Graphics> };
+  return { instantiate, erase, clear, objects: graphicsMap as ReadonlySet<SmoothGraphics> };
 }
 
 type BackgroundFitter = ReturnType<typeof createBackgroundFitter>;
@@ -323,7 +324,7 @@ function createBackgroundFitter(
   container: HTMLElement,
   { Sprite, Text }: Pick<PixiClasses, 'Sprite' | 'Text'>,
   backgroundTexture: Texture,
-  sonicObjects: Iterable<Graphics>,
+  sonicObjects: Iterable<SmoothGraphics>,
 ) {
   const backgroundSprite = new Sprite(backgroundTexture);
   backgroundSprite.anchor.set(0.5);

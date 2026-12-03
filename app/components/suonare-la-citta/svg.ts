@@ -1,4 +1,4 @@
-import type { Graphics, GraphicsContext } from 'pixi.js';
+import type { SmoothGraphics, GraphicsContext } from 'pixi.js';
 
 export function saturatedColor(hue: number): string {
   return `hsl(${hue}, 100%, 50%)`;
@@ -13,7 +13,7 @@ export function saturatedColor(hue: number): string {
  * Pin your PixiJS version and revisit this helper when upgrading PixiJS.
  */
 export function colorizeMark(
-  graphics: Graphics,
+  graphics: SmoothGraphics,
   svgContext: GraphicsContext,
   color: string,
 ): void {

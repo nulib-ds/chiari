@@ -5,7 +5,7 @@ import {workHref} from "./workIndex";
 
 /**
  * A link in running text to a work's page, in the page's language
- * (/it/works/… on an Italian page), set as any link in copy. Name the work by
+ * (/it/opere/… on an Italian page), set as any link in copy. Name the work by
  * its IIIF Manifest, the UUID in the Manifest's address, so the link holds
  * when the collection retitles the work (see workIndex.ts). A work missing
  * from the IIIF cache leaves the words unlinked.

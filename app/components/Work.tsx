@@ -8,7 +8,7 @@ import {workSlug} from "./workIndex";
 /**
  * A work from the collection, shown as a plate: its picture from the IIIF
  * image server, with the children as the caption. The picture and the
- * caption together link to the work's page, in the page's language (/it/works/…
+ * caption together link to the work's page, in the page's language (/it/opere/…
  * on an Italian page). Name it by its IIIF Manifest, the UUID in the
  * Manifest's address, as `id`: Canopy names work pages after their titles,
  * so a page's address changes when the collection retitles the work, and

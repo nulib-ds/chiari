@@ -44,7 +44,7 @@ export function workSlug(ref: string): string {
 }
 
 /**
- * The work's page in the page's language (/it/works/… on an Italian page),
+ * The work's page in the page's language (/it/opere/… on an Italian page),
  * root-relative and without the base path, or "" for a work not found.
  */
 export function workHref(context: any, ref: string): string {
