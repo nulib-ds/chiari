@@ -496,14 +496,15 @@ export function ChiariHeader() {
 
 export const FOOTER = {
   // The footer's words by language: who made the exhibition, under the
-  // partners' logos (<Partners>), then links to the About page's credits and
-  // its account of how the site was built (their headings' ids).
+  // partners' logos (<Partners>), then links to the About page, its credits
+  // and its colophon (their headings' ids).
   en: {
     credit:
       "Promoted and organized by ICONE – European Research Centre for the History and Theory of the Image of Università Vita-Salute San Raffaele, Milan, in collaboration with Northwestern University and Northwestern University Libraries.",
     links: [
+      ["About", "/about"],
       ["Credits", "/about#credits-and-acknowledgments"],
-      ["How this site was built", "/about#how-this-site-was-built"],
+      ["Colophon", "/about#colophon"],
     ],
     rights: "© 2026 Northwestern University.",
   },
@@ -511,8 +512,9 @@ export const FOOTER = {
     credit:
       "Promossa e organizzata da ICONE – Centro europeo di ricerca sulla storia e teoria dell’immagine dell’Università Vita-Salute San Raffaele, Milano, in collaborazione con la Northwestern University e le Northwestern University Libraries.",
     links: [
+      ["Chi Siamo", "/it/about"],
       ["Crediti", "/it/about#crediti-e-ringraziamenti"],
-      ["Come è stato realizzato questo sito", "/it/about#come-e-stato-realizzato-questo-sito"],
+      ["Colophon", "/it/about#colophon"],
     ],
     rights: "© 2026 Northwestern University.",
   },

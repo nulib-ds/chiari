@@ -33,8 +33,24 @@ type Glyph = {d: string; advance: number; descent?: number; ascent?: number};
 
 const GLYPH_DIR = path.resolve("app/scripts/glyphs/glyphs");
 const CAP = 100; // glyph units per cap height
-const SPACE = 32;
+// A word space, and the space between letters (the `tracking` default), in
+// glyph units: open enough that his tight capitals read as words at a
+// heading's size. The header's menu sets its own tracking.
+const SPACE = 60;
+const TRACKING = 16;
 const PAD = 6;
+// In a drawn title, "and" (Italian "e") is written smaller, at MINOR_SCALE of the
+// size, on the same baseline, and underlined in black marker
+// (paint-black.svg, inlined), so the words it joins stand apart.
+const MINOR = new Set(["AND", "E"]);
+const MINOR_SCALE = 0.72;
+const STROKE = (() => {
+  const svg = fs.readFileSync(path.resolve("assets/images/marker/paint-black.svg"), "utf8");
+  return {
+    viewBox: (svg.match(/viewBox="([^"]+)"/) || [])[1] || "0 0 200 24",
+    inner: svg.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/fill="#000000"/g, 'fill="currentColor"'),
+  };
+})();
 // Pair kerning, in glyph units, for pairs whose drawn shapes leave a gap the
 // advances don't: A's right leg slants away from B's left spur.
 const KERN: Record<string, number> = {AB: -16};
@@ -77,7 +93,7 @@ function textOf(node: React.ReactNode, messages?: any): string {
 export default function Hand({
   as: Tag = "h1",
   size = "2rem",
-  tracking = 6,
+  tracking = TRACKING,
   paint = true,
   id,
   className = "",
@@ -141,6 +157,7 @@ export default function Hand({
   let ascent = 0;
   let descent = 0;
   const words = (wrap ? text.split(" ") : [text]).map((word) => {
+    const minor = wrap && MINOR.has(word.toUpperCase());
     const parts: React.ReactNode[] = [];
     let x = 0;
     let prev = "";
@@ -158,14 +175,15 @@ export default function Hand({
       descent = Math.max(descent, g.descent || 0);
       x += g.advance + tracking;
     }
-    return {parts, width: Math.max(0, x - tracking)};
+    const width = Math.max(0, x - tracking);
+    return {parts, minor, width: minor ? width * MINOR_SCALE : width};
   });
   const height = ascent + CAP + descent + 2 * PAD;
   // Unique per text, so several hand headings on a page don't share an id.
   const filterId = `fx-paint-${Array.from(text).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
   const modifier = (Tag === "blockquote" ? " fx-hand--quote" : "") + (wrap ? " fx-hand--wrap" : "");
 
-  const drawn = words.map(({parts, width}, w) => (
+  const drawn = words.map(({parts, minor, width}, w) => (
     <svg
       key={w}
       className="fx-hand__svg"
@@ -185,8 +203,14 @@ export default function Hand({
         </defs>
       ) : null}
       <g fill="currentColor" filter={paint ? `url(#${filterId})` : undefined}>
-        {parts}
+        {minor ? <g transform={`scale(${MINOR_SCALE})`}>{parts}</g> : parts}
       </g>
+      {minor ? (
+        // Under the baseline, hanging below the drawing (it overflows, so
+        // the line keeps its height).
+        <svg x={-4} y={7} width={(width + 8).toFixed(1)} height={17} viewBox={STROKE.viewBox}
+          preserveAspectRatio="none" dangerouslySetInnerHTML={{__html: STROKE.inner}} />
+      ) : null}
     </svg>
   ));
   // Drawn apart, the words are set as inline drawings with a real space

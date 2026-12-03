@@ -67,6 +67,7 @@ To swap a letter:
 - **Output:** inline SVG with solid letters and a slightly wet edge, while the real text stays in the heading for screen readers and search.
 - **Other characters:** A–Z, 0–9, the accented capitals and the marks above are drawn; a heading with any other character (such as `&`) is set whole in Courier Prime instead, as any heading, and the build warns.
 - **Long titles:** `wrap` draws each word apart, so the title breaks between words and its lines balance.
+- **Spacing:** words stand `SPACE` (60) apart and letters `tracking` (16 by default), in glyph units; `KERN` closes pairs whose shapes gape (A then B). In a wrapped title, “and” and Italian “e” are drawn at `MINOR_SCALE` (0.72) on the baseline, underlined in black marker.
 - **Inside a paragraph:** `as="span"` draws a phrase in line with the type (the home page's opener).
 - **Quotations:** `<Hand as="blockquote" cite="Giuseppe Chiari">Art is easy</Hand>` sets a short drawn quotation with a Courier Prime attribution.
 - **Where it goes:** page and section titles (see DESIGN.md, Titles in his hand), and otherwise sparingly: an occasional short phrase or quotation.

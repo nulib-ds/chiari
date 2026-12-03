@@ -323,6 +323,9 @@ main h1 {
   margin-bottom: 3rem;
   line-height: 1;
   color: var(--fx-ink);
+  /* An h3 is typed underlined; drawn, the rule would only show in the word
+   * spaces. */
+  text-decoration: none;
 }
 
 .fx-hand__svg {
@@ -2757,8 +2760,8 @@ main .fx-byline + .fx-plate {
 
 /* -------------------------------------------------------------------------
  * Footer (ChiariFooter in _app.mdx): on the paper, the partners' logos
- * (<Partners>) over the credit line, the links to the About page's credits
- * and its account of how the site was built, and the copyright.
+ * (<Partners>) over the credit line, the links to the About page, its
+ * credits and its colophon, and the copyright.
  * ---------------------------------------------------------------------- */
 
 .canopy-footer {
@@ -2944,18 +2947,6 @@ main .fx-citation {
 
 main .fx-citation p {
   margin: 0;
-}
-
-/* About's credits: the two teams side by side on a wide screen. */
-main .fx-credits {
-  display: grid;
-  gap: 0 3rem;
-}
-
-@media (min-width: 48rem) {
-  main .fx-credits {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* -------------------------------------------------------------------------
