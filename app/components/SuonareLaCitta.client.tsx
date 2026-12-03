@@ -420,7 +420,7 @@ function mountApplication(container: HTMLElement, getMode: () => ToolMode): () =
     app.stage.on('pointerupoutside', onDragEnd);
 
     // Generate background image
-    const backgroundTexture = await Assets.load(withBasePath(`${slcAssetsPath}bg-1.jpg`));
+    const backgroundTexture = await Assets.load(withBasePath(`${slcAssetsPath}bg-2.jpg`));
     if (disposed) return;
     const backgroundSprite = new Sprite(backgroundTexture);
     backgroundSprite.anchor.set(0.5);
