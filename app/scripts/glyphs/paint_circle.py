@@ -17,6 +17,8 @@ random paint.
 Also writes paint-rule.svg, a marker stroke drawn down the page (the rule
 at a caption's or citation's left), paint-arrow-pink.svg, an arrow
 written in two strokes (off a linked picture's caption and an ink button),
+paint-arrow-blue.svg, the same arrow larger and bolder in blue (About's
+Colophon, from a source to what was traced from it),
 and paint-crosses.svg, a bold row of X's on the annotations' 280 × 50 box
 (the home page's splash).
 Also writes paint-magnifier.svg, paint-close-pink.svg (the search field's
@@ -188,6 +190,41 @@ def arrow(seed=23, width=6.5, color="#E5199A"):
             f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
 
 
+def arrow_bold(seed=41, width=11.0, color="#2463E6"):
+    """The caption arrow drawn larger and heavier, on a 140 × 48 box, in blue:
+    About's Colophon points it from a source to what was traced from it.
+    Shaft first, bowed a little more, then the head in one stroke."""
+    rng = random.Random(seed)
+    paths, fibres = [], []
+    tip = (130, 23)
+    steps = 80
+    centre, widths = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        centre.append((8 + (tip[0] - 10) * u, 26.5 - 3.5 * u - 4 * math.sin(math.pi * u)))
+        press = min(1, u / 0.1) * (1 - max(0, (u - 0.8) / 0.2) ** 1.5)
+        widths.append(max(0.8, width * (0.6 + 0.4 * press)))
+    p, f = brush(rng, centre, widths, width, color, jag=0.3, dry=0.9)
+    paths += p
+    fibres += f
+    head = [(104, 7), tip, (105, 40.5)]
+    steps = 60
+    centre, widths = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        (x0, y0), (x1, y1) = (head[0], head[1]) if u <= 0.5 else (head[1], head[2])
+        v = u / 0.5 if u <= 0.5 else (u - 0.5) / 0.5
+        bow = 1.2 * math.sin(math.pi * v)
+        centre.append((x0 + (x1 - x0) * v - bow, y0 + (y1 - y0) * v))
+        press = min(1, u / 0.08) * (1 - max(0, (u - 0.85) / 0.15) ** 1.4)
+        widths.append(max(0.8, width * (0.65 + 0.35 * press)))
+    p, f = brush(rng, centre, widths, width, color, jag=0.3, dry=0.88)
+    paths += p
+    fibres += f
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 48">'
+            f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
+
+
 def crosses(seed=31, width=7.5, count=7, color="#000"):
     """A row of X's struck across a 280 × 50 box, as a typist x-es out a word
     but by marker: each X two quick strokes, the first down to the right, the
@@ -332,7 +369,7 @@ if __name__ == "__main__":
         open(path, "w").write(loop(**params))
         print(os.path.normpath(path))
 
-    for name, svg in (("paint-rule.svg", rule()), ("paint-arrow-pink.svg", arrow()), ("paint-crosses.svg", crosses())):
+    for name, svg in (("paint-rule.svg", rule()), ("paint-arrow-pink.svg", arrow()), ("paint-arrow-blue.svg", arrow_bold()), ("paint-crosses.svg", crosses())):
         path = os.path.join(OUT, name)
         open(path, "w").write(svg)
         print(os.path.normpath(path))

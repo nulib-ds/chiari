@@ -14,6 +14,7 @@ export const components = {
   Splash: './Splash.tsx',
   Beside: './Beside.tsx',
   Figure: './Figure.tsx',
+  Logo: './Logo.tsx',
   InkButton: './InkButton.tsx',
   PageSpread: './PageSpread.tsx',
   Typed: './Typed.tsx',

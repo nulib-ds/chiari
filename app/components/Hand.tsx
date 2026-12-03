@@ -27,6 +27,10 @@ import LocaleString, {localeString, useLocaleMessages} from "./LocaleString";
  *
  * `wrap` draws each word on its own, so a long heading breaks between
  * words, as text does, instead of shrinking to fit.
+ *
+ * `underline` names a word to underline in paint marker, a bold stroke
+ * behind the letters' feet, in `underlineColor` (yellow by default):
+ * <Hand as="h3" wrap underline="thanks">With thanks to</Hand>
  */
 
 type Glyph = {d: string; advance: number; descent?: number; ascent?: number};
@@ -63,6 +67,20 @@ const NAMED: Record<string, string> = {
   "-": "hyphen", "‐": "hyphen", "–": "endash", "—": "emdash",
   "À": "Agrave", "È": "Egrave", "É": "Eacute", "Ì": "Igrave", "Ò": "Ograve", "Ó": "Oacute", "Ù": "Ugrave",
 };
+
+// The paint strokes a word can be underlined with (`underline`), by color:
+// assets/images/marker/paint-<color>.svg, inlined in its own paint.
+const PAINT: Record<string, {viewBox: string; inner: string}> = {};
+function paintStroke(color: string) {
+  if (!PAINT[color]) {
+    const svg = fs.readFileSync(path.resolve(`assets/images/marker/paint-${color}.svg`), "utf8");
+    PAINT[color] = {
+      viewBox: (svg.match(/viewBox="([^"]+)"/) || [])[1] || "0 0 200 24",
+      inner: svg.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, ""),
+    };
+  }
+  return PAINT[color];
+}
 
 let cache: Record<string, Glyph | null> = {};
 function glyph(ch: string): Glyph | null {
@@ -101,6 +119,8 @@ export default function Hand({
   annotate,
   annotateColor = "yellow",
   wrap = false,
+  underline,
+  underlineColor = "yellow",
   children,
 }: {
   as?: "h1" | "h2" | "h3" | "h4" | "blockquote" | "p" | "span";
@@ -119,6 +139,10 @@ export default function Hand({
   annotateColor?: "blue" | "green" | "yellow" | "pink" | "black";
   /** Draw each word apart, so a long heading breaks between words. */
   wrap?: boolean;
+  /** A word to underline in paint marker, behind its letters (any case). */
+  underline?: string;
+  /** Paint color of that underline. */
+  underlineColor?: "blue" | "green" | "yellow" | "pink" | "black";
   children?: React.ReactNode;
 }) {
   const text = textOf(children, useLocaleMessages()).trim().replace(/\s+/g, " ");
@@ -158,6 +182,7 @@ export default function Hand({
   let descent = 0;
   const words = (wrap ? text.split(" ") : [text]).map((word) => {
     const minor = wrap && MINOR.has(word.toUpperCase());
+    const marked = !!underline && word.replace(/[^\p{L}\p{N}]/gu, "").toUpperCase() === underline.toUpperCase();
     const parts: React.ReactNode[] = [];
     let x = 0;
     let prev = "";
@@ -176,14 +201,14 @@ export default function Hand({
       x += g.advance + tracking;
     }
     const width = Math.max(0, x - tracking);
-    return {parts, minor, width: minor ? width * MINOR_SCALE : width};
+    return {parts, minor, marked, width: minor ? width * MINOR_SCALE : width};
   });
   const height = ascent + CAP + descent + 2 * PAD;
   // Unique per text, so several hand headings on a page don't share an id.
   const filterId = `fx-paint-${Array.from(text).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
   const modifier = (Tag === "blockquote" ? " fx-hand--quote" : "") + (wrap ? " fx-hand--wrap" : "");
 
-  const drawn = words.map(({parts, minor, width}, w) => (
+  const drawn = words.map(({parts, minor, marked, width}, w) => (
     <svg
       key={w}
       className="fx-hand__svg"
@@ -201,6 +226,13 @@ export default function Hand({
             <feDisplacementMap in="SourceGraphic" in2="edge" scale={1.2} xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </defs>
+      ) : null}
+      {marked ? (
+        // Under the word, behind it: a bold stroke that laps the letters'
+        // feet and hangs below the drawing (it overflows, so the line keeps
+        // its height).
+        <svg x={-12} y={-24} width={(width + 24).toFixed(1)} height={56} viewBox={paintStroke(underlineColor).viewBox}
+          preserveAspectRatio="none" dangerouslySetInnerHTML={{__html: paintStroke(underlineColor).inner}} />
       ) : null}
       <g fill="currentColor" filter={paint ? `url(#${filterId})` : undefined}>
         {minor ? <g transform={`scale(${MINOR_SCALE})`}>{parts}</g> : parts}

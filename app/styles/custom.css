@@ -729,59 +729,56 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   gap: 1.5rem;
 }
 
-/* Set like the links in copy: bold black type over a pink paint stroke that
- * grows into a band when pointed at or focused. The current page swaps the
- * stroke for an annotation drawn under it, as the main menu's current
- * section does, a random gesture in a random paint color on each load (the
- * head script in _app.mdx sets data-fx-ann and data-fx-ann-color;
- * annotations.css maps the gesture to the mask). It keeps the mark's
- * 280 × 50 shape. Before the script runs, or without it, a yellow wave
- * (annotate-16) stands in. */
+/* Set like the links in copy: bold black type over the links' pink paint
+ * stroke, and circled in pink paint marker when pointed at or focused, as
+ * the home page's copy links are. The current page is circled too. Each
+ * link has its own loop, two of the Watch shelf's (paint-circle-2 and -4,
+ * as masks filled pink), so neither repeats the other or the language
+ * toggle's beside them. */
 .fx-secondary-nav a {
   position: relative;
   color: var(--fx-ink);
   text-decoration: none;
-  /* Room for the current page's mark on every link, so the current one
-   * doesn't ride up in the centred row. The stroke keeps the copy links'
-   * 0.12em under the words. */
+  /* The padding holds the row where it has always been. The words stand
+   * 0.26em into the line and end 0.61em above the link's foot, so the
+   * stroke ends 0.49em above it: 0.12em under the words, as in copy, and
+   * inside the loop. */
   padding-bottom: 0.3em;
-  background: var(--fx-link-paint) left 0 bottom 0.18em / 100% 0.34em no-repeat;
+  background: var(--fx-link-paint) left 0 bottom 0.49em / 100% 0.34em no-repeat;
   white-space: nowrap;
 }
 
 .fx-secondary-nav a:is(:hover, :focus-visible) {
   color: var(--fx-ink);
-  background-size: 100% 0.62em;
 }
 
-.fx-secondary-nav a[aria-current="page"] {
-  background: none;
-}
-
-.fx-secondary-nav a[aria-current="page"]::after {
+.fx-secondary-nav a:is(:hover, :focus-visible, [aria-current="page"])::after {
   content: "";
   position: absolute;
-  left: 50%;
-  top: calc(100% - 0.35em);
-  width: max(100%, 4.5em);
-  aspect-ratio: 280 / 50;
-  transform: translateX(-50%);
+  /* Round the words and their stroke, 0.4em over and under the words, as
+   * a copy link's loop is. */
+  inset: -0.14em -0.75em 0.21em;
+  background-color: var(--fx-pink);
+  -webkit-mask: url("../images/marker/paint-circle-2.svg") center / 100% 100% no-repeat;
+  mask: url("../images/marker/paint-circle-2.svg") center / 100% 100% no-repeat;
   pointer-events: none;
-  background-color: var(--fx-ann, var(--fx-yellow));
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
 }
 
-.fx-secondary-nav a[aria-current="page"]:not([data-fx-ann])::after {
-  -webkit-mask-image: url("../images/marks/annotate-16.svg");
-  mask-image: url("../images/marks/annotate-16.svg");
+.fx-secondary-nav a:nth-of-type(even):is(:hover, :focus-visible, [aria-current="page"])::after {
+  -webkit-mask-image: url("../images/marker/paint-circle-4.svg");
+  mask-image: url("../images/marker/paint-circle-4.svg");
 }
 
 @media (min-width: 70rem) {
+  /* On a tall window the masthead stands lower, so the page has more air
+   * above it: nothing added up to 50rem of height, then a quarter of the
+   * height past that, up to 5rem. The secondary menu and the language
+   * toggle, placed from the masthead's top, move down with it. */
+  .fx-masthead {
+    --fx-mast-top: clamp(0rem, (100svh - 50rem) / 4, 5rem);
+    padding-top: var(--fx-mast-top);
+  }
+
   .fx-masthead .canopy-header {
     grid-template-rows: var(--fx-masthead-row) auto;
   }
@@ -798,13 +795,13 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   .fx-lang {
     position: absolute;
     right: var(--fx-gutter);
-    top: calc(var(--fx-masthead-row) + var(--fx-nav-top) - 0.45rem);
+    top: calc(var(--fx-mast-top) + var(--fx-masthead-row) + var(--fx-nav-top) - 0.45rem);
     z-index: 2;
   }
 
   .fx-secondary-nav {
     position: absolute;
-    top: 0;
+    top: var(--fx-mast-top);
     right: calc(var(--fx-gutter) + 265px + 2rem);
     height: var(--fx-masthead-row);
     align-items: center;
@@ -2744,8 +2741,8 @@ main .fx-byline {
   color: var(--fx-ink);
 }
 
-/* Under a hidden title (Write), the byline is the page's first line, and
- * stands centered over it. */
+/* Under a hidden title, the byline is the page's first line, and stands
+ * centered over it. */
 main h1.sr-only + .fx-byline {
   text-align: center;
 }
@@ -2787,9 +2784,19 @@ main:has(.fx-spread) ~ .canopy-footer {
   text-align: center;
 }
 
+/* The credit line's lines balanced; on a phone, where it runs past the six
+ * lines browsers will balance, it is set so no word is left alone on the
+ * last line. */
 .canopy-footer__inner > p {
   max-width: 48rem;
   margin-inline: auto;
+  text-wrap: balance;
+}
+
+@media (max-width: 47.99rem) {
+  .canopy-footer__inner > p {
+    text-wrap: pretty;
+  }
 }
 
 .fx-footer-links {
@@ -2805,11 +2812,13 @@ main:has(.fx-spread) ~ .canopy-footer {
 /* Partners (Partners.tsx): the logos in a row, black on the paper, each at
  * the height Partners.tsx gives it (--fx-logo-h, 28px by default) so their
  * lettering reads at about one size; a partner without a logo yet is typed
- * by name, struck bold as a wordmark is. The row wraps on a phone. */
+ * by name, struck bold as a wordmark is. Centered, on About as in the
+ * footer; the row wraps on a phone. */
 .fx-partners {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 1.25rem 3rem;
   margin: calc(2 * var(--fx-line)) 0;
   padding: 0;
@@ -2826,7 +2835,6 @@ main:has(.fx-spread) ~ .canopy-footer {
 }
 
 .fx-partners--footer {
-  justify-content: center;
   margin-top: 0;
 }
 
@@ -2947,6 +2955,112 @@ main .fx-citation {
 
 main .fx-citation p {
   margin: 0;
+}
+
+/* About's colophon: Chiari's alphabet, A–Z in two rows, as the lookbook
+ * showed it, beside a plate of the book it was traced from (<Beside>). One
+ * picture to a screen reader (role="img", named in the page's language). */
+main .fx-alphabet {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+main .fx-alphabet .fx-hand {
+  margin: 0;
+}
+
+/* The Colophon's logo (<Logo>), across its column beside the work it was
+ * traced from. */
+/* About's Colophon: six of the twenty annotations, two to a row, beside the
+ * score they were drawn after. Each is its mark's mask (annotations.css),
+ * filled with its paint (data-fx-ann-color), at the mark's own 280 × 50. */
+main .fx-ann-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  align-items: center;
+}
+
+main .fx-ann-sheet > span {
+  position: relative;
+  display: block;
+  aspect-ratio: 280 / 50;
+}
+
+main .fx-ann-sheet > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fx-ann);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+main .fx-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A caption under the letters or the logo (<Figure>) stands a blank line
+ * below them and is set in from their left edge, as a label is under a
+ * picture, keeping to the column: a little on a phone, two blank spaces
+ * (--fx-air-x) beside the picture. */
+main .fx-beside__text .fx-figure__caption {
+  margin-top: var(--fx-line);
+}
+
+main .fx-beside__text .fx-figure__caption > .fx-plate__note {
+  max-width: calc(100% - 0.75rem);
+  margin-left: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+  main .fx-beside__text .fx-figure__caption > .fx-plate__note {
+    max-width: calc(100% - var(--fx-air-x, 2.5rem));
+    margin-left: var(--fx-air-x, 2.5rem);
+  }
+}
+
+/* From the source to what was traced from it, a bold blue arrow
+ * (paint-arrow-blue.svg): on a phone, down from the picture to the letters
+ * or logo under it; beside it, out of the picture, across the gap, to the
+ * letters' or logo's edge, at their middle. Decorative: the caption says
+ * where they come from. */
+main .fx-beside__text .fx-figure {
+  position: relative;
+}
+
+main .fx-beside__text .fx-figure::before {
+  content: "";
+  position: absolute;
+  top: -3.2rem;
+  left: -0.25rem;
+  width: 4.5rem;
+  aspect-ratio: 140 / 48;
+  background: url("../images/marker/paint-arrow-blue.svg") center / 100% 100% no-repeat;
+  transform: rotate(90deg);
+  /* Over the picture, which paints last when it sits on the right. */
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  main .fx-beside__text .fx-figure::before {
+    top: 1.9rem;
+    left: calc(-1 * var(--fx-air-x, 2.5rem) - 5.5rem);
+    width: 8.5rem;
+    transform: rotate(-2deg);
+  }
+
+  main .fx-beside--right .fx-beside__text .fx-figure::before {
+    right: calc(-1 * var(--fx-air-x, 2.5rem) - 5.5rem);
+    left: auto;
+    transform: scaleX(-1) rotate(-2deg);
+  }
 }
 
 /* -------------------------------------------------------------------------

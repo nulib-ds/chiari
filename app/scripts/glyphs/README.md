@@ -24,6 +24,8 @@ All 26 uppercase letters live in `glyphs/*.json` (100-unit cap height, baseline 
 book (Italian doesn't use them), so `compose.py` builds them from his traced V, I and U
 strokes; their JSON says `"constructed": true` with the recipe.
 
+The PDF's pp.55–61 are the book's plates VIII–XIV (Lerici, 1969). About's Colophon shows the alphabet beside plate XIII (p.60, where most letters come from): `assets/images/musica-senza-contrappunto-xiii.jpg`, rendered at 400 dpi as above, cropped of the binding and scaled to 1200 px wide.
+
 ## Digits and marks
 
 Titles need more than letters, so the set also holds:
@@ -90,12 +92,14 @@ Builds both masthead marks from Chiari's handwriting: `art-is-easy.svg` (the fir
 python app/scripts/glyphs/masthead.py letter.jpg bag.jpg
 ```
 
+About's Colophon shows each mark beside the work it was traced from (`<Logo lang="en">` or `"it"`, `app/components/Logo.tsx`).
+
 `--grow` sets how much the English pen stroke is thickened, in source pixels (default 1). It prints both viewBoxes; if their sizes change, update the ratios (`1214 / 278`, `1347 / 278`) in the masthead rules in `app/styles/custom.css`.
 
 ## Marks and annotations
 
 ```bash
-python app/scripts/glyphs/paint_circle.py   # loops, magnifier, clear ×, panel frame + mask, rule, arrow, row of X's
+python app/scripts/glyphs/paint_circle.py   # loops, magnifier, clear ×, panel frame + mask, rule, arrows, row of X's
 python app/scripts/glyphs/annotations.py    # 20 hover annotations + app/styles/annotations.css
 ```
 
