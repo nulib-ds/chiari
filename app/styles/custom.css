@@ -2796,9 +2796,19 @@ main:has(.fx-spread) ~ .canopy-footer {
   text-align: center;
 }
 
+/* The credit line's lines balanced; on a phone, where it runs past the six
+ * lines browsers will balance, it is set so no word is left alone on the
+ * last line. */
 .canopy-footer__inner > p {
   max-width: 48rem;
   margin-inline: auto;
+  text-wrap: balance;
+}
+
+@media (max-width: 47.99rem) {
+  .canopy-footer__inner > p {
+    text-wrap: pretty;
+  }
 }
 
 .fx-footer-links {
@@ -2974,6 +2984,33 @@ main .fx-alphabet .fx-hand {
 
 /* The Colophon's logo (<Logo>), across its column beside the work it was
  * traced from. */
+/* About's Colophon: six of the twenty annotations, two to a row, beside the
+ * score they were drawn after. Each is its mark's mask (annotations.css),
+ * filled with its paint (data-fx-ann-color), at the mark's own 280 × 50. */
+main .fx-ann-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  align-items: center;
+}
+
+main .fx-ann-sheet > span {
+  position: relative;
+  display: block;
+  aspect-ratio: 280 / 50;
+}
+
+main .fx-ann-sheet > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fx-ann);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
 main .fx-logo {
   display: block;
   width: 100%;

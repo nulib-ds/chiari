@@ -23,6 +23,8 @@ Qui ricerca d’archivio e riattivazione procedono insieme: i materiali vengono 
 
 <Hand as="h2" size="1.35rem" wrap>Colophon</Hand>
 
+Le due partiture della pagina Giocare sono state rese suonabili per la mostra. In [*La Strada*](/it/play/la-strada), ogni azione battuta a macchina sul foglio di Chiari è ritagliata dalla scansione delle Libraries, così da poterla spostare, ed è eseguita dalla sua registrazione, o tiene il suo tempo in silenzio dove non ce n’è una; l’ordine che il visitatore dà alle azioni diventa un manifesto IIIF a sé, che Clover suona. In [*Suonare la città*](/it/play/suonare-la-citta), i suoni di una città sono posati su una fotografia di Firenze come segni di pennarello, e mixati mentre vengono spostati.
+
 <Beside side="right">
 <Work slug="art-is-easy-bag" canvas={2} alt="Il davanti di una borsa di carta arancione, stropicciata, con manici di corda: L’ARTE / È / FACILE scritto a pennarello nero sopra la parola stampata DATA." />
 
@@ -43,7 +45,7 @@ Il logotipo inglese, ricalcato dal primo <span lang="en">ART IS EASY</span> sott
 </Figure>
 </Beside>
 
-Le due partiture della pagina Giocare sono state rese suonabili per la mostra. In [*La Strada*](/it/play/la-strada), ogni azione battuta a macchina sul foglio di Chiari è ritagliata dalla scansione delle Libraries, così da poterla spostare, ed è eseguita dalla sua registrazione, o tiene il suo tempo in silenzio dove non ce n’è una; l’ordine che il visitatore dà alle azioni diventa un manifesto IIIF a sé, che Clover suona. In [*Suonare la città*](/it/play/suonare-la-citta), i suoni di una città sono posati su una fotografia di Firenze come segni di pennarello, e mixati mentre vengono spostati.
+Le scritte a mano sono quelle di Chiari, ricalcate dalle sue partiture e dai suoi testi nelle collezioni delle Libraries, e il carattere tipografico è Courier Prime, un carattere da macchina da scrivere. I saggi sono firmati dai loro autori; le traduzioni inglesi degli scritti di Chiari nella pagina Scrivere sono di Tanya Landau. Il codice del sito è open source, [su GitHub](https://github.com/nulib-ds/chiari).
 
 <Beside>
 <Plate src="/images/musica-senza-contrappunto-xiii.jpg" alt="Tavola XIII del libro: una pagina di istruzioni per l’esecuzione nella mano di Chiari, in maiuscolo e in corsivo, per voce femminile, due pietre, contrabbasso, lamiera di latta, il panchetto del pianoforte e un bicchiere capovolto calato sull’acqua." width={1200} height={1727} zoom />
@@ -58,9 +60,24 @@ Tavola XIII di *Musica senza contrappunto* (Lerici, 1969), una delle sette da cu
 </Figure>
 </Beside>
 
-Le scritte a mano sono quelle di Chiari, ricalcate dalle sue partiture e dai suoi testi nelle collezioni delle Libraries, e il carattere tipografico è Courier Prime, un carattere da macchina da scrivere. I saggi sono firmati dai loro autori; le traduzioni inglesi degli scritti di Chiari nella pagina Scrivere sono di Tanya Landau. Il codice del sito è open source, [su GitHub](https://github.com/nulib-ds/chiari).
-
 Le annotazioni sono disegnate, non ricalcate: venti gesti sul modello dei tratti di pennarello colorato e di pennello che Chiari stendeva sulle partiture stampate, tra cui scarabocchi, riccioli, tratteggi, molle, onde e spirali. Uno script traccia ciascuna come farebbe un pennarello: il tratto si posa carico, si allarga e si assottiglia con la pressione, e finisce asciutto. Segnano il menu, le intestazioni, i titoli delle opere e i risultati della ricerca. I loro colori sono campionati dai pennarelli sulle sue partiture e portati a toni medi, perché si vedano sul bianco e sul nero.
+
+<Beside side="right">
+<Plate src="/images/tra-suono-segno-e-colore.jpg" alt="Una partitura per pianoforte stampata, girata su un fianco, segnata a pennarello colorato: un ovale nero attorno a due pentagrammi, un lungo anello giallo, fitti scarabocchi blu e rossi, un ricciolo verde, uno svolazzo blu e tratti di ogni colore nel margine." width={1600} height={1143} zoom />
+
+<Figure>
+<div className="fx-ann-sheet" role="img" aria-label="Sei delle annotazioni, a pennarello: un ovale aperto, un groviglio, un ricciolo, un lazo, uno zigzag e un uncino">
+  <span data-fx-ann="12" data-fx-ann-color="black" />
+  <span data-fx-ann="7" data-fx-ann-color="blue" />
+  <span data-fx-ann="2" data-fx-ann-color="green" />
+  <span data-fx-ann="20" data-fx-ann-color="yellow" />
+  <span data-fx-ann="6" data-fx-ann-color="pink" />
+  <span data-fx-ann="17" data-fx-ann-color="blue" />
+</div>
+
+Una partitura rielaborata da Chiari a pennarello colorato, dal pieghevole di *Giuseppe Chiari. Tra suono, segno e colore*, a cura di Elena Colzi (Galleria Il Ponte, Firenze, 2026).
+</Figure>
+</Beside>
 
 La mostra è un sito web statico realizzato con [Canopy IIIF](https://nulib-ds.github.io/canopy/) e [Clover IIIF](https://clover.iiif.library.northwestern.edu/), strumenti open source delle Northwestern University Libraries. Canopy costruisce un sito a partire da collezioni descritte con [IIIF](https://iiif.io/), l’International Image Interoperability Framework. Le opere provengono dalle Digital Collections delle Libraries. Le loro immagini, i video, i suoni e i metadati sono forniti da Understory, il fornitore di risorse IIIF delle Libraries per i progetti di digital scholarship. Le opere sono mostrate, come i film della pagina Guardare, in Clover, il visualizzatore delle Libraries.
 
@@ -94,7 +111,7 @@ Northwestern University Libraries
 Theo Molina Wong  
 Sviluppo software (freelance)
 
-<Hand as="h3" size="1.1rem" wrap>Ringraziamenti</Hand>
+<Hand as="h3" size="1.1rem" wrap underline="ringraziamenti">Ringraziamenti</Hand>
 
 La Charles Deering McCormick Library of Special Collections and University Archives e le Digital Collections delle Northwestern University Libraries, per aver messo a disposizione i loro fondi e per il sostegno durante tutto il progetto. Il Department of Musicology della Bienen School of Music, Northwestern University. L’Università Vita-Salute San Raffaele e ICONE, per il sostegno scientifico alla ricerca. Mario Chiari e l’Estate di Giuseppe Chiari, per la generosa collaborazione e per il permesso di riprodurre le opere dell’artista
 
