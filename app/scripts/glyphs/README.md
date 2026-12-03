@@ -24,6 +24,8 @@ All 26 uppercase letters live in `glyphs/*.json` (100-unit cap height, baseline 
 book (Italian doesn't use them), so `compose.py` builds them from his traced V, I and U
 strokes; their JSON says `"constructed": true` with the recipe.
 
+The PDF's pp.55–61 are the book's plates VIII–XIV (Lerici, 1969). About's Colophon shows the alphabet beside plate XIII (p.60, where most letters come from): `assets/images/musica-senza-contrappunto-xiii.jpg`, rendered at 400 dpi as above, cropped of the binding and scaled to 1200 px wide.
+
 ## Digits and marks
 
 Titles need more than letters, so the set also holds:
