@@ -2,10 +2,56 @@ import type { Application, BlurFilter, FederatedPointerEvent, SmoothGraphics, Re
 import { colorizeMark } from './svg';
 import type { AudioManager } from './audio';
 import type { VirtualSonicObject } from './types';
+import type { colorMap as colorMapValue } from './sonic-objects';
+
+type ColorMap = typeof colorMapValue;
+
+// ---------------------------------------------------------------------------
+// UI bridge
+// ---------------------------------------------------------------------------
+// The hover label and the edit menu are real HTML elements owned by the React
+// component. This module never touches them directly: it only reports *what*
+// to show and *where* (in pixels, relative to the Pixi container), and the
+// component decides how to render it.
+
+/** Where a sonic object sits, in CSS pixels relative to the container's top-left. */
+export interface ObjectAnchor {
+  /** Horizontal center of the object. */
+  x: number;
+  top: number;
+  bottom: number;
+}
+
+export interface HoverLabelInfo extends ObjectAnchor {
+  label: string;
+}
+
+export interface EditMenuInfo extends ObjectAnchor {
+  /** Stable per-object id, so the component can tell "same menu moved" from "different object". */
+  id: number;
+  label: string;
+  /** Key into `colorMap` for the object's current color. */
+  colorKey: string;
+}
+
+export interface PixiAppUi {
+  /** Show (or move) the hover label. */
+  showHoverLabel(info: HoverLabelInfo): void;
+  hideHoverLabel(): void;
+  /** Open the edit menu, or update it if it's already open (moved, recolored). */
+  openMenu(info: EditMenuInfo): void;
+  closeMenu(): void;
+}
 
 export interface PixiAppController {
   /** Remove every sonic object (and its audio) from the scene. */
   clear(): void;
+  /** Close the edit menu, if open. */
+  closeMenu(): void;
+  /** Delete the object whose edit menu is open. */
+  deleteSelected(): void;
+  /** Recolor the object whose edit menu is open. `colorKey` is a key of `colorMap`. */
+  setSelectedColor(colorKey: string): void;
   dispose(): void;
 }
 
@@ -28,6 +74,9 @@ export interface InitializePixiAppOptions {
   isDisposed: () => boolean;
   controllerRef: PixiAppControllerRef;
   lang: string;
+  /** Sink for hover label / edit menu state; rendered as HTML by the caller. */
+  ui: PixiAppUi;
+  colorMap: ColorMap;
 }
 
 /**
@@ -37,7 +86,7 @@ export interface InitializePixiAppOptions {
  * setup are handled by the caller (see mount-application.ts).
  */
 export async function initializePixiApp(options: InitializePixiAppOptions): Promise<void> {
-  const { container, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang } = options;
+  const { container, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang, ui, colorMap } = options;
   const { Assets, Application, BlurFilter, SmoothGraphics, Rectangle, Sprite, Text } = await import('pixi.js');
 
   const app = new Application();
@@ -51,11 +100,22 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   let backgroundFitter: BackgroundFitter | null = null;
   // Assigned once the sonic object manager exists, below.
   let clearSonicObjects: () => void = () => {};
+  // Likewise assigned once the manager exists; no-ops until then.
+  let menuControls: Pick<SonicObjectManager, 'closeMenu' | 'deleteSelected' | 'setSelectedColor'> | null = null;
   // Register the dispose handle as early as possible: everything from here
   // on is cleaned up correctly even if the caller unmounts mid-setup.
   controllerRef.current = {
     clear(): void {
       clearSonicObjects();
+    },
+    closeMenu(): void {
+      menuControls?.closeMenu();
+    },
+    deleteSelected(): void {
+      menuControls?.deleteSelected();
+    },
+    setSelectedColor(colorKey: string): void {
+      menuControls?.setSelectedColor(colorKey);
     },
     dispose(): void {
       backgroundFitter?.dispose();
@@ -67,21 +127,41 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   container.appendChild(app.canvas);
 
   const pixiClasses: PixiClasses = { SmoothGraphics, BlurFilter, Text, Rectangle, Sprite };
-  const hoverLabel = createHoverLabel(app, pixiClasses);
-  // Bind drag to reposition, and click to erase()
+  const toAnchor = (target: SmoothGraphics): ObjectAnchor => computeAnchor(app, target);
+  const hoverLabel = createHoverLabel(pixiClasses, ui, toAnchor);
+  // Bind drag to reposition, and click to open the edit menu.
   const dragController = createDragController(
     app,
-    (target) => hoverLabel.repositionIfHovering(target),
-    // A click (press and release without dragging) on a sonic object deletes it.
-    (target) => sonicObjectManager.erase(target),
+    (target) => {
+      hoverLabel.repositionIfHovering(target);
+      sonicObjectManager.repositionMenuIfOpen(target);
+    },
+    // A click (press and release without dragging) on a sonic object opens its edit menu.
+    (target) => sonicObjectManager.openMenu(target),
   );
-  const sonicObjectManager = createSonicObjectManager(app, pixiClasses, audio, dragController, hoverLabel, lang);
+  const sonicObjectManager = createSonicObjectManager(
+    app,
+    pixiClasses,
+    audio,
+    dragController,
+    hoverLabel,
+    ui,
+    toAnchor,
+    colorMap,
+    lang,
+  );
   clearSonicObjects = sonicObjectManager.clear;
+  menuControls = sonicObjectManager;
 
   function onStagePointerDown(event: FederatedPointerEvent): void {
-    // Sonic objects handle their own pointerdown (drag / click-to-delete).
+    // Sonic objects handle their own pointerdown (drag / click-to-open-menu).
     // Only a press on empty space, where the stage itself is the target, adds one.
     if (event.target !== app.stage) return;
+    // A press outside an open menu just dismisses it.
+    if (sonicObjectManager.hasOpenMenu()) {
+      sonicObjectManager.closeMenu();
+      return;
+    }
     if (sonicObjects.length === 0) return;
 
     const { x, y } = app.stage.toLocal(event.global);
@@ -120,7 +200,7 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
 
 /** The subset of dynamically-imported pixi.js classes the factories below need. */
 interface PixiClasses {
-  SmoothGraphics: typeof Graphics;
+  SmoothGraphics: typeof SmoothGraphics;
   BlurFilter: typeof BlurFilter;
   Text: typeof Text;
   Rectangle: typeof Rectangle;
@@ -187,41 +267,44 @@ function createDragController(
   return { onDragStart, onDragEnd, cancelIfDragging };
 }
 
-function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClasses, 'Text' | 'BlurFilter'>) {
+/**
+ * Converts an object's on-stage bounds to CSS pixels relative to the container,
+ * which is the coordinate space the HTML overlay is laid out in.
+ */
+function computeAnchor(app: Application, target: SmoothGraphics): ObjectAnchor {
+  const box = target.getBounds();
+  const rect = app.canvas.getBoundingClientRect();
+  // Pixi coordinates are in render pixels; scale in case the canvas is CSS-resized.
+  const scaleX = app.screen.width > 0 ? rect.width / app.screen.width : 1;
+  const scaleY = app.screen.height > 0 ? rect.height / app.screen.height : 1;
+  return {
+    x: (box.x + box.width / 2) * scaleX,
+    top: box.y * scaleY,
+    bottom: (box.y + box.height) * scaleY,
+  };
+}
+
+/**
+ * Tracks which object is hovered and applies the hover blur. The label itself
+ * is an HTML element rendered by the caller; this only reports what and where.
+ */
+function createHoverLabel(
+  { BlurFilter }: Pick<PixiClasses, 'BlurFilter'>,
+  ui: PixiAppUi,
+  toAnchor: (target: SmoothGraphics) => ObjectAnchor,
+) {
   const hoverBlur = new BlurFilter({ strength: 0.75, quality: 4 });
   const defaultBlur = new BlurFilter({ strength: 0.25, quality: 4 });
   const names = new WeakMap<SmoothGraphics, string>();
   let hovered: SmoothGraphics | null = null;
 
-  // One shared label, kept on the stage so it isn't scaled, faded or blurred with the object.
-  const nameLabel = new Text({
-    text: '',
-    style: {
-      fontFamily: 'Courier Prime',
-      fontSize: 16,
-      fontWeight: '600',
-      fill: 0x2b2d35,
-      stroke: { color: 0xffffff, width: 2 },
-    },
-  });
-  nameLabel.anchor.set(0.5, 1);
-  nameLabel.eventMode = 'none';
-  nameLabel.visible = false;
-  app.stage.addChild(nameLabel);
-
-  function positionLabel(target: SmoothGraphics): void {
-    const box = target.getBounds();
-    // Centered above the object, clamped so it never leaves the top of the canvas.
-    // nameLabel.position.set(box.x + box.width / 2, Math.max(nameLabel.height + 4, box.y - 6));
-    nameLabel.position.set(
-      box.x + box.width / 2,
-      box.y + box.height / 2
-    );
+  function showLabel(target: SmoothGraphics): void {
+    ui.showHoverLabel({ label: names.get(target) ?? '', ...toAnchor(target) });
   }
 
   function hide(): void {
     hovered = null;
-    nameLabel.visible = false;
+    ui.hideHoverLabel();
   }
 
   function registerName(target: SmoothGraphics, name: string): void {
@@ -229,14 +312,14 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
     console.log(`register name '${name}' for target ${target.toString()}`);
   }
 
+  function getName(target: SmoothGraphics): string {
+    return names.get(target) ?? '';
+  }
+
   function onHoverStart(this: SmoothGraphics): void {
     this.filters = [hoverBlur];
     hovered = this;
-    nameLabel.text = names.get(this) ?? '';
-    nameLabel.visible = true;
-    // Re-adding moves the label to the top of the stage, above every object.
-    app.stage.addChild(nameLabel);
-    positionLabel(this);
+    showLabel(this);
   }
 
   function onHoverEnd(this: SmoothGraphics): void {
@@ -249,21 +332,44 @@ function createHoverLabel(app: Application, { Text, BlurFilter }: Pick<PixiClass
   }
 
   function repositionIfHovering(target: SmoothGraphics): void {
-    if (hovered === target) positionLabel(target);
+    if (hovered === target) showLabel(target);
   }
 
-  return { defaultBlur, registerName, onHoverStart, onHoverEnd, releaseIfHovering, repositionIfHovering };
+  return { defaultBlur, registerName, getName, onHoverStart, onHoverEnd, releaseIfHovering, repositionIfHovering };
+}
+
+type SonicObjectManager = ReturnType<typeof createSonicObjectManager>;
+
+/** Per-object bookkeeping needed to recolor an object and describe it to the menu. */
+interface SonicObjectRecord {
+  id: number;
+  sonicObject: VirtualSonicObject;
+  colorKey: string;
 }
 
 function createSonicObjectManager(
   app: Application,
-  { SmoothGraphics, Rectangle }: Pick<PixiClasses, 'Graphics' | 'Rectangle'>,
+  { SmoothGraphics, Rectangle }: Pick<PixiClasses, 'SmoothGraphics' | 'Rectangle'>,
   audio: AudioManager,
   dragController: ReturnType<typeof createDragController>,
   hoverLabel: ReturnType<typeof createHoverLabel>,
+  ui: PixiAppUi,
+  toAnchor: (target: SmoothGraphics) => ObjectAnchor,
+  colorMap: ColorMap,
   lang: string,
 ) {
-  const graphicsMap = new Set<SmoothGraphics>();
+  const records = new Map<SmoothGraphics, SonicObjectRecord>();
+  let nextId = 1;
+  // The object whose edit menu is currently open, if any.
+  let menuTarget: SmoothGraphics | null = null;
+
+  /** Reverse lookup: sonic objects carry the resolved color value, the menu works in keys. */
+  function findColorKey(color: VirtualSonicObject['color']): string {
+    for (const [key, value] of Object.entries(colorMap)) {
+      if (value === color) return key;
+    }
+    return '';
+  }
 
   function instantiate(x: number, y: number, sonicObject: VirtualSonicObject): void {
     console.log(`Instantancing...`);
@@ -292,7 +398,7 @@ function createSonicObjectManager(
       hoverLabel.registerName(objInstance, sonicObject.name);
     }
 
-    graphicsMap.add(objInstance);
+    records.set(objInstance, { id: nextId++, sonicObject, colorKey: findColorKey(color) });
     objInstance.on('pointerdown', dragController.onDragStart, objInstance);
     objInstance.on('pointerenter', hoverLabel.onHoverStart, objInstance);
     objInstance.on('pointerleave', hoverLabel.onHoverEnd, objInstance);
@@ -300,21 +406,82 @@ function createSonicObjectManager(
     audio.attach(objInstance, audioPath);
   }
 
+  function describe(target: SmoothGraphics): EditMenuInfo | null {
+    const record = records.get(target);
+    if (!record) return null;
+    return { id: record.id, label: hoverLabel.getName(target), colorKey: record.colorKey, ...toAnchor(target) };
+  }
+
+  function openMenu(target: SmoothGraphics): void {
+    const info = describe(target);
+    if (!info) return;
+    menuTarget = target;
+    // The menu names the object itself, so the hover label would be redundant.
+    hoverLabel.releaseIfHovering(target);
+    ui.openMenu(info);
+  }
+
+  function closeMenu(): void {
+    if (!menuTarget) return;
+    menuTarget = null;
+    ui.closeMenu();
+  }
+
+  function hasOpenMenu(): boolean {
+    return menuTarget !== null;
+  }
+
+  /** Keeps an open menu attached to its object while the object is dragged. */
+  function repositionMenuIfOpen(target: SmoothGraphics): void {
+    if (menuTarget !== target) return;
+    const info = describe(target);
+    if (info) ui.openMenu(info);
+  }
+
+  function setSelectedColor(colorKey: string): void {
+    const target = menuTarget;
+    const record = target ? records.get(target) : undefined;
+    if (!target || !record || !Object.prototype.hasOwnProperty.call(colorMap, colorKey)) return;
+    // Redraw the same SVG geometry in the new color. Geometry (and so the
+    // pivot and hit area set in instantiate) is unchanged.
+    target.clear();
+    colorizeMark(target, record.sonicObject.svgContext, colorMap[colorKey as keyof ColorMap]);
+    record.colorKey = colorKey;
+    repositionMenuIfOpen(target);
+  }
+
+  function deleteSelected(): void {
+    if (menuTarget) erase(menuTarget);
+  }
+
   function erase(target: SmoothGraphics): void {
-    if (!graphicsMap.has(target)) return;
+    if (!records.has(target)) return;
+    if (menuTarget === target) closeMenu();
     dragController.cancelIfDragging(target);
-    graphicsMap.delete(target);
+    records.delete(target);
     audio.remove(target);
     hoverLabel.releaseIfHovering(target);
     target.destroy();
   }
 
   function clear(): void {
-    // Copy first: erase() mutates the set while we iterate.
-    for (const target of Array.from(graphicsMap)) erase(target);
+    // Copy first: erase() mutates the map while we iterate.
+    for (const target of Array.from(records.keys())) erase(target);
   }
 
-  return { instantiate, erase, clear, objects: graphicsMap as ReadonlySet<SmoothGraphics> };
+  return {
+    instantiate,
+    erase,
+    clear,
+    openMenu,
+    closeMenu,
+    hasOpenMenu,
+    repositionMenuIfOpen,
+    setSelectedColor,
+    deleteSelected,
+    // Live view (re-iterable, always current) for the background fitter.
+    objects: { [Symbol.iterator]: () => records.keys() } as Iterable<SmoothGraphics>,
+  };
 }
 
 type BackgroundFitter = ReturnType<typeof createBackgroundFitter>;

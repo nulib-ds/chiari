@@ -2,7 +2,7 @@ import { withBasePath } from '@nulib/canopy/base-path';
 import { createAudioManager, type AudioManager } from './audio';
 import { loadSafeSvgGraphicsContext } from './svg';
 import { colorMap, sonicObjectArray } from './sonic-objects';
-import { initializePixiApp, type PixiAppController, type PixiAppControllerRef } from './app';
+import { initializePixiApp, type PixiAppController, type PixiAppControllerRef, type PixiAppUi } from './app';
 import type { VirtualSonicObject } from './types';
 
 // ---------------------------------------------------------------------------
@@ -12,9 +12,19 @@ export interface ApplicationHandle {
   dispose(): void;
   setPaused(paused: boolean): void;
   clear(): void;
+  /** Close the edit menu, if open. */
+  closeMenu(): void;
+  /** Delete the object whose edit menu is open. */
+  deleteSelected(): void;
+  /** Recolor the object whose edit menu is open. `colorKey` is a key of `colorMap`. */
+  setSelectedColor(colorKey: string): void;
 }
 
-export function mountApplication(container: HTMLElement): ApplicationHandle {
+/**
+ * @param ui Receives hover label / edit menu state. The caller renders these as
+ *           HTML; coordinates are CSS pixels relative to `container`.
+ */
+export function mountApplication(container: HTMLElement, ui: PixiAppUi): ApplicationHandle {
   let disposed = false;
   // Remembered so a pause requested before the audio manager exists still applies.
   let paused = false;
@@ -80,6 +90,8 @@ export function mountApplication(container: HTMLElement): ApplicationHandle {
       isDisposed: () => disposed,
       controllerRef, // Pass dipose reference.
       lang,
+      ui,
+      colorMap,
     });
     console.log(`Initialized pixi with lang=${lang}`);
   })().catch((error) => {
@@ -89,6 +101,15 @@ export function mountApplication(container: HTMLElement): ApplicationHandle {
   return {
     clear(): void {
       controllerRef.current?.clear();
+    },
+    closeMenu(): void {
+      controllerRef.current?.closeMenu();
+    },
+    deleteSelected(): void {
+      controllerRef.current?.deleteSelected();
+    },
+    setSelectedColor(colorKey: string): void {
+      controllerRef.current?.setSelectedColor(colorKey);
     },
     setPaused(next: boolean): void {
       paused = next;
