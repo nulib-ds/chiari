@@ -5,6 +5,41 @@ import {useMDXComponents} from "@mdx-js/react";
 import {withBasePath} from "@nulib/canopy/base-path";
 import {CanopyHeader, CanopyFooter} from "@nulib/canopy/ui";
 
+export const SLUGS = {
+  // The pages' folders in each language other than English, by their English
+  // names: the Italian About page is /it/chi-siamo/, La Strada
+  // /it/giocare/la-strada/. content/it/ is laid out under these names, and
+  // content/it/locale.yml's routes give the works and search pages theirs
+  // (keep them the same). A folder not listed (la-strada, the essays) has
+  // one name in both languages. Suonare la città's Italian page is still at
+  // /it/play/suonare-la-citta/, waiting for its own move.
+  it: {
+    about: "chi-siamo",
+    watch: "guardare",
+    play: "giocare",
+    write: "scrivere",
+    translation: "traduzione",
+    collaborate: "collaborazioni",
+    search: "cerca",
+    works: "opere",
+  },
+};
+
+export function englishSegment(segment) {
+  // A folder's English name, from its name in any language.
+  for (const names of Object.values(SLUGS)) {
+    const english = Object.keys(names).find((key) => names[key] === segment);
+    if (english) return english;
+  }
+  return segment;
+}
+
+export function localSegment(segment, lang) {
+  // A folder's name in a language, from its English name.
+  const names = SLUGS[lang] || {};
+  return Object.prototype.hasOwnProperty.call(names, segment) ? names[segment] : segment;
+}
+
 export const IIIF_SIZE_FALLBACK =
   // Canopy builds IIIF srcsets as `!w,w` at fixed widths (360–1600). The
   // Understory image server rejects `!w,h` whenever w or h exceeds the
@@ -69,7 +104,7 @@ export const SEARCH_LABEL_TAGS =
      Canopy (six above 1280px, five to 1024, four below) with no setting for
      it. To cap the grid at four columns, the search page reports at most
      1024px wide to it; narrower windows still get fewer, as before. */
-  if (location.pathname.replace("/index.html", "").replace(/[/]$/, "").slice(-7) === "/search") {
+  if (${JSON.stringify(["search", SLUGS.it.search])}.indexOf(location.pathname.replace("/index.html", "").replace(/[/]$/, "").split("/").pop()) >= 0) {
     var desc = Object.getOwnPropertyDescriptor(window, "innerWidth");
     var realWidth = desc && desc.get ? function () { return desc.get.call(window); }
       : function () { return document.documentElement.clientWidth; };
@@ -311,9 +346,13 @@ export const ZOOM_SCRIPT =
   });
 })();`;
 
-export function Head() {
+export function Head({page}) {
+  // Only the root 404 page forwards (movedPagesScript): it is the one GitHub
+  // Pages serves for a missing address.
+  const notFound = Boolean(page && page.relativePath === "404.mdx");
   return (
     <>
+      {notFound ? <script dangerouslySetInnerHTML={{__html: movedPagesScript()}} /> : null}
       <Meta />
       {/* Courier Prime is the site's only typeface besides the hand-drawn
           Chiari glyphs. The Northwestern wordmark (Partners.tsx) comes
@@ -342,12 +381,14 @@ export const HEADER_TAGLINE = {
 
 export const SECONDARY_SECTIONS =
   // Sections that sit in the quiet secondary menu beside search instead of
-  // the main nav, matched on the last path segment (`/it/about`, `/search`).
+  // the main nav, matched on the last path segment's English name
+  // (`/about`, `/it/chi-siamo`).
   ["about", "search"];
 
 export function navSection(href) {
+  // The English name of the section a menu link leads to (/it/giocare → play).
   const path = String(href).split(/[?#]/)[0].replace(/\/(index\.html)?$/, "").replace(/\.html$/, "");
-  return path.split("/").pop();
+  return englishSegment(path.split("/").pop());
 }
 
 export const GENERATED_SECTIONS =
@@ -357,18 +398,44 @@ export const GENERATED_SECTIONS =
 
 export function counterpartHref(pathname, locale, locales) {
   // Same page in another locale: the Italian content mirrors the English
-  // folder structure, so swap the /it prefix. Fall back to that locale's
-  // home when the counterpart page doesn't exist.
+  // folder structure under the folders' Italian names (SLUGS), so swap the
+  // /it prefix and the names (/about/ ↔ /it/chi-siamo/). A page not moved to
+  // its Italian folder yet keeps the English names (/it/play/suonare-la-citta/).
+  // Fall back to that locale's home when the counterpart page doesn't exist.
   const prefixes = locales.filter((l) => !l.default).map((l) => l.lang);
   const parts = pathname.replace(/^\/+/, "").split("/");
-  const rest = prefixes.includes(parts[0]) ? parts.slice(1) : parts;
-  const target = [locale.default ? null : locale.lang, ...rest].filter(Boolean).join("/");
+  const rest = (prefixes.includes(parts[0]) ? parts.slice(1) : parts).map(englishSegment);
   const home = locale.default ? "/" : `/${locale.lang}`;
   if (!rest.join("")) return home;
   const generated = GENERATED_SECTIONS.includes(rest[0]);
-  const mdx = `content/${target}`.replace(/\.html$/, ".mdx");
-  const exists = generated || fs.existsSync(mdx) || fs.existsSync(mdx.replace(/\/index\.mdx$/, ".mdx"));
-  return exists ? `/${target}` : home;
+  for (const names of [rest.map((part) => localSegment(part, locale.lang)), rest]) {
+    const target = [locale.default ? null : locale.lang, ...names].filter(Boolean).join("/");
+    const mdx = `content/${target}`.replace(/\.html$/, ".mdx");
+    if (generated || fs.existsSync(mdx) || fs.existsSync(mdx.replace(/\/index\.mdx$/, ".mdx"))) return `/${target}`;
+  }
+  return home;
+}
+
+export function movedPagesScript() {
+  // GitHub Pages answers an address with no page with the site's root
+  // 404.html, whatever its folder. Until December 2026 the Italian pages
+  // had the English folders' names (/it/about/, /it/works/la-strada.html);
+  // there, an old Italian address goes on to the page's Italian one
+  // (/it/chi-siamo/, /it/opere/la-strada.html) with its query and hash, so
+  // a link shared before the move, a La Strada variation among them, still
+  // opens.
+  const prefix = withBasePath("/it/");
+  return `(function () {
+  var names = ${JSON.stringify(SLUGS.it)};
+  var prefix = ${JSON.stringify(prefix.endsWith("/") ? prefix : prefix + "/")};
+  var path = location.pathname;
+  if (path.indexOf(prefix) !== 0) return;
+  var parts = path.slice(prefix.length).split("/");
+  var moved = parts.map(function (part) {
+    return Object.prototype.hasOwnProperty.call(names, part) ? names[part] : part;
+  });
+  if (moved.join("/") !== parts.join("/")) location.replace(prefix + moved.join("/") + location.search + location.hash);
+})();`;
 }
 
 export function siteString(site, key, fallback) {
@@ -426,10 +493,12 @@ export function ChiariHeader() {
   const PageContext = globalThis[Symbol.for("__CANOPY_PAGE_CONTEXT__")];
   const context = PageContext ? React.useContext(PageContext) : null;
   // Canopy leaves isActive unset on primary links, so mark the section the
-  // current page lives under (e.g. /it/play/la-strada/ → Play).
+  // current page lives under (e.g. /it/giocare/la-strada/ → Giocare), by the
+  // folders' English names (SLUGS), so a page not yet in its Italian folder
+  // (/it/play/suonare-la-citta/) still marks it.
   const page = (context && context.page) || {};
   const site = (context && context.site) || {};
-  const pageSegments = String(page.href || page.url || "").split(/[?#]/)[0].split("/");
+  const pageSegments = String(page.href || page.url || "").split(/[?#]/)[0].split("/").map(englishSegment);
   const links = ((context && context.primaryNavigation) || []).map((link) => ({
     ...link,
     isActive: link.isActive || pageSegments.includes(navSection(link.href)),
@@ -505,9 +574,9 @@ export const FOOTER = {
     credit:
       "Promossa e organizzata da ICONE – Centro europeo di ricerca sulla storia e teoria dell’immagine dell’Università Vita-Salute San Raffaele, Milano, in collaborazione con la Northwestern University e le Northwestern University Libraries.",
     links: [
-      ["Chi Siamo", "/it/about"],
-      ["Crediti", "/it/about#crediti-e-ringraziamenti"],
-      ["Colophon", "/it/about#colophon"],
+      ["Chi Siamo", "/it/chi-siamo"],
+      ["Crediti", "/it/chi-siamo#crediti-e-ringraziamenti"],
+      ["Colophon", "/it/chi-siamo#colophon"],
     ],
     rights: "© 2026",
   },

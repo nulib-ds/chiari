@@ -18,7 +18,7 @@ export function pageLocale(context: any): string {
   return typeof locale === "string" && locale ? locale : "en";
 }
 
-/** A route as a root-relative path: Canopy keeps them bare ("it/works"). */
+/** A route as a root-relative path: Canopy keeps them bare ("it/opere"). */
 function rooted(route: unknown, name: string): string {
   const path = typeof route === "string" && route.trim() ? route : name;
   return "/" + path.replace(/^\/+|\/+$/g, "");
@@ -26,7 +26,7 @@ function rooted(route: unknown, name: string): string {
 
 /**
  * One of the page's routes, `works` or `search`, as its language's
- * locale.yml gives it (/it/works on an Italian page), else the default.
+ * locale.yml gives it (/it/opere on an Italian page), else the default.
  */
 export function localeRoute(context: any, name: "works" | "search"): string {
   const routes = context && context.site && context.site.routes;

@@ -8,7 +8,7 @@ import {asMap, firstOf, inLanguage, labelIn, normalizeLabel} from "./workLanguag
 /**
  * A work page's metadata and required statement in the page's language (see
  * workLanguage.ts), each indexed value linking to the works that share it on
- * the page's own search page: /it/search on an Italian page, where Canopy's
+ * the page's own search page: /it/cerca on an Italian page, where Canopy's
  * links always went to the English one.
  *
  * <WorkMetadata manifest={props.manifest} />
