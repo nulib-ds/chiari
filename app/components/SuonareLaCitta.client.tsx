@@ -36,14 +36,19 @@ export default function SuonareLaCitta() {
     style={{
       position: 'relative',
       // Break out of parent columns' allowed width.
-      width: '100vw',
-      marginLeft: 'calc(50% - 50vw)',
+      width: '100%',
       // Default aspect ratio, will be overridden by app.
       aspectRatio: '1 / 1',
     }}>
       {/* Nerd Fonts official webfont stylesheet, for browsers without local fonts. */}
       <link rel="stylesheet" href="https://www.nerdfonts.com/assets/css/webfont.css" />
-      <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
+      <div ref={containerRef} style={{
+        position: 'absolute',
+        width: '100vw',
+        marginLeft: 'calc(50% - 50vw)',
+        inset: 0
+      }}
+      />
 
       {/* Position is relative to the app container, not the Pixi scene. */}
       <div
@@ -81,6 +86,28 @@ export default function SuonareLaCitta() {
             onClick={() => selectMode('eraser')}
           >
           <i className="nf nf-fa-eraser" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Delete
+          </button>
+        </div>
+        <div className="fx-strada__compare" role="group">
+          <button
+          type="button"
+          className="fx-strada__segment"
+          aria-label="Pause"
+          title="Pause audio playback."
+          onClick={() => console.log("Pause")}
+          >
+          <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Pause
+          </button>
+        </div>
+        <div className="fx-strada__compare" role="group">
+          <button
+          type="button"
+          className="fx-strada__segment"
+          aria-label="Share"
+          title="Share your creation"
+          onClick={() => console.log("Share")}
+          >
+          <i className="nf nf-oct-share" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Share
           </button>
         </div>
       </div>

@@ -39,7 +39,7 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   const { Assets, Application, BlurFilter, Graphics, Rectangle, Sprite, Text } = await import('pixi.js');
 
   const app = new Application();
-  await app.init({ background: '#ffffff00', resizeTo: container });
+  await app.init({ background: '#fbfbf900', resizeTo: container });
 
   if (isDisposed()) {
     app.destroy(true, { children: true });

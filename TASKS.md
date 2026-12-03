@@ -73,7 +73,7 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 - [ ] Keep each annotation in its place on the photo when the window changes size. Now they stay put as the photo shrinks, and some end up off it.
 #### Annotations interaction
 - [ ] When someone hovers over or selects an annotation, show its name in white on a black box, so it's easy to read anywhere on the photo and meets accessibility guidelines.
-- [ ] With the black box, we no longer need to blur the annotation.
+- [x] With the black box, we no longer need to blur the annotation.
 - [ ] Add an × to an annotation's black name box, so clicking it removes the annotation. Then we can take out the Eraser button and its step in How to Play.
 - [ ] Give each annotation a readable name, such as "Police sirens" or "CTA Brown Line", in place of run-together names like "policesirens". The black box and the list will both show it.
 #### Misc
