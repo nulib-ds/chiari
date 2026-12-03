@@ -25,8 +25,8 @@ book (Italian doesn't use them), so `compose.py` builds them from his traced V, 
 strokes; their JSON says `"constructed": true` with the recipe.
 
 B has a second form for inside a word, `B.medial`: the same tracing with its long top bar cut back
-25 units at the left and the end rounded (`trim_left` in `sources.json`), so the bar doesn't run into
-the letter before it. It keeps the B's origin and advance, so its stem stands where the B's does.
+35 units at the left, the end rounded and the letter cropped to it (`trim_left` in `sources.json`), so
+it sits closer to the letter before it without the bar running into it.
 
 The PDF's pp.55–61 are the book's plates VIII–XIV (Lerici, 1969). About's Colophon shows the alphabet beside plate XIII (p.60, where most letters come from): `assets/images/musica-senza-contrappunto-xiii.jpg`, rendered at 400 dpi as above, cropped of the binding and scaled to 1200 px wide.
 
@@ -52,7 +52,7 @@ python marks.py                 # quotes, hyphen and accented capitals from the 
 python word.py "ART IS EASY" out.svg --paint
 ```
 
-`glyph.py`, which `build.py` calls for each entry, also takes `--cap`, `--weight-ref x0 y0 x1 y1` and `--min-area` for a single mark, and `--trim-left` (`trim_left`), which cuts back the stroke that reaches furthest left by that many units and rounds its end.
+`glyph.py`, which `build.py` calls for each entry, also takes `--cap`, `--weight-ref x0 y0 x1 y1` and `--min-area` for a single mark, and `--trim-left` (`trim_left`), which cuts back the stroke that reaches furthest left by that many units, rounds its end and crops the letter to it.
 
 To swap a letter:
 1. Find candidates with `segment.py page.png x0 y0 x1 y1 sheet.png`. It numbers each letter in a line and prints its box.

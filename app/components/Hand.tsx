@@ -56,11 +56,12 @@ const STROKE = (() => {
   };
 })();
 // Pair kerning, in glyph units, for pairs whose drawn shapes leave a gap the
-// advances don't: A's right leg slants away from B's stem.
-const KERN: Record<string, number> = {AB: -16};
+// advances don't: A's right leg slants away under B's top bar.
+const KERN: Record<string, number> = {AB: -9};
 // Letters drawn another way after a letter, inside a word, by the file they're
-// in: B's long top bar is shortened at the left, so it doesn't run into the
-// letter before it. A B that starts a word keeps the whole bar.
+// in: B's long top bar is cut back at the left, so the B sits closer to the
+// letter before it without the bar running into it. A B that starts a word
+// keeps the whole bar.
 const MEDIAL: Record<string, string> = {B: "B.medial"};
 // Characters drawn from a glyph with a name, by the file they're in. Curly and
 // straight quotation marks, and primes, are all his one mark.

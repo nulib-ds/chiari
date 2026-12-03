@@ -17,8 +17,8 @@ ap.add_argument("--color", default="#000")
 ap.add_argument("--stroke", type=float, default=5)
 a = ap.parse_args()
 
-KERN = {"AB": -16}  # as in Hand.tsx
-MEDIAL = {"B": "B.medial"}  # as in Hand.tsx: B after a letter, its bar shortened
+KERN = {"AB": -9}  # as in Hand.tsx
+MEDIAL = {"B": "B.medial"}  # as in Hand.tsx: B after a letter, its bar cut back
 
 x, parts, descent, prev = 0.0, [], 0.0, ""
 for ch in a.word:
