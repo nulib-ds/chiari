@@ -782,6 +782,15 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 }
 
 @media (min-width: 70rem) {
+  /* On a tall window the masthead stands lower, so the page has more air
+   * above it: nothing added up to 50rem of height, then a quarter of the
+   * height past that, up to 5rem. The secondary menu and the language
+   * toggle, placed from the masthead's top, move down with it. */
+  .fx-masthead {
+    --fx-mast-top: clamp(0rem, (100svh - 50rem) / 4, 5rem);
+    padding-top: var(--fx-mast-top);
+  }
+
   .fx-masthead .canopy-header {
     grid-template-rows: var(--fx-masthead-row) auto;
   }
@@ -798,13 +807,13 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   .fx-lang {
     position: absolute;
     right: var(--fx-gutter);
-    top: calc(var(--fx-masthead-row) + var(--fx-nav-top) - 0.45rem);
+    top: calc(var(--fx-mast-top) + var(--fx-masthead-row) + var(--fx-nav-top) - 0.45rem);
     z-index: 2;
   }
 
   .fx-secondary-nav {
     position: absolute;
-    top: 0;
+    top: var(--fx-mast-top);
     right: calc(var(--fx-gutter) + 265px + 2rem);
     height: var(--fx-masthead-row);
     align-items: center;
