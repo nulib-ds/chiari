@@ -92,12 +92,14 @@ Builds both masthead marks from Chiari's handwriting: `art-is-easy.svg` (the fir
 python app/scripts/glyphs/masthead.py letter.jpg bag.jpg
 ```
 
+About's Colophon shows each mark beside the work it was traced from (`<Logo lang="en">` or `"it"`, `app/components/Logo.tsx`).
+
 `--grow` sets how much the English pen stroke is thickened, in source pixels (default 1). It prints both viewBoxes; if their sizes change, update the ratios (`1214 / 278`, `1347 / 278`) in the masthead rules in `app/styles/custom.css`.
 
 ## Marks and annotations
 
 ```bash
-python app/scripts/glyphs/paint_circle.py   # loops, magnifier, clear ×, panel frame + mask, rule, arrow, row of X's
+python app/scripts/glyphs/paint_circle.py   # loops, magnifier, clear ×, panel frame + mask, rule, arrows, row of X's
 python app/scripts/glyphs/annotations.py    # 20 hover annotations + app/styles/annotations.css
 ```
 

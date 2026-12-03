@@ -2955,11 +2955,77 @@ main .fx-citation p {
 main .fx-alphabet {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1.5rem;
 }
 
 main .fx-alphabet .fx-hand {
   margin: 0;
+}
+
+/* The Colophon's logo (<Logo>), across its column beside the work it was
+ * traced from. */
+main .fx-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A caption under the letters or the logo (<Figure>) stands a blank line
+ * below them and is set in from their left edge, as a label is under a
+ * picture, keeping to the column: a little on a phone, two blank spaces
+ * (--fx-air-x) beside the picture. */
+main .fx-beside__text .fx-figure__caption {
+  margin-top: var(--fx-line);
+}
+
+main .fx-beside__text .fx-figure__caption > .fx-plate__note {
+  max-width: calc(100% - 0.75rem);
+  margin-left: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+  main .fx-beside__text .fx-figure__caption > .fx-plate__note {
+    max-width: calc(100% - var(--fx-air-x, 2.5rem));
+    margin-left: var(--fx-air-x, 2.5rem);
+  }
+}
+
+/* From the source to what was traced from it, a bold blue arrow
+ * (paint-arrow-blue.svg): on a phone, down from the picture to the letters
+ * or logo under it; beside it, out of the picture, across the gap, to the
+ * letters' or logo's edge, at their middle. Decorative: the caption says
+ * where they come from. */
+main .fx-beside__text .fx-figure {
+  position: relative;
+}
+
+main .fx-beside__text .fx-figure::before {
+  content: "";
+  position: absolute;
+  top: -3.2rem;
+  left: -0.25rem;
+  width: 4.5rem;
+  aspect-ratio: 140 / 48;
+  background: url("../images/marker/paint-arrow-blue.svg") center / 100% 100% no-repeat;
+  transform: rotate(90deg);
+  /* Over the picture, which paints last when it sits on the right. */
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  main .fx-beside__text .fx-figure::before {
+    top: 1.9rem;
+    left: calc(-1 * var(--fx-air-x, 2.5rem) - 5.5rem);
+    width: 8.5rem;
+    transform: rotate(-2deg);
+  }
+
+  main .fx-beside--right .fx-beside__text .fx-figure::before {
+    right: calc(-1 * var(--fx-air-x, 2.5rem) - 5.5rem);
+    left: auto;
+    transform: scaleX(-1) rotate(-2deg);
+  }
 }
 
 /* -------------------------------------------------------------------------
