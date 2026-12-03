@@ -729,56 +729,44 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   gap: 1.5rem;
 }
 
-/* Set like the links in copy: bold black type over a pink paint stroke that
- * grows into a band when pointed at or focused. The current page swaps the
- * stroke for an annotation drawn under it, as the main menu's current
- * section does, a random gesture in a random paint color on each load (the
- * head script in _app.mdx sets data-fx-ann and data-fx-ann-color;
- * annotations.css maps the gesture to the mask). It keeps the mark's
- * 280 × 50 shape. Before the script runs, or without it, a yellow wave
- * (annotate-16) stands in. */
+/* Set like the links in copy: bold black type over the links' pink paint
+ * stroke, and circled in pink paint marker when pointed at or focused, as
+ * the home page's copy links are. The current page is circled too. Each
+ * link has its own loop, two of the Watch shelf's (paint-circle-2 and -4,
+ * as masks filled pink), so neither repeats the other or the language
+ * toggle's beside them. */
 .fx-secondary-nav a {
   position: relative;
   color: var(--fx-ink);
   text-decoration: none;
-  /* Room for the current page's mark on every link, so the current one
-   * doesn't ride up in the centred row. The stroke keeps the copy links'
-   * 0.12em under the words. */
+  /* The padding holds the row where it has always been. The words stand
+   * 0.26em into the line and end 0.61em above the link's foot, so the
+   * stroke ends 0.49em above it: 0.12em under the words, as in copy, and
+   * inside the loop. */
   padding-bottom: 0.3em;
-  background: var(--fx-link-paint) left 0 bottom 0.18em / 100% 0.34em no-repeat;
+  background: var(--fx-link-paint) left 0 bottom 0.49em / 100% 0.34em no-repeat;
   white-space: nowrap;
 }
 
 .fx-secondary-nav a:is(:hover, :focus-visible) {
   color: var(--fx-ink);
-  background-size: 100% 0.62em;
 }
 
-.fx-secondary-nav a[aria-current="page"] {
-  background: none;
-}
-
-.fx-secondary-nav a[aria-current="page"]::after {
+.fx-secondary-nav a:is(:hover, :focus-visible, [aria-current="page"])::after {
   content: "";
   position: absolute;
-  left: 50%;
-  top: calc(100% - 0.35em);
-  width: max(100%, 4.5em);
-  aspect-ratio: 280 / 50;
-  transform: translateX(-50%);
+  /* Round the words and their stroke, 0.4em over and under the words, as
+   * a copy link's loop is. */
+  inset: -0.14em -0.75em 0.21em;
+  background-color: var(--fx-pink);
+  -webkit-mask: url("../images/marker/paint-circle-2.svg") center / 100% 100% no-repeat;
+  mask: url("../images/marker/paint-circle-2.svg") center / 100% 100% no-repeat;
   pointer-events: none;
-  background-color: var(--fx-ann, var(--fx-yellow));
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
 }
 
-.fx-secondary-nav a[aria-current="page"]:not([data-fx-ann])::after {
-  -webkit-mask-image: url("../images/marks/annotate-16.svg");
-  mask-image: url("../images/marks/annotate-16.svg");
+.fx-secondary-nav a:nth-of-type(even):is(:hover, :focus-visible, [aria-current="page"])::after {
+  -webkit-mask-image: url("../images/marker/paint-circle-4.svg");
+  mask-image: url("../images/marker/paint-circle-4.svg");
 }
 
 @media (min-width: 70rem) {
@@ -2753,8 +2741,8 @@ main .fx-byline {
   color: var(--fx-ink);
 }
 
-/* Under a hidden title (Write), the byline is the page's first line, and
- * stands centered over it. */
+/* Under a hidden title, the byline is the page's first line, and stands
+ * centered over it. */
 main h1.sr-only + .fx-byline {
   text-align: center;
 }

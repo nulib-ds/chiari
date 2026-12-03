@@ -6,10 +6,10 @@ import React from "react";
  *   ---
  *   title: Write
  *   meta:
- *     byline: Page and translations by Tanya Landau
+ *     byline: By Tanya Landau
  *   ---
  *
- * Write it role first ("Text by …", "Page and translations by …"), in the
+ * Write it "By …", or role first ("Text by …", "Page and translations by …"), in the
  * page's own language. A page without one shows nothing.
  *
  * Each name is underlined with a paint-marker stroke, its color picked at

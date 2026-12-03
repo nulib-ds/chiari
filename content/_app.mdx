@@ -128,13 +128,6 @@ export const SEARCH_LABEL_TAGS =
       titles[t].setAttribute("data-fx-ann", 1 + Math.floor(Math.random() * ANNOTATIONS));
       titles[t].setAttribute("data-fx-ann-color", colors[Math.floor(Math.random() * colors.length)]);
     }
-    /* The current page in the secondary menu (About, Works) takes a random
-       gesture under it in a random color, fresh on each load. */
-    var current = document.querySelectorAll(".fx-secondary-nav a[aria-current='page']:not([data-fx-ann])");
-    for (var p = 0; p < current.length; p++) {
-      current[p].setAttribute("data-fx-ann", 1 + Math.floor(Math.random() * ANNOTATIONS));
-      current[p].setAttribute("data-fx-ann-color", colors[Math.floor(Math.random() * colors.length)]);
-    }
     /* Each main menu item takes its own random gesture and color, fresh on
        each load: no gesture repeats across the row, and neighbors never
        share a color. CSS draws it on hover and for the current section.
