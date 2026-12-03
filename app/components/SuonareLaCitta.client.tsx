@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { mountApplication } from './suonare-la-citta/mount-app';
+import { mountApplication, type ApplicationHandle } from './suonare-la-citta/mount-app';
 import type { ToolMode } from './suonare-la-citta/types';
 
 const toolButtonStyle: React.CSSProperties = {
@@ -18,13 +18,26 @@ const toolButtonStyle: React.CSSProperties = {
 export default function SuonareLaCitta() {
   const containerRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<ToolMode>('move');
+  const appRef = useRef<ApplicationHandle | null>(null);
   const [mode, setMode] = useState<ToolMode>('move');
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    return mountApplication(element, () => modeRef.current);
+    const app = mountApplication(element, () => modeRef.current);
+    appRef.current = app;
+    return () => {
+      appRef.current = null;
+      app.dispose();
+    };
   }, []);
+
+  function togglePaused(): void {
+    const next = !paused;
+    setPaused(next);
+    appRef.current?.setPaused(next);
+  }
 
   function selectMode(nextMode: ToolMode): void {
     modeRef.current = nextMode;
@@ -99,11 +112,12 @@ export default function SuonareLaCitta() {
           <button
           type="button"
           className="fx-strada__segment"
-          aria-label="Pause"
-          title="Pause audio playback."
-          onClick={() => console.log("Pause")}
+          aria-label={paused ? 'Play' : 'Pause'}
+          aria-pressed={paused}
+          title={paused ? 'Resume audio playback.' : 'Pause audio playback.'}
+          onClick={togglePaused}
           >
-          <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Pause
+          <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {paused ? 'Play' : 'Pause'}
           </button>
         </div>
         <div className="fx-strada__compare" role="group" style={{ justifySelf:'end'}}>

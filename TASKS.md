@@ -67,10 +67,10 @@ Check the [master document](https://docs.google.com/spreadsheets/d/1-aGPaTOeCPDg
 - [x] Make buttons look like La Strada's Original and Variation buttons: rounded, outlined in black, with a word on each, and the one in use filled in black.
 - [ ] Add a Share button to that row of buttons above the photo, next to Pencil and Move, as La Strada does.
 - [ ] Share should copy a link that opens the soundscape just as the visitor left it, with every annotation in its place.
-- [ ] Add "Pause" button.
+- [x] Add "Pause" button.
 ####  Size and annotations
 - [x] Let the photo area fill the window from edge to edge, as La Strada's sheet does.
-- [ ] Keep each annotation in its place on the photo when the window changes size. Now they stay put as the photo shrinks, and some end up off it.
+- [x] Keep each annotation in its place on the photo when the window changes size. Now they stay put as the photo shrinks, and some end up off it.
 #### Annotations interaction
 - [ ] When someone hovers over or selects an annotation, show its name in white on a black box, so it's easy to read anywhere on the photo and meets accessibility guidelines.
 - [x] With the black box, we no longer need to blur the annotation.

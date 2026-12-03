@@ -8,8 +8,15 @@ import type { ToolMode, VirtualSonicObject } from './types';
 // ---------------------------------------------------------------------------
 // The exhibit
 // ---------------------------------------------------------------------------
-export function mountApplication(container: HTMLElement, getMode: () => ToolMode): () => void {
+export interface ApplicationHandle {
+  dispose(): void;
+  setPaused(paused: boolean): void;
+}
+
+export function mountApplication(container: HTMLElement, getMode: () => ToolMode): ApplicationHandle {
   let disposed = false;
+  // Remembered so a pause requested before the audio manager exists still applies.
+  let paused = false;
   let audio: AudioManager | null = null;
   const controllerRef: PixiAppControllerRef = { current: null };
 
@@ -36,6 +43,7 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
       return;
     }
     audio = newAudio;
+    if (paused) void newAudio.setPaused(true).catch((error: unknown) => console.error('Unable to pause audio:', error));
 
     // Fetch and repair malformed point-only paths before PixiJS parses SVG geometry,
     // and resolve each sonic object's audio file path.
@@ -74,12 +82,18 @@ export function mountApplication(container: HTMLElement, getMode: () => ToolMode
     console.error('Unable to initialize SuonareLaCitta:', error);
   });
 
-  return () => {
-    disposed = true;
-    container.removeEventListener('pointerdown', unlockAudio);
-    audio?.dispose();
-    audio = null;
-    controllerRef.current?.dispose();
-    controllerRef.current = null;
+  return {
+    setPaused(next: boolean): void {
+      paused = next;
+      void audio?.setPaused(next).catch((error: unknown) => console.error('Unable to pause audio:', error));
+    },
+    dispose(): void {
+      disposed = true;
+      container.removeEventListener('pointerdown', unlockAudio);
+      audio?.dispose();
+      audio = null;
+      controllerRef.current?.dispose();
+      controllerRef.current = null;
+    },
   };
 }
