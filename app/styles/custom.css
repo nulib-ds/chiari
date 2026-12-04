@@ -1992,6 +1992,24 @@ main .fx-typed .fx-typed__rule--under {
   text-align: right;
 }
 
+/* PageSpread's `original`: Chiari's Italian, folded under the translation.
+ * The summary reads as a link; the browser's own triangle and focus ring
+ * stay. */
+.fx-leaf__original {
+  margin-top: calc(1.5 * var(--fx-line));
+}
+
+.fx-leaf__original > summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.fx-leaf__original[open] > summary {
+  margin-bottom: var(--fx-line);
+}
+
 /* Chiari's rules across the page. */
 .fx-leaf__text hr {
   margin: var(--fx-line) 0;
