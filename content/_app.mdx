@@ -364,7 +364,8 @@ export const SITE_PREVIEW = {
   // The picture a shared link unfurls with (og:image) when its page names
   // none: the home page's. A page names its own in its front matter, as
   // meta.image with meta.imageAlt; app/scripts/previews/crop.py cuts them
-  // to the card's shape, 1200 × 630.
+  // to the card's shape, 1200 × 630. (A top-level `image` would do for the
+  // preview, but Canopy also puts it beside the page's search result.)
   image: "/images/previews/home.jpg",
   alt: {
     en: "Black-and-white photograph of Giuseppe Chiari seated in a dark sweater, head bent, holding a megaphone close to his mouth with both hands.",
