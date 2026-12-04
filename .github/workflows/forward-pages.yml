@@ -7,10 +7,11 @@ name: Forward GitHub Pages to chiari.northwestern.pub
 # domain with its query and hash. /chiari/works/x.html?v=2#y goes on to
 # https://chiari.northwestern.pub/works/x.html?v=2#y.
 #
-# That keeps links shared before the move working, and La Strada's
-# playthrough links too, which name the site by its manifest's id
-# (https://nulib-ds.github.io/chiari/la-strada/...). To retire Pages
-# altogether: delete this file and turn Pages off (Settings → Pages).
+# That keeps links shared before the move working, La Strada's variations
+# among them, and La Strada's IIIF ids from before December 2026, which
+# named https://nulib-ds.github.io/chiari/la-strada/. To retire Pages
+# altogether: delete this file and turn Pages off (Settings → Pages). Links
+# shared before the move stop working then.
 #
 # It runs when this file changes, or by hand. No checkout and no npm: the
 # page is written here.

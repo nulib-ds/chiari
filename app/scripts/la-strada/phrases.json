@@ -1,5 +1,5 @@
 {
-  "base": "https://nulib-ds.github.io/chiari/la-strada",
+  "base": "https://chiari.northwestern.pub/la-strada",
   "label": "La strada",
   "summary": "Typescript score by Giuseppe Chiari, 1964, dedicated to George Maciunas.",
   "canvas": {"pitch": 24},

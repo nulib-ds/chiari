@@ -9,7 +9,7 @@
  *
  * npm runs it before every build and every `npm run dev` (package.json), and its output
  * is kept in the repository too: assets/la-strada/playthrough/original.json, published
- * at https://nulib-ds.github.io/chiari/la-strada/playthrough/original.json. Every other
+ * at https://chiari.northwestern.pub/la-strada/playthrough/original.json. Every other
  * order has a variation instead, which the exhibit's page rebuilds from its address.
  */
 

@@ -110,7 +110,7 @@ The playthrough a variation names hangs its ids from `…/la-strada/playthrough/
 npm run playthrough   # writes assets/la-strada/playthrough/original.json
 ```
 
-It is published at `https://nulib-ds.github.io/chiari/la-strada/playthrough/original.json`, made by the same code as the exhibit's, so the two never differ. The exhibit's own Timeline plays the same playthrough under ids of the visit's own (`…/arrangement/<time the page opened>`), which its chapters and lines are keyed to.
+It is published at `https://chiari.northwestern.pub/la-strada/playthrough/original.json`, made by the same code as the exhibit's, so the two never differ. The exhibit's own Timeline plays the same playthrough under ids of the visit's own (`…/arrangement/<time the page opened>`), which its chapters and lines are keyed to.
 
 The football crowd had three takes once; it has one now (`football-crowd-1.mp3`), so a variation's playthrough is always the same one.
 

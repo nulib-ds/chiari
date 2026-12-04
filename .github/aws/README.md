@@ -1,6 +1,6 @@
 # Deploying to S3 (sketch)
 
-The site is moving from GitHub Pages (`nulib-ds.github.io/chiari`) to
+The site moved from GitHub Pages (`nulib-ds.github.io/chiari`) to
 **https://chiari.northwestern.pub**, served from the nul-dss AWS account.
 The site sits at the domain's root, so the build runs with
 `CANOPY_BASE_URL=https://chiari.northwestern.pub` and no base path.
@@ -103,9 +103,9 @@ sends a visitor on to the same page here with its query and hash, so
 `/chiari/works/x.html?v=2#y` opens
 `https://chiari.northwestern.pub/works/x.html?v=2#y`. Pages can't send server
 redirects, so the page does it in the browser. That keeps links shared before
-the move working, and La Strada's playthrough links, which name the site by
-its manifest's id (see below). To retire Pages altogether, delete that
-workflow and turn Pages off (Settings → Pages).
+the move working, La Strada's variations among them. Nothing on the site
+depends on Pages now. To retire it altogether, delete that workflow and turn
+Pages off (Settings → Pages); links shared before the move stop working then.
 
 `assets/robots.txt` says `Disallow: /`, which keeps search engines off the
 site, on Pages today and on the new domain too. Change it at launch if the
@@ -114,16 +114,10 @@ site should be found.
 ## Addresses in the repo still tied to GitHub Pages
 
 These still name `nulib-ds.github.io`. They weren't changed in the move.
+(La Strada's IIIF ids were: since December 2026 its `base` in
+`app/scripts/la-strada/phrases.json`, and so every id in its manifest and
+playthrough, is `https://chiari.northwestern.pub/la-strada`.)
 
-- **La Strada's IIIF ids.** `assets/la-strada/manifest.json` and
-  `app/scripts/la-strada/phrases.json` (its `base`) give
-  `https://nulib-ds.github.io/chiari/la-strada/…` as ids, and
-  `app/scripts/la-strada/README.md` and `playthrough.mts` say the playthrough
-  is published there. The exhibit loads its pictures and sounds from wherever
-  it is served, but a playthrough's link (its `homepage`) is built from the
-  manifest's id, so links made on the new site still name GitHub Pages. The
-  forwarder sends a visitor on; a program that reads those ids gets the
-  forwarding page, not the JSON.
 - **Canonical links.** `content/play/la-strada/index.mdx` and
   `content/it/giocare/la-strada/index.mdx` give
   `https://nulib-ds.github.io/canopy/la-strada/index.html`, which is Canopy's
