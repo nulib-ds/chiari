@@ -107,9 +107,9 @@ the move working, La Strada's variations among them. Nothing on the site
 depends on Pages now. To retire it altogether, delete that workflow and turn
 Pages off (Settings → Pages); links shared before the move stop working then.
 
-`assets/robots.txt` says `Disallow: /`, which keeps search engines off the
-site, on Pages today and on the new domain too. Change it at launch if the
-site should be found.
+Since December 2026 `assets/robots.txt` lets search engines in and names
+the sitemap. [`LAUNCH.md`](../../LAUNCH.md) lists what is left before the
+site is announced.
 
 ## Addresses in the repo still tied to GitHub Pages
 
