@@ -1,0 +1,100 @@
+name: Deploy to S3
+
+# Builds the site for https://chiari.northwestern.pub and publishes it to a
+# private S3 bucket served by CloudFront, in the nul-dss AWS account. The
+# AWS side is sketched in .github/aws/.
+#
+# No AWS keys are stored in GitHub. The job trades GitHub's OIDC token for
+# short-lived credentials from a role that trusts only this repository's
+# "production" environment.
+#
+# Repository variables (Settings → Secrets and variables → Actions →
+# Variables), each taken from the CloudFormation stack's outputs:
+#   AWS_DEPLOY_ROLE_ARN          DeployRoleArn
+#   S3_BUCKET                    BucketName
+#   CLOUDFRONT_DISTRIBUTION_ID   DistributionId
+#
+# Until S3_BUCKET is set the job is skipped, so this file can merge before
+# the AWS side exists, and GitHub Pages keeps deploying in the meantime.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job ask GitHub for the OIDC token AWS trusts
+
+concurrency:
+  group: deploy-s3
+  cancel-in-progress: false # never stop a sync halfway through
+
+jobs:
+  deploy:
+    if: vars.S3_BUCKET != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://chiari.northwestern.pub
+    env:
+      AWS_REGION: us-east-1
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      # The site sits at the domain's root, with no /chiari prefix.
+      CANOPY_BASE_URL: https://chiari.northwestern.pub
+      CANOPY_BASE_PATH: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: |
+          npm config set fund false
+          npm config set audit false
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Build site
+        env:
+          CANOPY_CHUNK_SIZE: "10"
+          CANOPY_FETCH_CONCURRENCY: "1"
+        run: npm run build
+
+      - name: Get AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: chiari-deploy-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # New files go up before stale ones are deleted, so a visitor mid-deploy
+      # never gets a page whose scripts were already removed. Pages and data
+      # are revalidated on every visit; scripts, styles, images and audio are
+      # cached for ten minutes, as GitHub Pages does.
+      - name: Upload site
+        run: |
+          set -euo pipefail
+          aws s3 sync site/ "s3://$S3_BUCKET" --no-progress \
+            --exclude ".nojekyll" \
+            --exclude "*.html" --exclude "*.json" --exclude "*.xml" --exclude "*.yml" \
+            --cache-control "public, max-age=600"
+          aws s3 sync site/ "s3://$S3_BUCKET" --no-progress \
+            --exclude "*" --include "*.html" --include "*.json" --include "*.xml" \
+            --cache-control "no-cache"
+          aws s3 sync site/ "s3://$S3_BUCKET" --no-progress \
+            --exclude "*" --include "*.yml" \
+            --content-type "text/yaml; charset=utf-8" --cache-control "no-cache"
+          # Everything is up; now remove what the new build no longer has.
+          aws s3 sync site/ "s3://$S3_BUCKET" --no-progress --delete --exclude ".nojekyll"
+
+      - name: Clear CloudFront's cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*" \
+            --query Invalidation.Id --output text

@@ -1,0 +1,117 @@
+# Deploying to S3 (sketch)
+
+The site is moving from GitHub Pages (`nulib-ds.github.io/chiari`) to
+**https://chiari.northwestern.pub**, served from the nul-dss AWS account.
+The site sits at the domain's root, so the build runs with
+`CANOPY_BASE_URL=https://chiari.northwestern.pub` and no base path.
+
+| Piece | File |
+| --- | --- |
+| Build and publish on every push to `main` | [`.github/workflows/deploy-s3.yml`](../workflows/deploy-s3.yml) |
+| Bucket, CloudFront, certificate, DNS, deploy role | [`chiari-site.yml`](chiari-site.yml) (CloudFormation) |
+
+## How it fits together
+
+- **S3** holds the built `site/` in a private bucket. Nothing in it is public.
+- **CloudFront** serves the bucket at `chiari.northwestern.pub`, reading it
+  through an origin access control. A small CloudFront Function answers
+  folder addresses the way GitHub Pages does: `/about/` serves
+  `/about/index.html`, and `/about` is sent on to `/about/`. Missing pages get
+  the root `404.html` with status 404.
+- **GitHub Actions** builds the site and runs `aws s3 sync`, then clears
+  CloudFront's cache. It stores no AWS keys. The job runs in a GitHub
+  environment named `production` and trades GitHub's OIDC token for an IAM
+  role that trusts only that environment of `nulib-ds/chiari`. The role can
+  write the bucket and clear the cache, nothing else.
+
+## Setting it up
+
+1. **Find what the account already has.** An account holds only one GitHub
+   OIDC provider, and the DNS zone for `northwestern.pub` may or may not be in
+   Route 53 here:
+
+   ```bash
+   aws iam list-open-id-connect-providers
+   ```
+
+   ```bash
+   aws route53 list-hosted-zones-by-name --dns-name northwestern.pub
+   ```
+
+2. **Create the stack** in `us-east-1` (CloudFront's certificates must be
+   there). Pass `OIDCProviderArn` if step 1 found one, and `HostedZoneId` if
+   the zone is in this account:
+
+   ```bash
+   aws cloudformation deploy --region us-east-1 --stack-name chiari-site --template-file .github/aws/chiari-site.yml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides HostedZoneId="<zone ID from step 1>" OIDCProviderArn="<provider ARN from step 1>"
+   ```
+
+   Without a zone, the stack waits on the certificate until its validation
+   CNAME (shown in the stack's events) is added to `northwestern.pub` by
+   hand. Then point `chiari.northwestern.pub` at the `DistributionDomainName`
+   output.
+
+3. **Give GitHub the stack's outputs** as repository variables:
+
+   ```bash
+   gh variable set S3_BUCKET --body "<BucketName>"
+   ```
+
+   ```bash
+   gh variable set CLOUDFRONT_DISTRIBUTION_ID --body "<DistributionId>"
+   ```
+
+   ```bash
+   gh variable set AWS_DEPLOY_ROLE_ARN --body "<DeployRoleArn>"
+   ```
+
+4. **Limit the `production` environment to `main`** (Settings → Environments
+   → production → Deployment branches). GitHub creates the environment on the
+   workflow's first run if it doesn't exist yet.
+
+5. **Run the workflow** from the Actions tab (Deploy to S3 → Run workflow),
+   then check the site (see below).
+
+Until `S3_BUCKET` is set the workflow is skipped, so it can merge before the
+AWS side exists. GitHub Pages keeps deploying until its workflow is removed.
+
+## Checking the first deploy
+
+- `/about` redirects to `/about/`. Try one with a query too
+  (`/play/la-strada?x=1` should land on `/play/la-strada/?x=1`): the
+  function's `rawQueryString()` is the part to check.
+- A missing address shows the 404 page, and an old Italian address such as
+  `/it/about/` still forwards to `/it/chi-siamo/`.
+- Audio and video can seek (S3 answers byte ranges).
+- `/la-strada/manifest.json` sends `Access-Control-Allow-Origin: *`.
+- Suonare la città loads its marks, images and sounds (see below).
+
+## Cutting over
+
+Once the new site is checked: delete `.github/workflows/deploy-pages.yml` and
+turn Pages off (Settings → Pages). GitHub Pages can't send server redirects,
+so old `nulib-ds.github.io/chiari` links stop working unless a small Pages
+site with a script that forwards to the new domain is left in its place.
+
+`assets/robots.txt` says `Disallow: /`, which keeps search engines off the
+site, on Pages today and on the new domain too. Change it at launch if the
+site should be found.
+
+## Addresses in the repo still tied to GitHub Pages
+
+These still name `nulib-ds.github.io`. They weren't changed in this sketch.
+
+- **La Strada's IIIF ids.** `assets/la-strada/manifest.json` and
+  `app/scripts/la-strada/phrases.json` (its `base`) give
+  `https://nulib-ds.github.io/chiari/la-strada/…` as ids, and
+  `app/scripts/la-strada/README.md` and `playthrough.mts` say the playthrough
+  is published there. Those stop resolving when Pages goes.
+- **Canonical links.** `content/play/la-strada/index.mdx` and
+  `content/it/giocare/la-strada/index.mdx` give
+  `https://nulib-ds.github.io/canopy/la-strada/index.html`, which is Canopy's
+  documentation site, not Chiari.
+- **`package.json`'s `homepage`** is `https://nulib-ds.github.io/chiari/`.
+- **Suonare la città** (`app/components/suonare-la-citta/mount-app.ts`) picks
+  its asset folders by whether the base path ends in `/chiari`. At the new
+  domain's root it takes the same folders it uses on localhost, which exist in
+  the build, so it should work, but check it on the first deploy.
