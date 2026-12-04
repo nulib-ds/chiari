@@ -81,8 +81,7 @@ The site sits at the domain's root, so the build runs with
 5. **Run the workflow** from the Actions tab (Deploy to S3 → Run workflow),
    then check the site (see below).
 
-Until `S3_BUCKET` is set the workflow is skipped. GitHub Pages keeps
-deploying until its workflow is removed.
+Until `S3_BUCKET` is set the workflow is skipped.
 
 ## Checking the first deploy
 
@@ -95,12 +94,18 @@ deploying until its workflow is removed.
 - `/la-strada/manifest.json` sends `Access-Control-Allow-Origin: *`.
 - Suonare la città loads its marks, images and sounds (see below).
 
-## Cutting over
+## Cutting over (done)
 
-Once the new site is checked: delete `.github/workflows/deploy-pages.yml` and
-turn Pages off (Settings → Pages). GitHub Pages can't send server redirects,
-so old `nulib-ds.github.io/chiari` links stop working unless a small Pages
-site with a script that forwards to the new domain is left in its place.
+GitHub Pages no longer builds the site. It serves only a forwarder
+([`forward-pages.yml`](../workflows/forward-pages.yml)): one page, as
+`index.html` and as the `404.html` Pages gives for every other address, that
+sends a visitor on to the same page here with its query and hash, so
+`/chiari/works/x.html?v=2#y` opens
+`https://chiari.northwestern.pub/works/x.html?v=2#y`. Pages can't send server
+redirects, so the page does it in the browser. That keeps links shared before
+the move working, and La Strada's playthrough links, which name the site by
+its manifest's id (see below). To retire Pages altogether, delete that
+workflow and turn Pages off (Settings → Pages).
 
 `assets/robots.txt` says `Disallow: /`, which keeps search engines off the
 site, on Pages today and on the new domain too. Change it at launch if the
@@ -108,13 +113,17 @@ site should be found.
 
 ## Addresses in the repo still tied to GitHub Pages
 
-These still name `nulib-ds.github.io`. They weren't changed in this sketch.
+These still name `nulib-ds.github.io`. They weren't changed in the move.
 
 - **La Strada's IIIF ids.** `assets/la-strada/manifest.json` and
   `app/scripts/la-strada/phrases.json` (its `base`) give
   `https://nulib-ds.github.io/chiari/la-strada/…` as ids, and
   `app/scripts/la-strada/README.md` and `playthrough.mts` say the playthrough
-  is published there. Those stop resolving when Pages goes.
+  is published there. The exhibit loads its pictures and sounds from wherever
+  it is served, but a playthrough's link (its `homepage`) is built from the
+  manifest's id, so links made on the new site still name GitHub Pages. The
+  forwarder sends a visitor on; a program that reads those ids gets the
+  forwarding page, not the JSON.
 - **Canonical links.** `content/play/la-strada/index.mdx` and
   `content/it/giocare/la-strada/index.mdx` give
   `https://nulib-ds.github.io/canopy/la-strada/index.html`, which is Canopy's
