@@ -346,6 +346,13 @@ export const ZOOM_SCRIPT =
   });
 })();`;
 
+export const SITE_NAME = {
+  // canopy.yml names the site once, in English (`title`: Art is Easy, the
+  // header's drawn title). Its name in each other language goes here. A tab
+  // ends with it, after the page's own title: "Watch | Art is Easy".
+  it: "L’arte è facile",
+};
+
 export const SITE_DESCRIPTION = {
   // What a page says of itself to search engines and link previews when it
   // has no description of its own, or still has the template's placeholder
@@ -495,9 +502,15 @@ export function pageTags(page) {
   // description; meta.image); `tags` are the ones given to it here instead.
   const lang = SITE_DESCRIPTION[page.locale] ? page.locale : "en";
   const meta = page.meta || {};
-  // After the page's title, the site's name: the header's typed line, so
-  // "Watch | Giuseppe Chiari at 100", not canopy.yml's one-word "Chiari".
-  const tags = {siteTitle: HEADER_TAGLINE[lang]};
+  // A tab reads "Watch | Art is Easy": the page's title, then the site's
+  // name, which Canopy takes from canopy.yml unless it is given another.
+  const tags = {};
+  if (SITE_NAME[lang]) tags.siteTitle = SITE_NAME[lang];
+  // A home page's own title is the site's name, which its tab would say
+  // twice. It leads with the header's typed line instead: "Giuseppe Chiari
+  // at 100 | Art is Easy".
+  const path = String(page.relativePath || "");
+  if (path === "index.mdx" || path === `${lang}/index.mdx`) tags.title = HEADER_TAGLINE[lang];
   let imageAlt = meta.imageAlt;
   if (page.type === "work") {
     // Canopy titles a work page with its Manifest's first label (English)
@@ -715,8 +728,8 @@ export function ChiariHeader() {
   return (
     <div className="fx-masthead">
       {/* The header brand shows ART IS EASY, or L’ARTE È FACILE on Italian
-          pages (an image, via CSS), over this line of text; the page <title>
-          keeps canopy.yml's "Chiari". */}
+          pages (an image, via CSS), over this line of text. Each page's
+          <title> ends with the same name (pageTags). */}
       {/* The search button's word is the verb, where a language has one
           (Cerca; Canopy's own, common.nouns.search, is the noun, Ricerca).
           It names the button, its submit and the phone's search sheet. */}

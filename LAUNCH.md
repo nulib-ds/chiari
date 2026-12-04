@@ -23,13 +23,14 @@ How they are set is in DESIGN.md, under Link previews.
 
 - [x] Every page has a description written for it, in its own language, of 160 characters at most. It is the `description` in the page's front matter, and the site's own search shows it under the page's result.
 - [x] The search pages are described in their own language (`canopy.yml` for English, `SEARCH_DESCRIPTION` in `content/_app.mdx` for Italian).
-- [x] Titles end with the header's typed line in place of the one word "Chiari": `Watch | Giuseppe Chiari at 100`, `Guardare | Giuseppe Chiari a 100 anni`. `canopy.yml`'s `title` is unchanged.
+- [x] Titles end with the site's name: `Watch | Art is Easy`, `Guardare | L’arte è facile`. The name is `title` in `canopy.yml`, and `SITE_NAME` in `content/_app.mdx` for Italian.
+- [x] The home pages' own title is that name, so their tabs lead with the header's typed line: `Giuseppe Chiari at 100 | Art is Easy`, `Giuseppe Chiari a 100 anni | L’arte è facile`.
 - [x] The essays' tabs read `Chiari and Fluxus`, `Chiari, Bussotti, and Gruppo 70` and `Chiari and Charlotte Moorman`, and Write's reads `Chiari’s Theoretical Texts` (`meta.title`). Their menu titles are unchanged.
 - [x] Each work page takes its title and description in its own language from its Manifest. Italian work pages had English titles, and every work page ran both languages' summaries together.
 - [ ] The Italian wording here was not written by a native speaker. Have one read the descriptions and alt texts. **Content**
 - [ ] Suonare la città's two pages still say "Blank description" in their front matter. Search engines and previews get the site's description in its place, but the site's own search shows the placeholder. Suggested, after About's colophon: "Set the sounds of a city over a photograph of Florence as marks of paint marker, and mix them as you move them." **Content**
 - [ ] The site's own search still lists the essays as "et Fluxus", "et Charlotte Moorman" and "et Bussotti, Gruppo 70". It takes the menu title, and Canopy has no separate title for search. **Code**, upstream
-- [ ] Works share titles: seven are "Per Arco", three "Art is Easy", two "Teatrino" and two "Chiari-Moorman". The descriptions tell them apart; the titles come from the collection's labels. **Content**, in the collection
+- [ ] Works share titles: seven are "Per Arco", three "Art is Easy", two "Teatrino" and two "Chiari-Moorman". The descriptions tell them apart; the titles come from the collection's labels. The three "Art is Easy" tabs read `"Art is Easy" | Art is Easy`. **Content**, in the collection
 - [ ] Work descriptions are the Manifests' summaries, and most are a few words ("Concert program"). A few have no Italian: the Gondola Happening poster's title and summary, the title of Moorman's Gruppo '70 festival photographs, and the summary of Moorman's Per Arco video. **Content**, in the collection
 
 ## Images that unfurl (Open Graph)
@@ -50,8 +51,9 @@ How they are set is in DESIGN.md, under Link previews.
 
 ## Structured data (JSON-LD)
 
-- [x] The home page has a schema.org `WebSite` block (from Canopy). Its `name` follows the titles' site name, so it now reads "Giuseppe Chiari at 100".
-- [ ] Decide the name Google should show for the site: "Giuseppe Chiari at 100", or "Art is Easy" with the other as `alternateName`. **Content**
+- [x] The home page has a schema.org `WebSite` block (from Canopy). Its `name` is the site's, "Art is Easy".
+- [ ] Give search engines the site's second name: `alternateName` "Giuseppe Chiari at 100" in that block. Canopy writes the block, so this is a change upstream. **Code**
+- [ ] No page says `og:site_name`, which link previews show above a page's title. It can be added in `content/_app.mdx`. **Code**
 - [ ] No other page has JSON-LD. A small component in `app/components/` could add: **Code**
   - an `ExhibitionEvent` for the exhibition: name, dates, and organizers ICONE, Università Vita-Salute San Raffaele and Northwestern. The dates are a **content** question.
   - Northwestern University Libraries as the publisher, an `Organization`
@@ -61,7 +63,7 @@ How they are set is in DESIGN.md, under Link previews.
 
 ## WebMCP
 
-- [x] On: `webmcp: true` in `canopy.yml`. 88 of 91 pages load Canopy's WebMCP script. The other three are the two old La Strada address forwarders and `search-result.html`. `/api/discovery/index.json` is served on the live site.
+- [x] On: `webmcp: true` in `canopy.yml`. 88 of 91 pages load Canopy's WebMCP script. The other three are the two old La Strada address forwarders and `search-result.html`. `/api/discovery/index.json` is served on the live site, and names the site by `canopy.yml`'s `title`.
 - [ ] Not yet seen working: the browser used for this audit has no `navigator.modelContext`. In a browser with WebMCP turned on (Chrome's WebMCP flag), check that the tools register and answer. **Code**
 
 ## Google Analytics
