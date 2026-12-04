@@ -346,14 +346,201 @@ export const ZOOM_SCRIPT =
   });
 })();`;
 
+export const SITE_DESCRIPTION = {
+  // What a page says of itself to search engines and link previews when it
+  // has no description of its own, or still has the template's placeholder
+  // ("Blank description"): the exhibition's, as the home pages give it.
+  en: "A participatory online exhibition for the centenary of Giuseppe Chiari (1926–2007), composer and conceptual artist: recordings, interactive scores and writings.",
+  it: "Mostra online partecipativa per il centenario di Giuseppe Chiari (1926–2007), compositore e artista concettuale: registrazioni, partiture interattive e scritti.",
+};
+
+export const SEARCH_DESCRIPTION = {
+  // canopy.yml (search.page) describes the search page once, in English.
+  // Its description in each other language goes here.
+  it: "Cerca tra le opere e le pagine della mostra: partiture, lettere, fotografie e registrazioni di e su Giuseppe Chiari.",
+};
+
+export const SITE_PREVIEW = {
+  // The picture a shared link unfurls with (og:image) when its page names
+  // none: the home page's. A page names its own in its front matter, as
+  // meta.image with meta.imageAlt; app/scripts/previews/crop.py cuts them
+  // to the card's shape, 1200 × 630.
+  image: "/images/previews/home.jpg",
+  alt: {
+    en: "Black-and-white photograph of Giuseppe Chiari seated in a dark sweater, head bent, holding a megaphone close to his mouth with both hands.",
+    it: "Fotografia in bianco e nero di Giuseppe Chiari seduto, con un maglione scuro, il capo chino, mentre tiene con entrambe le mani un megafono vicino alla bocca.",
+  },
+};
+
+export const IIIF_IMAGES =
+  // The Libraries' image server: …/<Manifest's UUID>/<image's UUID>.
+  "https://images-understory.dc.library.northwestern.edu/iiif/3/image";
+
+export const PER_ARCO_TITLE = {
+  // The title in Chiari's hand on the cover of Charlotte Moorman's score for
+  // Per Arco: the preview of that score, and of the Per Arco recordings
+  // that have no picture.
+  image: `${IIIF_IMAGES}/5f605799-c23a-4676-bcd0-8ec2610b7d71/92dc589c-aae2-4356-977f-a7450c6ea446`,
+  region: "500,2381,3900,2048",
+  alt: {
+    en: "Handwritten in ink on a yellowed page: Per Arco, by Giuseppe Chiari, 1963, to Italo Gomez.",
+    it: "Scritto a mano a inchiostro su una pagina ingiallita: Per Arco, by Giuseppe Chiari, 1963, to Italo Gomez.",
+  },
+};
+
+export const WORK_PREVIEWS = {
+  // A work page's link preview is the work's first image, cut by the image
+  // server to the card's shape from the top of the image, where a letter's
+  // heading or a score's title is. An image wider than the card is shown
+  // whole. Listed here, by the UUID in the Manifest's address, are the
+  // works whose preview is cut elsewhere:
+  //   down    how far down the image's spare height the crop sits
+  //           (0 its top, 1 its bottom)
+  //   region  an exact IIIF region, "x,y,w,h", in the card's shape
+  //   image   another image's address, with a region and alt text: the
+  //           stand-in for a recording, which has no picture of its own
+  "8e00e6da-341a-4ed5-a4a3-d29c4a6958cc": {down: 0.4}, // “Art is Easy” text pieces: the underlined ART IS EASY
+  "fe93e84d-8d79-4f01-9bd4-2c5892b70bd1": {down: 0.25}, // “Art is Easy” bag: L’ARTE È FACILE
+  "88d7e407-30e1-41fa-81eb-f2eaca8b245d": {down: 0.5}, // Avant-garde festival contact sheet
+  "90b3870b-1c96-40d4-87d2-e6158b6abe2b": {down: 0.47}, // Chiari-Gelmetti program: the two names
+  "1f4be7ca-3739-44f7-909e-916114e38c07": {down: 0.25}, // Corde Schema II & III
+  "16bf31c6-0505-4d5f-acf0-f790b2dd2c0d": {down: 0.1}, // Frammenti di testo: the typed lines
+  "0f0fb6cc-dabc-4d65-8fbd-d2203cb05a64": {down: 0.9}, // Gesti: the drawing down to its title and signature
+  "28ab3ab3-e378-4b10-98a4-98fe12d8c27b": {down: 0.2}, // Gesto e segno poster: its title
+  "470cd15b-a3d7-45d6-9d03-ff56822075a3": {down: 0.4}, // Gondola Happening, 1966
+  "cbc6ebce-7402-4f84-bfdc-de383569265c": {down: 0.25}, // Moorman at the Gruppo 70 festival
+  "82e959c7-24de-41fc-8a5c-7285eeca21f0": {down: 0.25}, // Music is Easy
+  "5f605799-c23a-4676-bcd0-8ec2610b7d71": {region: PER_ARCO_TITLE.region}, // Per Arco, the score
+  "84049445-5ae9-43d8-bc08-6b6174517e68": {down: 0.22}, // Per Arco, performance photographs
+  "df7387c2-d919-40ed-8881-697aead4de6f": {down: 0.5}, // Per Arco, set-up sketch
+  "2cac6e48-9de3-4867-b9de-a55627a6b027": {region: "300,680,2500,1313"}, // Teatrino, the score: its cover's title
+  // The recordings.
+  "69740016-5868-4366-abd4-b255e41365db": PER_ARCO_TITLE, // Per Arco, Deborah Walker
+  "6c077f57-c11f-4407-890f-d0846853cf69": PER_ARCO_TITLE, // Per Arco, war sounds, first tape
+  "8714d89c-5347-43c9-a906-0ce17db8144f": PER_ARCO_TITLE, // Per Arco, war sounds, second tape
+  "e0bc633a-0660-486d-9810-b67cd49937c7": {
+    // Per Arco, Charlotte Moorman: one of the performance photographs.
+    image: `${IIIF_IMAGES}/84049445-5ae9-43d8-bc08-6b6174517e68/1c41458f-56c5-4f92-8709-a0194895744d`,
+    region: "0,152,907,476",
+    alt: {
+      en: "Color photograph of Charlotte Moorman on stage in a long green gown, bent over her cello beside a music stand.",
+      it: "Fotografia a colori di Charlotte Moorman sul palco, in un lungo abito verde, china sul violoncello accanto a un leggio.",
+    },
+  },
+  "9bf1a654-2a88-480a-ade6-90098ca3a900": {
+    // Teatrino, Frederic Rzewski: the cover of the score.
+    image: `${IIIF_IMAGES}/2cac6e48-9de3-4867-b9de-a55627a6b027/b3d8b1b2-9adc-473e-98e5-b316644a1713`,
+    region: "300,680,2500,1313",
+    alt: {
+      en: "Grey paper cover lettered by hand: Teatrino, di Giuseppe Chiari.",
+      it: "Copertina di carta grigia con la scritta a mano: Teatrino, di Giuseppe Chiari.",
+    },
+  },
+};
+
+export function wordsIn(value, lang) {
+  // A IIIF language map's words in one language: the page's, else those
+  // marked with no language ("none"), else English, else the first it has.
+  // The same order as app/components/workLanguage.ts, which the work page
+  // itself is drawn with; this file is compiled alone and can't import it.
+  if (typeof value === "string") return value.replace(/\s+/g, " ").trim();
+  if (!value || typeof value !== "object") return "";
+  const strings = (key) => [].concat(value[key] || []).map((s) => String(s).trim()).filter(Boolean);
+  const key = [lang, "none", "en", ...Object.keys(value)].find((k) => strings(k).length);
+  return key ? strings(key).join(" ").replace(/\s+/g, " ") : "";
+}
+
+export function workManifest(slug) {
+  // A work's Manifest, from the IIIF cache: Canopy saves it there before it
+  // renders the work's page, on a build with no cache too.
+  try {
+    return JSON.parse(fs.readFileSync(`.cache/iiif/manifests/${slug}.json`, "utf8"));
+  } catch (_) {
+    return null;
+  }
+}
+
+export function workPreview(manifest, lang) {
+  // A work page's link-preview picture (WORK_PREVIEWS), with alt text where
+  // the picture is a stand-in. Null for a work with no image and no
+  // stand-in. The size is never more than the crop's own: the image server
+  // refuses to enlarge, which is why Canopy's own address
+  // (/full/!1200,630/) fails for an image under 1200 pixels wide.
+  const uuid = (String(manifest.id || "").match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i) || [])[0];
+  const pick = WORK_PREVIEWS[uuid] || {};
+  const address = (base, region, width) =>
+    `${String(base).replace(/\/+$/, "")}/${region}/${width > 1200 ? "1200," : "max"}/0/default.jpg`;
+  const regionWidth = (region) => Number(String(region).split(",")[2]);
+  if (pick.image) {
+    return {image: address(pick.image, pick.region, regionWidth(pick.region)), alt: pick.alt[lang] || pick.alt.en};
+  }
+  const body = manifest.items?.[0]?.items?.[0]?.items?.[0]?.body;
+  const service = [].concat((body && body.service) || [])[0];
+  const base = service && (service.id || service["@id"]);
+  const width = Number(body && body.width);
+  const height = Number(body && body.height);
+  if (!body || body.type !== "Image" || !base || !(width > 0) || !(height > 0)) return null;
+  if (pick.region) return {image: address(base, pick.region, regionWidth(pick.region))};
+  const cropHeight = Math.round((width * 630) / 1200);
+  if (cropHeight >= height) return {image: address(base, "full", width)};
+  const top = Math.round((height - cropHeight) * (pick.down || 0));
+  return {image: address(base, `0,${top},${width},${cropHeight}`, width)};
+}
+
+export function pageTags(page) {
+  // What search engines and link previews are told about a page. Canopy's
+  // <Meta> writes the tags from the page's front matter (title, or
+  // meta.title where the tab should say more than the menu does;
+  // description; meta.image); `tags` are the ones given to it here instead.
+  const lang = SITE_DESCRIPTION[page.locale] ? page.locale : "en";
+  const meta = page.meta || {};
+  // After the page's title, the site's name: the header's typed line, so
+  // "Watch | Giuseppe Chiari at 100", not canopy.yml's one-word "Chiari".
+  const tags = {siteTitle: HEADER_TAGLINE[lang]};
+  let imageAlt = meta.imageAlt;
+  if (page.type === "work") {
+    // Canopy titles a work page with its Manifest's first label (English)
+    // and describes it with the summaries of every language run together.
+    // Give each language's page its own words, as the page itself shows.
+    const manifest = workManifest(page.slug);
+    const title = wordsIn(manifest && manifest.label, lang);
+    const summary = wordsIn(manifest && manifest.summary, lang);
+    if (title) tags.title = title;
+    if (summary || title) tags.description = summary || title;
+    const preview = manifest && workPreview(manifest, lang);
+    if (preview) {
+      tags.image = preview.image;
+      imageAlt = preview.alt || summary || title;
+    }
+  }
+  if (page.type === "search" && SEARCH_DESCRIPTION[lang]) tags.description = SEARCH_DESCRIPTION[lang];
+  const described = String(meta.description || page.description || "").trim();
+  if (!tags.description && (!described || described === "Blank description")) {
+    tags.description = SITE_DESCRIPTION[lang];
+  }
+  if (!tags.image && !(meta.ogImage || meta.image || page.ogImage || page.image)) {
+    tags.image = SITE_PREVIEW.image;
+    imageAlt = SITE_PREVIEW.alt[lang];
+  }
+  return {tags, imageAlt};
+}
+
 export function Head({page}) {
-  // Only the root 404 page forwards (movedPagesScript): it is the one GitHub
-  // Pages serves for a missing address.
-  const notFound = Boolean(page && page.relativePath === "404.mdx");
+  // Only the root 404 page forwards (movedPagesScript): it is the one the
+  // site serves for a missing address. Neither 404 page should be indexed:
+  // each also answers at its own address, /404.html and /it/404.html.
+  const path = String((page && page.relativePath) || "");
+  const notFound = path === "404.mdx";
+  const anyNotFound = path.split("/").pop() === "404.mdx";
+  const {tags, imageAlt} = pageTags(page || {});
   return (
     <>
       {notFound ? <script dangerouslySetInnerHTML={{__html: movedPagesScript()}} /> : null}
-      <Meta />
+      <Meta {...tags} />
+      {/* Canopy writes no alt text for the preview picture. */}
+      {imageAlt ? <meta property="og:image:alt" content={imageAlt} /> : null}
+      {imageAlt ? <meta name="twitter:image:alt" content={imageAlt} /> : null}
+      {anyNotFound ? <meta name="robots" content="noindex" /> : null}
       {/* Courier Prime is the site's only typeface besides the hand-drawn
           Chiari glyphs. The Northwestern wordmark (Partners.tsx) comes
           from Northwestern's CDN. */}

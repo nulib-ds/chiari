@@ -19,7 +19,7 @@ metadata:
 search:
   page:
     title: Search
-    description: Discover results across the entire collection.
+    description: "Search the exhibition’s works and pages: scores, letters, photographs and recordings by and about Giuseppe Chiari."
   results:
     work:
       layout: grid
