@@ -5,10 +5,10 @@ import Plate from "./Plate";
 import {typedColumns} from "./Typed";
 import {pageLocale, usePageContext} from "./pageContext";
 
-/** The scan's caption, by the page's language. */
-const CAPTION: Record<string, {page: string; pdf: string}> = {
-  en: {page: "The page in Italian", pdf: "Download the PDF"},
-  it: {page: "La pagina originale", pdf: "Scarica il PDF"},
+/** The scan's caption and the transcription's toggle, by the page's language. */
+const CAPTION: Record<string, {page: string; pdf: string; original: string}> = {
+  en: {page: "The page in Italian", pdf: "Download the PDF", original: "Read the Italian transcription"},
+  it: {page: "La pagina originale", pdf: "Scarica il PDF", original: "Leggi la trascrizione in italiano"},
 };
 
 /**
@@ -30,6 +30,12 @@ const CAPTION: Record<string, {page: string; pdf: string}> = {
  * translation follows it, so screen readers get the description, then the
  * words.
  *
+ * `original` takes a transcription of the page in Chiari's Italian (usually
+ * a <Typed> block). It sits under the translation, folded shut in a
+ * <details>, so a reader can open it to compare. `lang` names the
+ * translation's language when it differs from the page's (on the Italian
+ * page, the English translation gets lang="en").
+ *
  * <PageSpread work="Trattato di musica" page="85" src="/images/write-3.jpg"
  *   pdf="/images/write-3.pdf" width={1264} height={1676} alt="…">
  * First line of the translation.\
@@ -47,6 +53,8 @@ export default function PageSpread({
   alt = "",
   headingLevel = 2,
   layout = "beside",
+  lang,
+  original,
   children,
 }: {
   /** The book or text the page comes from; set in italics. */
@@ -68,6 +76,10 @@ export default function PageSpread({
   /** "beside": scan and translation side by side (the default). "stacked":
    *  the scan first, then the translation across the reading column. */
   layout?: "beside" | "stacked";
+  /** The translation's language, when it isn't the page's. */
+  lang?: string;
+  /** Chiari's Italian, transcribed; offered folded under the translation. */
+  original?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   // Named for the scan's file, which is unique on the page even when two
@@ -84,7 +96,9 @@ export default function PageSpread({
       style={
         {
           ...(width && height ? {"--fx-leaf-ratio": String(width / height)} : {}),
-          ...(layout === "stacked" ? {"--fx-leaf-cols": String(typedColumns(children))} : {}),
+          ...(layout === "stacked"
+            ? {"--fx-leaf-cols": String(Math.max(typedColumns(children), original ? typedColumns(original) : 0))}
+            : {}),
         } as React.CSSProperties
       }
     >
@@ -107,7 +121,15 @@ export default function PageSpread({
           ) : null}
         </Plate>
       </div>
-      <div className="fx-leaf__text">{children}</div>
+      <div className="fx-leaf__text">
+        <div lang={lang}>{children}</div>
+        {original ? (
+          <details className="fx-leaf__original">
+            <summary>{caption.original}</summary>
+            <div lang="it">{original}</div>
+          </details>
+        ) : null}
+      </div>
     </section>
   );
 }
