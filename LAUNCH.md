@@ -21,18 +21,20 @@ For **https://chiari.northwestern.pub**. Audited on December 4, 2026, against a 
 
 How they are set is in DESIGN.md, under Link previews.
 
-- [x] Every page has a description written for it, in its own language, of 160 characters at most. It is the `description` in the page's front matter, and the site's own search shows it under the page's result.
+- [x] Every page has a description in its own language, of 160 characters at most. It is the `description` in the page's front matter, and the site's own search shows it under the page's result.
+- [x] Each description is the page's own words: its opening sentence, or the sentence that says what the page holds, trimmed. The only words not the page's are joins, such as "marking" for "It marks".
+- [x] The home pages' description is from About's first two sentences. A page with none of its own gets the same.
 - [x] The search pages are described in their own language (`canopy.yml` for English, `SEARCH_DESCRIPTION` in `content/_app.mdx` for Italian).
-- [x] Titles end with the site's name: `Watch | Art is Easy - Giuseppe Chiari at 100`, `Guardare | L’arte è facile - Giuseppe Chiari a 100 anni`. The name is `title` in `canopy.yml`, and `SITE_NAME` in `content/_app.mdx` for Italian.
+- [x] Titles end with the site's name: `Watch | Art is Easy. Giuseppe Chiari at 100`, `Guardare | L’arte è facile. Giuseppe Chiari a 100 anni`. The name is `title` in `canopy.yml`, and `SITE_NAME` in `content/_app.mdx` for Italian.
 - [x] The home pages' tabs are the site's name alone. Canopy has no setting for that: `pageTags` hands it a blank title, which it trims away.
-- [ ] 33 of 88 titles pass 60 characters, about where a search result cuts a title. The page's own title comes first, so the cut falls in the site's name. **Content**
-- [ ] The exhibition's name is punctuated three ways: a period in About's text ("Art is Easy. Giuseppe Chiari at 100"), a colon in About's description and on the old address's forwarding page, and a hyphen in the site's title. Settle on one. **Content**
+- [ ] 30 of 88 titles pass 60 characters, about where a search result cuts a title. The page's own title comes first, so the cut falls in the site's name. **Content**
 - [x] The essays' tabs read `Chiari and Fluxus`, `Chiari, Bussotti, and Gruppo 70` and `Chiari and Charlotte Moorman`, and Write's reads `Chiari’s Theoretical Texts` (`meta.title`). Their menu titles are unchanged.
+- [ ] Two of those are the pages' headings shortened: Moorman's is "Chiari, Charlotte Moorman, and the Annual Avant-Garde Festivals", and Write's is "Giuseppe Chiari’s Theoretical Texts". Use the full headings if the tabs should match them. **Content**
 - [x] Each work page takes its title and description in its own language from its Manifest. Italian work pages had English titles, and every work page ran both languages' summaries together.
-- [ ] The Italian wording here was not written by a native speaker. Have one read the descriptions and alt texts. **Content**
-- [ ] Suonare la città's two pages still say "Blank description" in their front matter. Search engines and previews get the site's description in its place, but the site's own search shows the placeholder. Suggested, after About's colophon: "Set the sounds of a city over a photograph of Florence as marks of paint marker, and mix them as you move them." **Content**
+- [ ] Some Italian here is not a native speaker's: the search page's description, and the alt texts written for the preview pictures of Play, La Strada and the recordings. Have one read them. **Content**
+- [ ] Suonare la città's two pages still say "Blank description" in their front matter. Search engines and previews get the site's description in its place, but the site's own search shows the placeholder. About's colophon has a sentence that would serve: "In Suonare la città, sounds of a city are set over a photograph of Florence as marks of paint marker, and mixed as they are moved." **Content**
 - [ ] The site's own search still lists the essays as "et Fluxus", "et Charlotte Moorman" and "et Bussotti, Gruppo 70". It takes the menu title, and Canopy has no separate title for search. **Code**, upstream
-- [ ] Works share titles: seven are "Per Arco", three "Art is Easy", two "Teatrino" and two "Chiari-Moorman". The descriptions tell them apart; the titles come from the collection's labels. The three "Art is Easy" tabs read `"Art is Easy" | Art is Easy - Giuseppe Chiari at 100`. **Content**, in the collection
+- [ ] Works share titles: seven are "Per Arco", three "Art is Easy", two "Teatrino" and two "Chiari-Moorman". The descriptions tell them apart; the titles come from the collection's labels. The three "Art is Easy" tabs read `"Art is Easy" | Art is Easy. Giuseppe Chiari at 100`. **Content**, in the collection
 - [ ] Work descriptions are the Manifests' summaries, and most are a few words ("Concert program"). A few have no Italian: the Gondola Happening poster's title and summary, the title of Moorman's Gruppo '70 festival photographs, and the summary of Moorman's Per Arco video. **Content**, in the collection
 
 ## Images that unfurl (Open Graph)
@@ -53,7 +55,7 @@ How they are set is in DESIGN.md, under Link previews.
 
 ## Structured data (JSON-LD)
 
-- [x] The home page has a schema.org `WebSite` block (from Canopy). Its `name` is the site's, "Art is Easy - Giuseppe Chiari at 100".
+- [x] The home page has a schema.org `WebSite` block (from Canopy). Its `name` is the site's, "Art is Easy. Giuseppe Chiari at 100".
 - [ ] Give search engines the short name too: `alternateName` "Art is Easy" in that block. Canopy writes the block, so this is a change upstream. **Code**
 - [ ] No page says `og:site_name`, which link previews show above a page's title. It can be added in `content/_app.mdx`. **Code**
 - [ ] No other page has JSON-LD. A small component in `app/components/` could add: **Code**
@@ -80,5 +82,6 @@ How they are set is in DESIGN.md, under Link previews.
 ## Also
 
 - [ ] `package.json`'s `homepage` still names `https://nulib-ds.github.io/chiari/`. **Code**
+- [ ] The old address's forwarding page writes the exhibition's name with a colon, "Art is Easy: Giuseppe Chiari at 100" (`.github/workflows/forward-pages.yml`). The site's title has a period, as About does. **Code**
 - [ ] The two home pages have no `<h1>`: their first heading is an `<h2>`. Every other page has exactly one. **Code**
 - [ ] Old `nulib-ds.github.io/chiari` links forward to the new site (`.github/workflows/forward-pages.yml`), but announcements should give the new address.

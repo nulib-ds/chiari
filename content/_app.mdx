@@ -347,25 +347,27 @@ export const ZOOM_SCRIPT =
 })();`;
 
 export const SITE_NAME = {
-  // canopy.yml names the site once, in English (`title`: Art is Easy -
-  // Giuseppe Chiari at 100, the header's drawn title and its typed line).
-  // Its name in each other language goes here. A tab ends with it, after the
-  // page's own title: "Watch | Art is Easy - Giuseppe Chiari at 100".
-  it: "L’arte è facile - Giuseppe Chiari a 100 anni",
+  // canopy.yml names the site once, in English (`title`: Art is Easy.
+  // Giuseppe Chiari at 100, the header's drawn title and its typed line, as
+  // the About page writes the exhibition's name). Its name in each other
+  // language goes here. A tab ends with it, after the page's own title:
+  // "Watch | Art is Easy. Giuseppe Chiari at 100".
+  it: "L’arte è facile. Giuseppe Chiari a 100 anni",
 };
 
 export const SITE_DESCRIPTION = {
   // What a page says of itself to search engines and link previews when it
   // has no description of its own, or still has the template's placeholder
-  // ("Blank description"): the exhibition's, as the home pages give it.
-  en: "A participatory online exhibition for the centenary of Giuseppe Chiari (1926–2007), composer and conceptual artist: recordings, interactive scores and writings.",
-  it: "Mostra online partecipativa per il centenario di Giuseppe Chiari (1926–2007), compositore e artista concettuale: registrazioni, partiture interattive e scritti.",
+  // ("Blank description"): the exhibition's, as the home pages give it, in
+  // the About page's words.
+  en: "A participatory online exhibition marking the centenary of the birth of composer and Fluxus artist Giuseppe Chiari (Florence, 1926–2007).",
+  it: "Una mostra online partecipativa che celebra il centenario della nascita del compositore e artista Fluxus Giuseppe Chiari (Firenze, 1926–2007).",
 };
 
 export const SEARCH_DESCRIPTION = {
   // canopy.yml (search.page) describes the search page once, in English.
   // Its description in each other language goes here.
-  it: "Cerca tra le opere e le pagine della mostra: partiture, lettere, fotografie e registrazioni di e su Giuseppe Chiari.",
+  it: "Cerca tra le opere e le pagine della mostra.",
 };
 
 export const SITE_PREVIEW = {
@@ -503,7 +505,7 @@ export function pageTags(page) {
   // description; meta.image); `tags` are the ones given to it here instead.
   const lang = SITE_DESCRIPTION[page.locale] ? page.locale : "en";
   const meta = page.meta || {};
-  // A tab reads "Watch | Art is Easy - Giuseppe Chiari at 100": the page's
+  // A tab reads "Watch | Art is Easy. Giuseppe Chiari at 100": the page's
   // title, then the site's name, which Canopy takes from canopy.yml unless
   // it is given another.
   const tags = {};

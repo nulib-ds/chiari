@@ -1,4 +1,4 @@
-title: "Art is Easy - Giuseppe Chiari at 100"
+title: "Art is Easy. Giuseppe Chiari at 100"
 locales:
   - lang: en
     label: English
@@ -19,7 +19,7 @@ metadata:
 search:
   page:
     title: Search
-    description: "Search the exhibition’s works and pages: scores, letters, photographs and recordings by and about Giuseppe Chiari."
+    description: "Search the exhibition’s works and pages."
   results:
     work:
       layout: grid
