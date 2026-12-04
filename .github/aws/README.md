@@ -18,11 +18,14 @@ The site sits at the domain's root, so the build runs with
   folder addresses the way GitHub Pages does: `/about/` serves
   `/about/index.html`, and `/about` is sent on to `/about/`. Missing pages get
   the root `404.html` with status 404.
-- **GitHub Actions** builds the site and runs `aws s3 sync`, then clears
-  CloudFront's cache. It stores no AWS keys. The job runs in a GitHub
-  environment named `production` and trades GitHub's OIDC token for an IAM
-  role that trusts only that environment of `nulib-ds/chiari`. The role can
-  write the bucket and clear the cache, nothing else.
+- **GitHub Actions** builds the site in one job, with no AWS access. A second
+  job runs `aws s3 sync` and clears CloudFront's cache, and runs none of the
+  site's npm code. It stores no AWS keys: it runs in a GitHub environment
+  named `production`, which only `main` may deploy from, and trades GitHub's
+  OIDC token for an IAM role that trusts only that environment of
+  `nulib-ds/chiari`. The role can write the bucket and clear the cache,
+  nothing else. Every action is pinned to a commit, and the role's ARN is an
+  environment secret, so the account ID stays out of the public Actions logs.
 
 ## Setting it up
 
@@ -51,29 +54,35 @@ The site sits at the domain's root, so the build runs with
    hand. Then point `chiari.northwestern.pub` at the `DistributionDomainName`
    output.
 
-3. **Give GitHub the stack's outputs** as repository variables:
+3. **Create a `production` environment that only `main` may deploy from**
+   (Settings → Environments → New environment, then Deployment branches and
+   tags → Selected branches and tags → add `main`). Without that limit,
+   anyone who can push a branch could deploy from it.
+
+4. **Give GitHub the stack's outputs.** The role's ARN goes in as a secret of
+   the `production` environment. `gh` asks for the value, so it stays out of
+   your shell history:
 
    ```bash
-   gh variable set S3_BUCKET --body "<BucketName>"
+   gh secret set AWS_DEPLOY_ROLE_ARN --env production
    ```
+
+   The distribution and bucket are repository variables. Set the bucket last:
+   it turns the deploy on.
 
    ```bash
    gh variable set CLOUDFRONT_DISTRIBUTION_ID --body "<DistributionId>"
    ```
 
    ```bash
-   gh variable set AWS_DEPLOY_ROLE_ARN --body "<DeployRoleArn>"
+   gh variable set S3_BUCKET --body "<BucketName>"
    ```
-
-4. **Limit the `production` environment to `main`** (Settings → Environments
-   → production → Deployment branches). GitHub creates the environment on the
-   workflow's first run if it doesn't exist yet.
 
 5. **Run the workflow** from the Actions tab (Deploy to S3 → Run workflow),
    then check the site (see below).
 
-Until `S3_BUCKET` is set the workflow is skipped, so it can merge before the
-AWS side exists. GitHub Pages keeps deploying until its workflow is removed.
+Until `S3_BUCKET` is set the workflow is skipped. GitHub Pages keeps
+deploying until its workflow is removed.
 
 ## Checking the first deploy
 

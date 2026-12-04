@@ -2,75 +2,106 @@ name: Deploy to S3
 
 # Builds the site for https://chiari.northwestern.pub and publishes it to a
 # private S3 bucket served by CloudFront, in the nul-dss AWS account. The
-# AWS side is sketched in .github/aws/.
+# AWS side is in .github/aws/.
 #
-# No AWS keys are stored in GitHub. The job trades GitHub's OIDC token for
-# short-lived credentials from a role that trusts only this repository's
-# "production" environment.
+# Two jobs, so the job that holds AWS credentials runs none of the site's
+# npm code:
+#   build   installs and builds the site, with no AWS access, and hands
+#           site/ on as an artifact.
+#   deploy  runs in the "production" environment, which only main may
+#           deploy from. It trades GitHub's OIDC token for short-lived
+#           credentials from a role that trusts only that environment of
+#           this repository, then syncs site/ and clears CloudFront's cache.
+# No AWS keys are stored in GitHub. Every action is pinned to a commit, so a
+# moved tag can't change the code that runs.
 #
-# Repository variables (Settings → Secrets and variables → Actions →
-# Variables), each taken from the CloudFormation stack's outputs:
-#   AWS_DEPLOY_ROLE_ARN          DeployRoleArn
-#   S3_BUCKET                    BucketName
-#   CLOUDFRONT_DISTRIBUTION_ID   DistributionId
+# Settings → Secrets and variables → Actions, from the CloudFormation stack's
+# outputs:
+#   S3_BUCKET                    repository variable   BucketName
+#   CLOUDFRONT_DISTRIBUTION_ID   repository variable   DistributionId
+#   AWS_DEPLOY_ROLE_ARN          production environment secret   DeployRoleArn
+# The role's ARN is a secret, and the account ID is masked, so neither shows
+# in this public repository's Actions logs.
 #
-# Until S3_BUCKET is set the job is skipped, so this file can merge before
-# the AWS side exists, and GitHub Pages keeps deploying in the meantime.
+# Until S3_BUCKET is set both jobs are skipped.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  id-token: write # lets the job ask GitHub for the OIDC token AWS trusts
+permissions: {}
 
 concurrency:
   group: deploy-s3
   cancel-in-progress: false # never stop a sync halfway through
 
 jobs:
-  deploy:
+  build:
     if: vars.S3_BUCKET != ''
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # The site sits at the domain's root, with no /chiari prefix.
+      CANOPY_BASE_URL: https://chiari.northwestern.pub
+      CANOPY_BASE_PATH: ""
+      CANOPY_CHUNK_SIZE: "10"
+      CANOPY_FETCH_CONCURRENCY: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      # Installs exactly what package-lock.json names, or fails.
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build site
+        run: npm run build
+
+      - name: Hand the site to the deploy job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # lets the job ask GitHub for the OIDC token AWS trusts
     environment:
       name: production
       url: https://chiari.northwestern.pub
     env:
       AWS_REGION: us-east-1
       S3_BUCKET: ${{ vars.S3_BUCKET }}
-      # The site sits at the domain's root, with no /chiari prefix.
-      CANOPY_BASE_URL: https://chiari.northwestern.pub
-      CANOPY_BASE_PATH: ""
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Get the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version-file: ".nvmrc"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: |
-          npm config set fund false
-          npm config set audit false
-          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-
-      - name: Build site
-        env:
-          CANOPY_CHUNK_SIZE: "10"
-          CANOPY_FETCH_CONCURRENCY: "1"
-        run: npm run build
+          name: site
+          path: site/
 
       - name: Get AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           role-session-name: chiari-deploy-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
 
       # New files go up before stale ones are deleted, so a visitor mid-deploy
       # never gets a page whose scripts were already removed. Pages and data
@@ -95,6 +126,6 @@ jobs:
       - name: Clear CloudFront's cache
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
             --paths "/*" \
             --query Invalidation.Id --output text
