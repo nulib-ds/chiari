@@ -21,9 +21,16 @@ Parameters:
     Description: >-
       An existing ACM certificate in us-east-1 covering DomainName. Empty, the
       stack requests one.
-  GitHubRepo:
+  GitHubSubjectPrefix:
     Type: String
-    Default: nulib-ds/chiari
+    Default: repo:nulib-ds@79535802/chiari@1381798300
+    Description: >-
+      How GitHub's OIDC token names nulib-ds/chiari. The repository uses
+      GitHub's immutable subject, which adds the owner's and repository's
+      numeric ids, so a repository later made under the same name can't take
+      the role. Read it with
+      gh api repos/nulib-ds/chiari/actions/oidc/customization/sub
+      (sub_claim_prefix).
   DeployEnvironment:
     Type: String
     Default: production
@@ -119,7 +126,9 @@ Resources:
           }
           var name = uri.substring(uri.lastIndexOf('/') + 1);
           if (name.indexOf('.') !== -1) return request;
-          var query = request.rawQueryString ? request.rawQueryString().replace(/^\?/, '') : '';
+          // rawQueryString() gives nothing, not '', when there is no query.
+          var raw = typeof request.rawQueryString === 'function' ? request.rawQueryString() : '';
+          var query = raw ? String(raw).replace(/^\?/, '') : '';
           return {
             statusCode: 301,
             statusDescription: 'Moved Permanently',
@@ -243,7 +252,7 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepo}:environment:${DeployEnvironment}"
+                token.actions.githubusercontent.com:sub: !Sub "${GitHubSubjectPrefix}:environment:${DeployEnvironment}"
       Policies:
         - PolicyName: publish-site
           PolicyDocument:
