@@ -114,14 +114,12 @@ site should be found.
 ## Addresses in the repo still tied to GitHub Pages
 
 These still name `nulib-ds.github.io`. They weren't changed in the move.
-(La Strada's IIIF ids were: since December 2026 its `base` in
+(La Strada's were, in December 2026: its `base` in
 `app/scripts/la-strada/phrases.json`, and so every id in its manifest and
-playthrough, is `https://chiari.northwestern.pub/la-strada`.)
+playthrough, is `https://chiari.northwestern.pub/la-strada`, and its two pages
+no longer override their canonical link, which had named Canopy's
+documentation site; like every other page, each now names its own address.)
 
-- **Canonical links.** `content/play/la-strada/index.mdx` and
-  `content/it/giocare/la-strada/index.mdx` give
-  `https://nulib-ds.github.io/canopy/la-strada/index.html`, which is Canopy's
-  documentation site, not Chiari.
 - **`package.json`'s `homepage`** is `https://nulib-ds.github.io/chiari/`.
 - **Suonare la città** (`app/components/suonare-la-citta/mount-app.ts`) picks
   its asset folders by whether the base path ends in `/chiari`. At the new
