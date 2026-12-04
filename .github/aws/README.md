@@ -43,7 +43,7 @@ The site sits at the domain's root, so the build runs with
    the zone is in this account:
 
    ```bash
-   aws cloudformation deploy --region us-east-1 --stack-name chiari-site --template-file .github/aws/chiari-site.yml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides HostedZoneId="<zone ID from step 1>" OIDCProviderArn="<provider ARN from step 1>"
+   aws cloudformation deploy --region us-east-1 --stack-name chiari-canopy --template-file .github/aws/chiari-site.yml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides HostedZoneId="<zone ID from step 1>" OIDCProviderArn="<provider ARN from step 1>"
    ```
 
    Without a zone, the stack waits on the certificate until its validation
