@@ -1,0 +1,83 @@
+name: Forward GitHub Pages to chiari.northwestern.pub
+
+# The site moved from https://nulib-ds.github.io/chiari/ to
+# https://chiari.northwestern.pub (deploy-s3.yml). GitHub Pages now serves
+# only a forwarder: one page, as index.html and as the 404.html Pages gives
+# for every other address, that sends a visitor to the same page on the new
+# domain with its query and hash. /chiari/works/x.html?v=2#y goes on to
+# https://chiari.northwestern.pub/works/x.html?v=2#y.
+#
+# That keeps links shared before the move working, and La Strada's
+# playthrough links too, which name the site by its manifest's id
+# (https://nulib-ds.github.io/chiari/la-strada/...). To retire Pages
+# altogether: delete this file and turn Pages off (Settings → Pages).
+#
+# It runs when this file changes, or by hand. No checkout and no npm: the
+# page is written here.
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/forward-pages.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write the forwarding page
+        run: |
+          mkdir -p forwarder
+          cat > forwarder/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>Art is Easy has moved to chiari.northwestern.pub</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex">
+          <link rel="canonical" href="https://chiari.northwestern.pub/">
+          <script>
+            (function () {
+              var rest = location.pathname.replace(/^\/chiari(?=\/|$)/, "") || "/";
+              location.replace("https://chiari.northwestern.pub" + rest + location.search + location.hash);
+            })();
+          </script>
+          <noscript><meta http-equiv="refresh" content="0; url=https://chiari.northwestern.pub/"></noscript>
+          </head>
+          <body>
+          <main>
+          <h1>Art is Easy has moved</h1>
+          <p><a href="https://chiari.northwestern.pub/">Art is Easy: Giuseppe Chiari at 100</a> is now at chiari.northwestern.pub.</p>
+          <p lang="it"><a href="https://chiari.northwestern.pub/it/"><span lang="en">Art is Easy</span>: Giuseppe Chiari a 100 anni</a> si trova ora su chiari.northwestern.pub.</p>
+          </main>
+          </body>
+          </html>
+          HTML
+          cp forwarder/index.html forwarder/404.html
+
+      - name: Hand the page to Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: forwarder
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
