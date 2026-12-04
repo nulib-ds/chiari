@@ -1,6 +1,6 @@
 {
   "@context": "http://iiif.io/api/presentation/3/context.json",
-  "id": "https://nulib-ds.github.io/chiari/la-strada/manifest.json",
+  "id": "https://chiari.northwestern.pub/la-strada/manifest.json",
   "type": "Manifest",
   "label": {
     "en": [
@@ -52,7 +52,7 @@
   ],
   "homepage": [
     {
-      "id": "https://nulib-ds.github.io/chiari/works/la-strada.html",
+      "id": "https://chiari.northwestern.pub/works/la-strada.html",
       "type": "Text",
       "label": {
         "en": [
@@ -75,7 +75,7 @@
   ],
   "structures": [
     {
-      "id": "https://nulib-ds.github.io/chiari/la-strada/range/score",
+      "id": "https://chiari.northwestern.pub/la-strada/range/score",
       "type": "Range",
       "label": {
         "en": [
@@ -84,7 +84,7 @@
       },
       "items": [
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/cards",
+          "id": "https://chiari.northwestern.pub/la-strada/range/cards",
           "type": "Range",
           "label": {
             "en": [
@@ -93,13 +93,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=336,551,1224,92&t=0.0,38.1",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=336,551,1224,92&t=0.0,38.1",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/object-put-down",
+          "id": "https://chiari.northwestern.pub/la-strada/range/object-put-down",
           "type": "Range",
           "label": {
             "en": [
@@ -108,13 +108,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=337,644,624,46&t=72.6,88.6",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=337,644,624,46&t=72.6,88.6",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/people-upstairs",
+          "id": "https://chiari.northwestern.pub/la-strada/range/people-upstairs",
           "type": "Range",
           "label": {
             "en": [
@@ -123,13 +123,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=337,691,1104,46&t=109.3,148.5",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=337,691,1104,46&t=109.3,148.5",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/churchill",
+          "id": "https://chiari.northwestern.pub/la-strada/range/churchill",
           "type": "Range",
           "label": {
             "en": [
@@ -138,13 +138,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1993,805,624,46&t=198.4,305.5",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1993,805,624,46&t=198.4,305.5",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/oboe",
+          "id": "https://chiari.northwestern.pub/la-strada/range/oboe",
           "type": "Range",
           "label": {
             "en": [
@@ -153,13 +153,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1393,896,648,46&t=269.4,299.6",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1393,896,648,46&t=269.4,299.6",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/confused-noises-a",
+          "id": "https://chiari.northwestern.pub/la-strada/range/confused-noises-a",
           "type": "Range",
           "label": {
             "en": [
@@ -168,13 +168,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=793,1011,360,46&t=359.2,372.2",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=793,1011,360,46&t=359.2,372.2",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/pulse",
+          "id": "https://chiari.northwestern.pub/la-strada/range/pulse",
           "type": "Range",
           "label": {
             "en": [
@@ -183,13 +183,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1753,1058,480,46&t=395.9,417.5",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1753,1058,480,46&t=395.9,417.5",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/radio",
+          "id": "https://chiari.northwestern.pub/la-strada/range/radio",
           "type": "Range",
           "label": {
             "en": [
@@ -198,13 +198,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=505,1152,1992,46&t=469.3,507.3",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=505,1152,1992,46&t=469.3,507.3",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/door",
+          "id": "https://chiari.northwestern.pub/la-strada/range/door",
           "type": "Range",
           "label": {
             "en": [
@@ -213,13 +213,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=985,1402,288,46&t=664.6,669.4",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=985,1402,288,46&t=664.6,669.4",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/cello",
+          "id": "https://chiari.northwestern.pub/la-strada/range/cello",
           "type": "Range",
           "label": {
             "en": [
@@ -228,13 +228,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1945,1452,672,46&t=703.6,727.2",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1945,1452,672,46&t=703.6,727.2",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/confused-noises-b",
+          "id": "https://chiari.northwestern.pub/la-strada/range/confused-noises-b",
           "type": "Range",
           "label": {
             "en": [
@@ -243,13 +243,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,1552,360,46&t=781.7,792.9",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,1552,360,46&t=781.7,792.9",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/cheers",
+          "id": "https://chiari.northwestern.pub/la-strada/range/cheers",
           "type": "Range",
           "label": {
             "en": [
@@ -258,13 +258,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=913,1613,144,46&t=829.3,895.2",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=913,1613,144,46&t=829.3,895.2",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/piano",
+          "id": "https://chiari.northwestern.pub/la-strada/range/piano",
           "type": "Range",
           "label": {
             "en": [
@@ -273,13 +273,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1442,1659,1512,138&t=865.2,933.8",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1442,1659,1512,138&t=865.2,933.8",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/writing",
+          "id": "https://chiari.northwestern.pub/la-strada/range/writing",
           "type": "Range",
           "label": {
             "en": [
@@ -288,13 +288,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2353,1869,192,46&t=1029.2,1056.5",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2353,1869,192,46&t=1029.2,1056.5",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/raincoat",
+          "id": "https://chiari.northwestern.pub/la-strada/range/raincoat",
           "type": "Range",
           "label": {
             "en": [
@@ -303,13 +303,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,1914,912,46&t=1064.4,1072.8",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,1914,912,46&t=1064.4,1072.8",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/pen",
+          "id": "https://chiari.northwestern.pub/la-strada/range/pen",
           "type": "Range",
           "label": {
             "en": [
@@ -318,13 +318,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2354,1915,672,46&t=1065.2,1091.4",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2354,1915,672,46&t=1065.2,1091.4",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/detective-story",
+          "id": "https://chiari.northwestern.pub/la-strada/range/detective-story",
           "type": "Range",
           "label": {
             "en": [
@@ -333,13 +333,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=625,2007,1344,46&t=1137.0,1165.4",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=625,2007,1344,46&t=1137.0,1165.4",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/strap",
+          "id": "https://chiari.northwestern.pub/la-strada/range/strap",
           "type": "Range",
           "label": {
             "en": [
@@ -348,13 +348,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1705,2122,1200,46&t=1226.8,1236.4",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1705,2122,1200,46&t=1226.8,1236.4",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/confused-noises-c",
+          "id": "https://chiari.northwestern.pub/la-strada/range/confused-noises-c",
           "type": "Range",
           "label": {
             "en": [
@@ -363,13 +363,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=841,2189,360,46&t=1279.1,1295.3",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=841,2189,360,46&t=1279.1,1295.3",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/hand-on-table",
+          "id": "https://chiari.northwestern.pub/la-strada/range/hand-on-table",
           "type": "Range",
           "label": {
             "en": [
@@ -378,13 +378,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1489,2328,552,46&t=1387.7,1391.6",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1489,2328,552,46&t=1387.7,1391.6",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/pencil",
+          "id": "https://chiari.northwestern.pub/la-strada/range/pencil",
           "type": "Range",
           "label": {
             "en": [
@@ -393,13 +393,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2065,2328,840,46&t=1387.7,1425.0",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2065,2328,840,46&t=1387.7,1425.0",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/football-crowd",
+          "id": "https://chiari.northwestern.pub/la-strada/range/football-crowd",
           "type": "Range",
           "label": {
             "en": [
@@ -408,13 +408,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/square-wave",
+          "id": "https://chiari.northwestern.pub/la-strada/range/square-wave",
           "type": "Range",
           "label": {
             "en": [
@@ -423,13 +423,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1489,2489,1104,46&t=1513.4,1528.6",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1489,2489,1104,46&t=1513.4,1528.6",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/water-drop",
+          "id": "https://chiari.northwestern.pub/la-strada/range/water-drop",
           "type": "Range",
           "label": {
             "en": [
@@ -438,13 +438,13 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1321,2696,1056,46&t=1675.1,1702.4",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1321,2696,1056,46&t=1675.1,1702.4",
               "type": "Canvas"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/range/distant-speech",
+          "id": "https://chiari.northwestern.pub/la-strada/range/distant-speech",
           "type": "Range",
           "label": {
             "en": [
@@ -453,7 +453,7 @@
           },
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,2810,1512,46&t=1764.1,1800.0",
+              "id": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,2810,1512,46&t=1764.1,1800.0",
               "type": "Canvas"
             }
           ]
@@ -463,7 +463,7 @@
   ],
   "items": [
     {
-      "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score",
+      "id": "https://chiari.northwestern.pub/la-strada/canvas/score",
       "type": "Canvas",
       "label": {
         "en": [
@@ -475,28 +475,28 @@
       "duration": 1800,
       "items": [
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/page/paint/score",
+          "id": "https://chiari.northwestern.pub/la-strada/page/paint/score",
           "type": "AnnotationPage",
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/paint/score",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/paint/score",
               "type": "Annotation",
               "motivation": "painting",
               "body": {
-                "id": "https://nulib-ds.github.io/chiari/la-strada/score.jpg",
+                "id": "https://chiari.northwestern.pub/la-strada/score.jpg",
                 "type": "Image",
                 "format": "image/jpeg",
                 "width": 2445,
                 "height": 3237
               },
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score"
             }
           ]
         }
       ],
       "service": [
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score/grid",
+          "id": "https://chiari.northwestern.pub/la-strada/canvas/score/grid",
           "type": "TypewriterGrid",
           "characterWidth": 24,
           "lineHeight": 45.994,
@@ -508,11 +508,11 @@
       ],
       "annotations": [
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/page/actions",
+          "id": "https://chiari.northwestern.pub/la-strada/page/actions",
           "type": "AnnotationPage",
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/cards",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/cards",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -524,15 +524,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/cards-shuffled.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/cards-shuffled.mp3",
                   "format": "audio/mpeg",
                   "duration": 38.11
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=336,551,1224,92&t=0.0,38.1"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=336,551,1224,92&t=0.0,38.1"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/object-put-down",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/object-put-down",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -544,15 +544,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/object-put-down.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/object-put-down.mp3",
                   "format": "audio/mpeg",
                   "duration": 15.99
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=337,644,624,46&t=72.6,88.6"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=337,644,624,46&t=72.6,88.6"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/people-upstairs",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/people-upstairs",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -564,15 +564,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/people-upstairs.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/people-upstairs.mp3",
                   "format": "audio/mpeg",
                   "duration": 39.18
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=337,691,1104,46&t=109.3,148.5"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=337,691,1104,46&t=109.3,148.5"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/churchill",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/churchill",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -584,15 +584,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/churchill.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/churchill.mp3",
                   "format": "audio/mpeg",
                   "duration": 107.18
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1993,805,624,46&t=198.4,305.5"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1993,805,624,46&t=198.4,305.5"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/oboe",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/oboe",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -604,15 +604,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/oboe.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/oboe.mp3",
                   "format": "audio/mpeg",
                   "duration": 30.22
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1393,896,648,46&t=269.4,299.6"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1393,896,648,46&t=269.4,299.6"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/confused-noises-a",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/confused-noises-a",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -624,15 +624,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/confused-noises-a.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/confused-noises-a.mp3",
                   "format": "audio/mpeg",
                   "duration": 12.98
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=793,1011,360,46&t=359.2,372.2"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=793,1011,360,46&t=359.2,372.2"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/pulse",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/pulse",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -644,15 +644,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/pulse.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/pulse.mp3",
                   "format": "audio/mpeg",
                   "duration": 21.58
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1753,1058,480,46&t=395.9,417.5"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1753,1058,480,46&t=395.9,417.5"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/radio",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/radio",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -664,15 +664,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/radio.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/radio.mp3",
                   "format": "audio/mpeg",
                   "duration": 37.94
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=505,1152,1992,46&t=469.3,507.3"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=505,1152,1992,46&t=469.3,507.3"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/door",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/door",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -684,15 +684,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/door.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/door.mp3",
                   "format": "audio/mpeg",
                   "duration": 4.88
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=985,1402,288,46&t=664.6,669.4"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=985,1402,288,46&t=664.6,669.4"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/cello",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/cello",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -704,15 +704,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/cello.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/cello.mp3",
                   "format": "audio/mpeg",
                   "duration": 23.64
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1945,1452,672,46&t=703.6,727.2"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1945,1452,672,46&t=703.6,727.2"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/confused-noises-b",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/confused-noises-b",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -724,15 +724,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/confused-noises-b.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/confused-noises-b.mp3",
                   "format": "audio/mpeg",
                   "duration": 11.21
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,1552,360,46&t=781.7,792.9"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,1552,360,46&t=781.7,792.9"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/cheers",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/cheers",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -744,15 +744,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/cheers.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/cheers.mp3",
                   "format": "audio/mpeg",
                   "duration": 65.83
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=913,1613,144,46&t=829.3,895.2"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=913,1613,144,46&t=829.3,895.2"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/piano",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/piano",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -764,15 +764,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/piano.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/piano.mp3",
                   "format": "audio/mpeg",
                   "duration": 68.55
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1442,1659,1512,138&t=865.2,933.8"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1442,1659,1512,138&t=865.2,933.8"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/writing",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/writing",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -784,15 +784,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/writing.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/writing.mp3",
                   "format": "audio/mpeg",
                   "duration": 27.27
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2353,1869,192,46&t=1029.2,1056.5"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2353,1869,192,46&t=1029.2,1056.5"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/raincoat",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/raincoat",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -804,15 +804,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/raincoat.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/raincoat.mp3",
                   "format": "audio/mpeg",
                   "duration": 8.44
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,1914,912,46&t=1064.4,1072.8"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,1914,912,46&t=1064.4,1072.8"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/pen",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/pen",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -824,15 +824,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/pen.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/pen.mp3",
                   "format": "audio/mpeg",
                   "duration": 26.25
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2354,1915,672,46&t=1065.2,1091.4"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2354,1915,672,46&t=1065.2,1091.4"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/detective-story",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/detective-story",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -850,15 +850,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/detective-story.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/detective-story.mp3",
                   "format": "audio/mpeg",
                   "duration": 28.44
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=625,2007,1344,46&t=1137.0,1165.4"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=625,2007,1344,46&t=1137.0,1165.4"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/strap",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/strap",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -870,15 +870,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/strap.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/strap.mp3",
                   "format": "audio/mpeg",
                   "duration": 9.6
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1705,2122,1200,46&t=1226.8,1236.4"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1705,2122,1200,46&t=1226.8,1236.4"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/confused-noises-c",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/confused-noises-c",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -890,15 +890,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/confused-noises-c.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/confused-noises-c.mp3",
                   "format": "audio/mpeg",
                   "duration": 16.14
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=841,2189,360,46&t=1279.1,1295.3"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=841,2189,360,46&t=1279.1,1295.3"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/hand-on-table",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/hand-on-table",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -910,15 +910,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/hand-on-table.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/hand-on-table.mp3",
                   "format": "audio/mpeg",
                   "duration": 3.89
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1489,2328,552,46&t=1387.7,1391.6"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1489,2328,552,46&t=1387.7,1391.6"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/pencil",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/pencil",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -930,15 +930,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/pencil.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/pencil.mp3",
                   "format": "audio/mpeg",
                   "duration": 37.28
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2065,2328,840,46&t=1387.7,1425.0"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2065,2328,840,46&t=1387.7,1425.0"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/football-crowd",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/football-crowd",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -950,15 +950,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/football-crowd-1.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/football-crowd-1.mp3",
                   "format": "audio/mpeg",
                   "duration": 10.37
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=458,2373,552,92&t=1422.8,1433.2"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/square-wave",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/square-wave",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -970,15 +970,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/square-wave.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/square-wave.mp3",
                   "format": "audio/mpeg",
                   "duration": 15.17
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1489,2489,1104,46&t=1513.4,1528.6"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1489,2489,1104,46&t=1513.4,1528.6"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/water-drop",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/water-drop",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -990,15 +990,15 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/water-drop.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/water-drop.mp3",
                   "format": "audio/mpeg",
                   "duration": 27.3
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=1321,2696,1056,46&t=1675.1,1702.4"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=1321,2696,1056,46&t=1675.1,1702.4"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/distant-speech",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/distant-speech",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -1010,21 +1010,21 @@
                 },
                 {
                   "type": "Sound",
-                  "id": "https://nulib-ds.github.io/chiari/la-strada/audio/distant-speech.mp3",
+                  "id": "https://chiari.northwestern.pub/la-strada/audio/distant-speech.mp3",
                   "format": "audio/mpeg",
                   "duration": 59.74
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,2810,1512,46&t=1764.1,1800.0"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,2810,1512,46&t=1764.1,1800.0"
             }
           ]
         },
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/page/frame",
+          "id": "https://chiari.northwestern.pub/la-strada/page/frame",
           "type": "AnnotationPage",
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/instructions",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/instructions",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -1035,10 +1035,10 @@
                   "language": "en"
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=433,3156,1320,460&t=0.0,1800.0"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=433,3156,1320,460&t=0.0,1800.0"
             },
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/title",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/title",
               "type": "Annotation",
               "motivation": "supplementing",
               "body": [
@@ -1049,14 +1049,14 @@
                   "language": "en"
                 }
               ],
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score#xywh=2161,3572,432,184&t=0.0,1800.0"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score#xywh=2161,3572,432,184&t=0.0,1800.0"
             }
           ]
         }
       ]
     },
     {
-      "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score-ground",
+      "id": "https://chiari.northwestern.pub/la-strada/canvas/score-ground",
       "type": "Canvas",
       "label": {
         "en": [
@@ -1067,28 +1067,28 @@
       "height": 4316,
       "items": [
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/page/paint/score-ground",
+          "id": "https://chiari.northwestern.pub/la-strada/page/paint/score-ground",
           "type": "AnnotationPage",
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/paint/score-ground",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/paint/score-ground",
               "type": "Annotation",
               "motivation": "painting",
               "body": {
-                "id": "https://nulib-ds.github.io/chiari/la-strada/score-ground.webp",
+                "id": "https://chiari.northwestern.pub/la-strada/score-ground.webp",
                 "type": "Image",
                 "format": "image/webp",
                 "width": 2445,
                 "height": 3237
               },
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score-ground"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score-ground"
             }
           ]
         }
       ]
     },
     {
-      "id": "https://nulib-ds.github.io/chiari/la-strada/canvas/score-ink",
+      "id": "https://chiari.northwestern.pub/la-strada/canvas/score-ink",
       "type": "Canvas",
       "label": {
         "en": [
@@ -1099,21 +1099,21 @@
       "height": 4316,
       "items": [
         {
-          "id": "https://nulib-ds.github.io/chiari/la-strada/page/paint/score-ink",
+          "id": "https://chiari.northwestern.pub/la-strada/page/paint/score-ink",
           "type": "AnnotationPage",
           "items": [
             {
-              "id": "https://nulib-ds.github.io/chiari/la-strada/annotation/paint/score-ink",
+              "id": "https://chiari.northwestern.pub/la-strada/annotation/paint/score-ink",
               "type": "Annotation",
               "motivation": "painting",
               "body": {
-                "id": "https://nulib-ds.github.io/chiari/la-strada/score-ink.png",
+                "id": "https://chiari.northwestern.pub/la-strada/score-ink.png",
                 "type": "Image",
                 "format": "image/png",
                 "width": 2445,
                 "height": 3237
               },
-              "target": "https://nulib-ds.github.io/chiari/la-strada/canvas/score-ink"
+              "target": "https://chiari.northwestern.pub/la-strada/canvas/score-ink"
             }
           ]
         }
