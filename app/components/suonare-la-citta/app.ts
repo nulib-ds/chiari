@@ -1,7 +1,7 @@
 import type { Application, BlurFilter, FederatedPointerEvent, SmoothGraphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { colorizeMark } from './svg';
 import type { AudioManager } from './audio';
-import type { VirtualSonicObject } from './types';
+import type { SceneItem, VirtualSonicObject } from './types';
 import type { colorMap as colorMapValue } from './sonic-objects';
 
 type ColorMap = typeof colorMapValue;
@@ -52,6 +52,8 @@ export interface PixiAppController {
   deleteSelected(): void;
   /** Recolor the object whose edit menu is open. `colorKey` is a key of `colorMap`. */
   setSelectedColor(colorKey: string): void;
+  /** Snapshot of every placed object, in viewport-independent form. Used by the share feature. */
+  getScene(): SceneItem[];
   dispose(): void;
 }
 
@@ -77,6 +79,8 @@ export interface InitializePixiAppOptions {
   /** Sink for hover label / edit menu state; rendered as HTML by the caller. */
   ui: PixiAppUi;
   colorMap: ColorMap;
+  /** Objects to place once the canvas has its final size (e.g. restored from a shared link). */
+  initialScene?: readonly SceneItem[];
 }
 
 /**
@@ -86,7 +90,7 @@ export interface InitializePixiAppOptions {
  * setup are handled by the caller (see mount-application.ts).
  */
 export async function initializePixiApp(options: InitializePixiAppOptions): Promise<void> {
-  const { container, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang, ui, colorMap } = options;
+  const { container, audio, sonicObjects, backgroundImageUrl, isDisposed, controllerRef, lang, ui, colorMap, initialScene } = options;
   const { Assets, Application, BlurFilter, SmoothGraphics, Rectangle, Sprite, Text } = await import('pixi.js');
 
   const app = new Application();
@@ -101,7 +105,7 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   // Assigned once the sonic object manager exists, below.
   let clearSonicObjects: () => void = () => {};
   // Likewise assigned once the manager exists; no-ops until then.
-  let menuControls: Pick<SonicObjectManager, 'closeMenu' | 'deleteSelected' | 'setSelectedColor'> | null = null;
+  let menuControls: Pick<SonicObjectManager, 'closeMenu' | 'deleteSelected' | 'setSelectedColor' | 'getScene'> | null = null;
   // Register the dispose handle as early as possible: everything from here
   // on is cleaned up correctly even if the caller unmounts mid-setup.
   controllerRef.current = {
@@ -116,6 +120,9 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
     },
     setSelectedColor(colorKey: string): void {
       menuControls?.setSelectedColor(colorKey);
+    },
+    getScene(): SceneItem[] {
+      return menuControls?.getScene() ?? [];
     },
     dispose(): void {
       backgroundFitter?.dispose();
@@ -183,6 +190,21 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
   backgroundFitter.update();
 
   if (isDisposed()) return;
+
+  // Restore a shared scene only now: fitting the background resizes the canvas,
+  // and the saved positions are fractions of that final size.
+  if (initialScene?.length) {
+    const byName = new Map(sonicObjects.map((object) => [object.name, object]));
+    const { width, height } = app.screen;
+    for (const item of initialScene) {
+      const sonicObject = byName.get(item.name);
+      if (!sonicObject) continue;
+      const color = Object.prototype.hasOwnProperty.call(colorMap, item.colorKey)
+        ? colorMap[item.colorKey as keyof ColorMap]
+        : sonicObject.color;
+      sonicObjectManager.instantiate(item.x * width, item.y * height, { ...sonicObject, color });
+    }
+  }
 
   app.ticker.add(() => {
     backgroundFitter?.update();
@@ -469,8 +491,21 @@ function createSonicObjectManager(
     for (const target of Array.from(records.keys())) erase(target);
   }
 
+  /** Every placed object as viewport-independent fractions of the canvas, in placement order. */
+  function getScene(): SceneItem[] {
+    const { width, height } = app.screen;
+    if (width <= 0 || height <= 0) return [];
+    return Array.from(records, ([target, record]) => ({
+      name: record.sonicObject.name,
+      colorKey: record.colorKey,
+      x: target.x / width,
+      y: target.y / height,
+    }));
+  }
+
   return {
     instantiate,
+    getScene,
     erase,
     clear,
     openMenu,

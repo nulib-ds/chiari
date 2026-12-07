@@ -3,7 +3,7 @@ import { createAudioManager, type AudioManager } from './audio';
 import { loadSafeSvgGraphicsContext } from './svg';
 import { colorMap, sonicObjectArray } from './sonic-objects';
 import { initializePixiApp, type PixiAppController, type PixiAppControllerRef, type PixiAppUi } from './app';
-import type { VirtualSonicObject } from './types';
+import type { SceneItem, VirtualSonicObject } from './types';
 
 // ---------------------------------------------------------------------------
 // The exhibit
@@ -18,13 +18,24 @@ export interface ApplicationHandle {
   deleteSelected(): void;
   /** Recolor the object whose edit menu is open. `colorKey` is a key of `colorMap`. */
   setSelectedColor(colorKey: string): void;
+  /** Snapshot of every placed object (name, color, relative position). Used by the share feature. */
+  getScene(): SceneItem[];
+}
+
+export interface MountOptions {
+  /** Objects to place as soon as the exhibit is ready, e.g. decoded from a shared link. */
+  initialScene?: readonly SceneItem[];
 }
 
 /**
  * @param ui Receives hover label / edit menu state. The caller renders these as
  *           HTML; coordinates are CSS pixels relative to `container`.
  */
-export function mountApplication(container: HTMLElement, ui: PixiAppUi): ApplicationHandle {
+export function mountApplication(
+  container: HTMLElement,
+  ui: PixiAppUi,
+  { initialScene }: MountOptions = {},
+): ApplicationHandle {
   let disposed = false;
   // Remembered so a pause requested before the audio manager exists still applies.
   let paused = false;
@@ -58,22 +69,27 @@ export function mountApplication(container: HTMLElement, ui: PixiAppUi): Applica
 
     // Fetch and repair malformed point-only paths before PixiJS parses SVG geometry,
     // and resolve each sonic object's audio file path.
+    // Wait for every SVG before starting Pixi: restoring a shared scene needs the
+    // full list, and Promise.all keeps it in sonicObjectArray order.
     try {
-      sonicObjectArray.forEach(async (sonicObject) => {
-        const { svg, audioFile, color, label_en, label_it } = sonicObject;
-        const svgPath = withBasePath(`${marksPath}annotate-${svg}.svg`);
-        const svgContext = await loadSafeSvgGraphicsContext(svgPath);
-        const audioPath = withBasePath(`${audioFilesPath}${audioFile}.mp3`);
-        sonicObjects.push({
-          name: audioFile,
-          audioPath,
-          svgContext,
-          color: colorMap[color],
-          label_en,
-          label_it,
-        });
-      });
-      console.log(`Loaded ${sonicObjectArray.length} sonic objects.`);
+      const loaded = await Promise.all(
+        sonicObjectArray.map(async (sonicObject): Promise<VirtualSonicObject> => {
+          const { svg, audioFile, color, label_en, label_it } = sonicObject;
+          const svgPath = withBasePath(`${marksPath}annotate-${svg}.svg`);
+          const svgContext = await loadSafeSvgGraphicsContext(svgPath);
+          const audioPath = withBasePath(`${audioFilesPath}${audioFile}.mp3`);
+          return {
+            name: audioFile,
+            audioPath,
+            svgContext,
+            color: colorMap[color as keyof typeof colorMap],
+            label_en,
+            label_it,
+          };
+        }),
+      );
+      sonicObjects.push(...loaded);
+      console.log(`Loaded ${sonicObjects.length} sonic objects.`);
     } catch (error) {
       console.error('Unable to load SVG marks:', error);
       return;
@@ -92,6 +108,7 @@ export function mountApplication(container: HTMLElement, ui: PixiAppUi): Applica
       lang,
       ui,
       colorMap,
+      initialScene,
     });
     console.log(`Initialized pixi with lang=${lang}`);
   })().catch((error) => {
@@ -122,6 +139,9 @@ export function mountApplication(container: HTMLElement, ui: PixiAppUi): Applica
       audio = null;
       controllerRef.current?.dispose();
       controllerRef.current = null;
+    },
+    getScene(): SceneItem[] {
+      return controllerRef.current?.getScene() ?? [];
     },
   };
 }

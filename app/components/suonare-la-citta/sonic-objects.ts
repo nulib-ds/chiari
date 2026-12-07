@@ -88,7 +88,7 @@ export const sonicObjectArray: SonicObject[] = [
     "svg": "10",
     "color": "g",
     "label_en": "Waves crashing on Lake Michigan",
-    "lable-it": "Dinamica delle onde sull'oceano del Michigan"
+    "label_it": "Dinamica delle onde sull'oceano del Michigan"
   },
   {
     "audioFile": "percussion",

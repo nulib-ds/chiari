@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { mountApplication, type ApplicationHandle } from './suonare-la-citta/mount-app';
 import { colorMap } from './suonare-la-citta/sonic-objects';
+import { buildShareUrl, readSharedScene, removeShareParam } from './suonare-la-citta/share';
+import type { SceneItem } from './suonare-la-citta/types';
 import type { EditMenuInfo, HoverLabelInfo } from './suonare-la-citta/app';
 
 // Same geometry as the Pixi container, so pixel coordinates reported by the
@@ -53,6 +55,7 @@ const overlayCss = `
   flex-direction: column;
   gap: 10px;
   pointer-events: auto;
+  z-index: 10;
 }
 .slc-menu:focus { outline: none; }
 .slc-menu__header {
@@ -91,7 +94,7 @@ const overlayCss = `
 .slc-swatch input:focus-visible + .slc-swatch__chip { outline: 2px solid #fff; outline-offset: 3px; }
 .slc-menu__button {
   font: inherit;
-  color: #fff;
+  color: inherit;
   background: transparent;
   border: 1px solid #fff;
   border-radius: 3px;
@@ -101,53 +104,149 @@ const overlayCss = `
 .slc-menu__button:hover { background: #fff; color: #000; }
 .slc-menu__button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .slc-menu__close { padding: 0 8px; line-height: 1.2; }
+.slc-share {
+  color: #fff;
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 32px));
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+  z-index: 10;
+}
+.slc-share:focus { outline: none; }
+.slc-share__row { display: flex; gap: 8px; }
+.slc-share__url {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  color: #fff;
+  background: #111;
+  border: 1px solid #777;
+  border-radius: 3px;
+  padding: 4px 8px;
+}
+.slc-share__url:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.slc-share__status { margin: 0; font-size: 14px; font-weight: 400; color: inherit; }
 `;
+
+interface ShareDialogState {
+  /** The shareable link, or null when there was nothing to share. */
+  url: string | null;
+  /** Whether the link was copied to the clipboard automatically. */
+  copied: boolean;
+  /** Whether some objects were left out to keep the link short. */
+  truncated: boolean;
+}
 
 export default function SuonareLaCitta() {
   const containerRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const shareDialogRef = useRef<HTMLDivElement>(null);
+  const shareInputRef = useRef<HTMLInputElement>(null);
   const appRef = useRef<ApplicationHandle | null>(null);
+  // The scene from the link, read once. Kept because the param is stripped from the
+  // URL below, and React dev StrictMode runs the mount effect twice.
+  const initialSceneRef = useRef<SceneItem[] | null>(null);
   const [paused, setPaused] = useState(false);
   // Both are driven by the Pixi app; null means "not shown".
   const [hoverLabel, setHoverLabel] = useState<HoverLabelInfo | null>(null);
   const [menu, setMenu] = useState<EditMenuInfo | null>(null);
+  // Where the edit menu sits, in overlay pixels; null until it has been measured.
+  const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
+  // null means the share dialog is closed.
+  const [share, setShare] = useState<ShareDialogState | null>(null);
 
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    const app = mountApplication(element, {
-      showHoverLabel: setHoverLabel,
-      hideHoverLabel: () => setHoverLabel(null),
-      openMenu: setMenu,
-      closeMenu: () => setMenu(null),
-    });
+    // A shared link carries the scene in the query string. The app places it
+    // itself once the canvas is sized and the assets are loaded.
+    initialSceneRef.current ??= readSharedScene(window.location.search);
+    const initialScene = initialSceneRef.current;
+
+    // Now that the scene is captured, drop the param from the address bar. This
+    // keeps people from sharing a stale URL instead of using the Share button, and
+    // makes a reload start blank rather than snapping back to the shared scene.
+    const cleanHref = removeShareParam(window.location.href);
+    if (cleanHref !== window.location.href) {
+      window.history.replaceState(window.history.state, '', cleanHref);
+    }
+    const app = mountApplication(
+      element,
+      {
+        showHoverLabel: setHoverLabel,
+        hideHoverLabel: () => setHoverLabel(null),
+        openMenu: setMenu,
+        closeMenu: () => setMenu(null),
+      },
+      { initialScene },
+    );
     appRef.current = app;
+
     return () => {
       appRef.current = null;
       app.dispose();
     };
   }, []);
 
-  // overlay. Runs before paint, so the menu never flashes at the wrong spot.
-  useLayoutEffect(() => {
-    const el = menuRef.current;
-    const overlay = overlayRef.current;
-    // Ensure menu, el and overlay exist
-    if (!menu || !el || !overlay) return;
-
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    // Keep the menu within the bounds of the overlay.
-    const left = clamp(menu.x - width / 2, EDGE_MARGIN, overlay.clientWidth - width - EDGE_MARGIN);
-    let top = menu.bottom + ANCHOR_GAP;
-    if (top + height > overlay.clientHeight - EDGE_MARGIN) {
-      top = Math.max(EDGE_MARGIN, menu.top - ANCHOR_GAP - height);
+  /** Build a link for the current scene, copy it, and show it in the share dialog. */
+  async function shareScene(): Promise<void> {
+    const scene = appRef.current?.getScene() ?? [];
+    if (scene.length === 0) {
+      setShare({ url: null, copied: false, truncated: false });
+      return;
     }
-    // Move the menu to the screen.
-    el.style.left = `${left}px`;
-    el.style.top = `${top}px`;
-  }, [menu]);
+    const { url, truncated } = buildShareUrl(scene, window.location.href);
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      // Clipboard can be unavailable (insecure context, denied permission);
+      // the dialog still shows the link for manual copying.
+    }
+    setShare({ url, copied, truncated });
+  }
+
+  // Select the link when the dialog opens so it can be copied immediately.
+  const shareOpen = share !== null;
+  useEffect(() => {
+    if (!shareOpen) return;
+    if (shareInputRef.current) {
+      shareInputRef.current.focus({ preventScroll: true });
+      shareInputRef.current.select();
+    } else {
+      shareDialogRef.current?.focus({ preventScroll: true });
+    }
+  }, [shareOpen]);
+
+  // Place the menu under its object (above it when there's no room below), kept
+  // inside the canvas. Runs before paint, so the menu never flashes at (0, 0).
+  useLayoutEffect(() => {
+    const menuEl = menuRef.current;
+    const overlayEl = overlayRef.current;
+    if (!menu || !menuEl || !overlayEl) {
+      setMenuPos(null);
+      return;
+    }
+    const { offsetWidth: width, offsetHeight: height } = menuEl;
+    const { clientWidth, clientHeight } = overlayEl;
+
+    const left = clamp(menu.x - width / 2, EDGE_MARGIN, Math.max(EDGE_MARGIN, clientWidth - width - EDGE_MARGIN));
+    const below = menu.bottom + ANCHOR_GAP;
+    const above = menu.top - ANCHOR_GAP - height;
+    const preferred = below + height + EDGE_MARGIN <= clientHeight || above < EDGE_MARGIN ? below : above;
+    const top = clamp(preferred, EDGE_MARGIN, Math.max(EDGE_MARGIN, clientHeight - height - EDGE_MARGIN));
+
+    setMenuPos((prev) => (prev && prev.left === left && prev.top === top ? prev : { left, top }));
+  }, [menu?.id, menu?.x, menu?.top, menu?.bottom]);
 
   // Move keyboard focus into the menu when it opens for a (different) object.
   const menuId = menu?.id;
@@ -165,13 +264,13 @@ export default function SuonareLaCitta() {
 
   return (
     <section
-    style={{
-      position: 'relative',
-      // Break out of parent columns' allowed width.
-      width: '100%',
-      // Default aspect ratio, will be overridden by app.
-      aspectRatio: '1 / 1',
-    }}>
+      style={{
+        position: 'relative',
+        // Break out of parent columns' allowed width.
+        width: '100%',
+        // Default aspect ratio, will be overridden by app.
+        aspectRatio: '1 / 1',
+      }}>
       {/* Nerd Fonts official webfont stylesheet, for browsers without local fonts. */}
       <link rel="stylesheet" href="https://www.nerdfonts.com/assets/css/webfont.css" />
       <style>{overlayCss}</style>
@@ -203,6 +302,11 @@ export default function SuonareLaCitta() {
             role="dialog"
             aria-label={`Edit ${menu.label}`}
             tabIndex={-1}
+            style={{
+              left: menuPos?.left ?? 0,
+              top: menuPos?.top ?? 0,
+              visibility: menuPos ? 'visible' : 'hidden',
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Escape') appRef.current?.closeMenu();
             }}
@@ -259,6 +363,70 @@ export default function SuonareLaCitta() {
             </button>
           </div>
         )}
+
+        {/* Share dialog: shows the link (already copied when the browser allows it). */}
+        {share && (
+          <div
+            ref={shareDialogRef}
+            className="slc-box slc-share"
+            role="dialog"
+            aria-label="Share your creation"
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setShare(null);
+            }}
+          >
+            <div className="slc-menu__header">
+              <h2 className="slc-menu__title">Share</h2>
+              <button
+                type="button"
+                className="slc-menu__button slc-menu__close"
+                aria-label="Close share dialog"
+                title="Close"
+                onClick={() => setShare(null)}
+              >
+                ×
+              </button>
+            </div>
+            {share.url === null ? (
+              <p className="slc-share__status" role="status">
+                Add some sonic objects first, then share.
+              </p>
+            ) : (
+              <>
+                <p className="slc-share__status" role="status">
+                  {share.copied ? 'Link copied. ' : 'Copy this link to share your creation. '}
+                  {share.truncated ? 'Only the first objects fit in the link.' : ''}
+                </p>
+                <div className="slc-share__row">
+                  <input
+                    ref={shareInputRef}
+                    className="slc-share__url"
+                    type="text"
+                    readOnly
+                    value={share.url}
+                    aria-label="Shareable link"
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                  <button
+                    type="button"
+                    className="slc-menu__button"
+                    onClick={() => {
+                      const url = share.url;
+                      if (!url) return;
+                      navigator.clipboard
+                        .writeText(url)
+                        .then(() => setShare({ ...share, copied: true }))
+                        .catch(() => shareInputRef.current?.select());
+                    }}
+                  >
+                    Copy
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Toolbar */}
@@ -275,38 +443,38 @@ export default function SuonareLaCitta() {
         }}
       >
         {/* Three buttons, each inside its own fx-strada__compare div */}
-        <div className="fx-strada__compare" role="group" style={{ justifySelf:'start'}}>
+        <div className="fx-strada__compare" role="group" style={{ justifySelf: 'start' }}>
           <button
-          type="button"
-          className="fx-strada__segment"
-          aria-label="Clear all"
-          title="Clear all sonic objects from the scene."
-          onClick={() => appRef.current?.clear()}
+            type="button"
+            className="fx-strada__segment"
+            aria-label="Clear all"
+            title="Clear all sonic objects from the scene."
+            onClick={() => appRef.current?.clear()}
           >
             <i className="nf nf-fa-trash" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Clear
           </button>
         </div>
-        <div className="fx-strada__compare" role="group" style={{ justifySelf:'center'}}>
+        <div className="fx-strada__compare" role="group" style={{ justifySelf: 'center' }}>
           <button
-          type="button"
-          className="fx-strada__segment"
-          aria-label={paused ? 'Play' : 'Pause'}
-          aria-pressed={paused}
-          title={paused ? 'Resume audio playback.' : 'Pause audio playback.'}
-          onClick={togglePaused}
+            type="button"
+            className="fx-strada__segment"
+            aria-label={paused ? 'Play' : 'Pause'}
+            aria-pressed={paused}
+            title={paused ? 'Resume audio playback.' : 'Pause audio playback.'}
+            onClick={togglePaused}
           >
-          <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {paused ? 'Play' : 'Pause'}
+            <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {paused ? 'Play' : 'Pause'}
           </button>
         </div>
-        <div className="fx-strada__compare" role="group" style={{ justifySelf:'end'}}>
+        <div className="fx-strada__compare" role="group" style={{ justifySelf: 'end' }}>
           <button
-          type="button"
-          className="fx-strada__segment"
-          aria-label="Share"
-          title="Share your creation"
-          onClick={() => console.log("Share")}
+            type="button"
+            className="fx-strada__segment"
+            aria-label="Share"
+            title="Share your creation with friends. Opens a dialog to view the shareable link."
+            onClick={() => void shareScene()}
           >
-          <i className="nf nf-oct-share" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Share
+            <i className="nf nf-oct-share" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Share
           </button>
         </div>
         {/* End three buttons */}
