@@ -32,7 +32,7 @@ WIDTH, HEIGHT = 1200, 630
 # name, source, where the crop sits down the source (0 top, 1 bottom)
 PICTURES = [
     ("home", "chiari-1.jpg", 0.30),
-    ("about", "chiari-0.jpeg", 0.40),
+    ("about", "chiari-guitar.jpg", 0.45),
     ("watch", "watch-gesti-1.png", 0.50),
     ("write", "write-1.jpg", 0.50),
     ("collaborate", "collab-flux-1.png", 0.40),
