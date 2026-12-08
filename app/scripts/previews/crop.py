@@ -43,8 +43,8 @@ PICTURES = [
 # città's. Each half is (source, left edge, top edge, width), in the
 # source's pixels; the height follows from the card's shape.
 PLAY = [
-    ("play-la-strada.jpg", 0, 0, 1144),
-    ("play-suonare-la-citta.jpg", 560, 380, 1144),
+    ("play-la-strada.jpg", 0, 0, 1080),
+    ("play-suonare-la-citta.jpg", 420, 250, 1144),
 ]
 
 

@@ -20,12 +20,12 @@ type Item = {
  * Two linked pictures from `assets/` side by side, each with a line of
  * `text` under it, if given, and its `label` as an ink button (<InkButton>),
  * as the Collaborate page leads on to its essays. An optional `caption` goes
- * under both, set in Chiari's hand. They stack on narrow screens. The Play
- * choices on the home and Play pages are one (<PlayChoices>).
+ * under both, set in Chiari's hand. They stack on narrow screens. (The Play
+ * choices on the home and Play pages are drawn by <PlayChoices> instead.)
  *
  * <PlatePair items={[
  *   {src: "/images/play-la-strada.jpg", alt: "…", href: "/play/la-strada", label: "Play La Strada", text: "…", width: 2288, height: 1716},
- *   {src: "/images/play-suonare-la-citta.jpg", alt: "…", href: "/play/suonare-la-citta", label: "Play Suonare la città", width: 2286, height: 1714},
+ *   {src: "/images/play-suonare-la-citta.jpg", alt: "…", href: "/play/suonare-la-citta", label: "Play Suonare la città", width: 2288, height: 1716},
  * ]} />
  */
 export default function PlatePair({caption, items = []}: {caption?: string; items?: Item[]}) {
