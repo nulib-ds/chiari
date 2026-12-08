@@ -50,14 +50,14 @@ const CHOICES = {
   it: [
     {
       ...LA_STRADA,
-      alt: "La pagina di La Strada: i pulsanti Originale, Variazione, Condividi e Azioni sopra il dattiloscritto di Chiari del 1964, le sue righe in un nuovo ordine, accanto le azioni con i loro tempi.",
+      alt: "La pagina di La Strada: i pulsanti Originale, Variazione, Condividi e Azioni sopra il dattiloscritto di Chiari del 1964, le sue righe in un nuovo ordine, con accanto l'elenco delle azioni e i loro tempi.",
       href: "/it/giocare/la-strada",
       label: "Gioca con La Strada",
       text: "Togli le azioni dal dattiloscritto di Chiari del 1964 e rimettile in un ordine tutto tuo, poi ascoltalo eseguito.",
     },
     {
       ...SUONARE,
-      alt: "La pagina di Suonare la città: i pulsanti Svuota, Pausa e Condividi sopra una fotografia in bianco e nero di Firenze, un ponte sul fiume, con dieci segni colorati di pennarello sparsi, tratti, scarabocchi, un ovale, una spirale, crocette e spunte.",
+      alt: "La pagina di Suonare la città: i pulsanti Svuota, Pausa e Condividi sopra una fotografia in bianco e nero di Firenze, un ponte sul fiume, con dieci segni colorati a pennarello sparsi, tratti, scarabocchi, un ovale, una spirale, crocette e spunte.",
       href: "/it/play/suonare-la-citta",
       label: "Gioca con Suonare la città",
       text: "Posa i suoni di una città su una fotografia di Firenze e spostali per cambiare il volume e la velocità di ciascuno.",

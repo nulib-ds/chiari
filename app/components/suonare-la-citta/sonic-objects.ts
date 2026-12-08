@@ -25,21 +25,21 @@ export const sonicObjectArray: SonicObject[] = [
     "svg": "01",
     "color": "b",
     "label_en": "Jets at an airshow",
-    "label_it": "Aerei all'aeroporto"
+    "label_it": "Jet a un'esibizione aerea"
   },
   {
     "audioFile": "beethovencarspeaker",
     "svg": "02",
     "color": "g",
     "label_en": "Music played on a car speaker",
-    "label_it": "Riproduzione di musica da un cassettone auto"
+    "label_it": "Musica dall'altoparlante di un'auto"
   },
   {
     "audioFile": "birdsbugsplanes",
     "svg": "03",
     "color": "y",
     "label_en": "Birds, bugs, and planes",
-    "label_it": "Iuccellini, insetti e aerei"
+    "label_it": "Uccelli, insetti e aerei"
   },
   {
     "audioFile": "churchbellsflorence",
@@ -60,49 +60,49 @@ export const sonicObjectArray: SonicObject[] = [
     "svg": "16", // Would be 06, but that SVG seems messed up.
     "color": "g",
     "label_en": "A comedy club",
-    "label_it": "Commedia da palco"
+    "label_it": "Un locale di cabaret"
   },
   {
     "audioFile": "construction",
     "svg": "07",
     "color": "y",
     "label_en": "Construction sounds",
-    "label_it": "Suoni di costruzioni"
+    "label_it": "Rumori di cantiere"
   },
   {
     "audioFile": "ctabrownline",
     "svg": "08",
     "color": "p",
     "label_en": "The Chicago Transit Authority's Brown Line",
-    "label_it": "Senzala della CTAB di Chicago"
+    "label_it": "La linea marrone della metropolitana di Chicago"
   },
   {
     "audioFile": "folkfestival",
     "svg": "09",
     "color": "b",
     "label_en": "A folk festival",
-    "label_it": "Festival di folk"
+    "label_it": "Un festival folk"
   },
   {
     "audioFile": "lakemichiganwaves",
     "svg": "10",
     "color": "g",
     "label_en": "Waves crashing on Lake Michigan",
-    "label_it": "Dinamica delle onde sull'oceano del Michigan"
+    "label_it": "Onde che si infrangono sul lago Michigan"
   },
   {
     "audioFile": "percussion",
     "svg": "11",
     "color": "y",
     "label_en": "A group playing percussion instruments",
-    "label_it": "Gruppo di percussionsi"
+    "label_it": "Un gruppo di percussionisti"
   },
   {
     "audioFile": "policesirens",
     "svg": "12",
     "color": "b",
     "label_en": "Police sirens",
-    "label_it": "Sirene poliziesche"
+    "label_it": "Sirene della polizia"
   },
   {
     "audioFile": "radioad",
@@ -116,13 +116,13 @@ export const sonicObjectArray: SonicObject[] = [
     "svg": "14",
     "color": "y",
     "label_en": "A siren test in Chicago",
-    "label_it": "Prova di sirene di Chicago"
+    "label_it": "Prova delle sirene a Chicago"
   },
   {
     "audioFile": "streetnoises",
     "svg": "15",
     "color": "p",
     "label_en": "Noisy street sounds",
-    "label_it": "Suoni di strada sordi"
+    "label_it": "Rumori di strada"
   },
 ];
