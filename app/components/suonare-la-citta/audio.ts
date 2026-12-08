@@ -14,8 +14,14 @@ export interface AudioManager {
   attach(sprite: Container, audioPath: string): SpriteAudio;
   // Stop and dispose one object's audio when it is erased.
   remove(sprite: Container): void;
-  // Unlock the browser's audio context and start all loaded players.
+  // Unlock the browser's audio context and start all loaded players. Call it from a
+  // press or a key: a browser lets audio start only from one, unless the visitor has
+  // allowed the site to play sound. Safe to call again; each call asks once more.
   start(): Promise<void>;
+  // Whether sound is going out now: started, not paused, and let through by the browser.
+  isAudible(): boolean;
+  // Called whenever isAudible() may have changed.
+  onAudibleChange(listener: () => void): void;
   updateAudio(screenHeight: number, screenWidth: number): void;
   // Pause or resume all playback. Suspends the audio clock, so resuming continues where it left off.
   setPaused(paused: boolean): Promise<void>;
@@ -31,6 +37,9 @@ export async function createAudioManager(): Promise<AudioManager> {
   let paused = false;
   let disposed = false;
   let startPromise: Promise<void> | null = null;
+  let audibleListener: (() => void) | null = null;
+  const notify = (): void => audibleListener?.();
+  rawContext().addEventListener('statechange', notify);
 
   function startPlayer(sprite: Container, audio: SpriteAudio, time = Tone.now() + 0.1): void {
     const { player } = audio;
@@ -67,27 +76,36 @@ export async function createAudioManager(): Promise<AudioManager> {
     return audio;
   }
 
-  async function start(): Promise<void> {
-    if (disposed) return;
-    if (startPromise) return startPromise;
+  function start(): Promise<void> {
+    if (disposed) return Promise.resolve();
+    // Resumed now, before any await, so that it is still part of the press that asked.
+    // Called with no press, a browser holds the promise until a later call has one.
+    const resumed = paused ? Promise.resolve() : Tone.start();
 
-    startPromise = (async () => {
-      await Tone.start();
-      // Tone.start() resumes the context; honor a pause requested before first unlock.
-      if (paused) await rawContext().suspend();
+    startPromise ??= (async () => {
       await Tone.loaded();
       if (disposed) return;
-
       started = true;
+      // Scheduled on the audio clock: if the browser is still holding the context,
+      // the players begin together as soon as it runs.
       const startTime = Tone.now() + 0.1;
       for (const [sprite, audio] of audioBySprite) {
         startPlayer(sprite, audio, startTime);
       }
+      notify();
     })().catch((error: unknown) => {
       startPromise = null;
       throw error;
     });
-    return startPromise;
+    return Promise.all([resumed, startPromise]).then(() => undefined);
+  }
+
+  function isAudible(): boolean {
+    return started && !paused && !disposed && rawContext().state === 'running';
+  }
+
+  function onAudibleChange(listener: () => void): void {
+    audibleListener = listener;
   }
 
   function rawContext(): AudioContext {
@@ -96,8 +114,8 @@ export async function createAudioManager(): Promise<AudioManager> {
 
   async function setPaused(next: boolean): Promise<void> {
     paused = next;
-    // Before the first unlock the context isn't running yet; start() applies the flag.
-    if (disposed || !started) return;
+    notify();
+    if (disposed) return;
     const context = rawContext();
     if (next) {
       if (context.state === 'running') await context.suspend();
@@ -135,8 +153,10 @@ export async function createAudioManager(): Promise<AudioManager> {
   function dispose(): void {
     if (disposed) return;
     disposed = true;
+    rawContext().removeEventListener('statechange', notify);
+    audibleListener = null;
     for (const sprite of Array.from(audioBySprite.keys())) remove(sprite);
   }
 
-  return { attach, remove, start, updateAudio, setPaused, dispose };
+  return { attach, remove, start, isAudible, onAudibleChange, updateAudio, setPaused, dispose };
 }
