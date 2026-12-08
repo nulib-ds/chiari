@@ -1,5 +1,6 @@
 import type { Application, BlurFilter, FederatedPointerEvent, SmoothGraphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { colorizeMark } from './svg';
+import { iconCursor } from './icons';
 import type { AudioManager } from './audio';
 import type { SceneItem, VirtualSonicObject } from './types';
 import type { colorMap as colorMapValue } from './sonic-objects';
@@ -43,6 +44,8 @@ export interface PixiAppUi {
   closeMenu(): void;
   /** The scene changed: an object was placed, moved, recolored or removed. */
   sceneChanged(): void;
+  /** A press asked for another sound, but every sound is already on the photograph. */
+  sceneFull(): void;
 }
 
 export interface PixiAppController {
@@ -150,13 +153,56 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
     // Put down somewhere new.
     () => ui.sceneChanged(),
   );
+  // The sounds not yet on the photograph: a press adds one of these, so none is
+  // drawn twice. (A shared link made before this may still carry repeats.)
+  const unplaced = (): VirtualSonicObject[] => {
+    const placed = sonicObjectManager.placedNames();
+    return sonicObjects.filter((object) => !placed.has(object.name));
+  };
+  // The pointer wears the pencil over the photograph while a press there would add
+  // a sound: not once every sound is on it, nor while a sound's menu is open, when a
+  // press only closes it.
+  const refreshCursor = (): void => {
+    app.stage.cursor = unplaced().length > 0 && !sonicObjectManager.hasOpenMenu() ? iconCursor('add') : 'default';
+  };
+  const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
+  const colorKeyOf = (color: VirtualSonicObject['color']): string | undefined =>
+    (Object.keys(colorMap) as (keyof ColorMap)[]).find((key) => colorMap[key] === color);
+  /**
+   * The next sound a press adds: one not on the photograph yet, in a color other than
+   * the sound put down last, so no two in a row are alike. A sound in its own color if
+   * any is left in another color; else one of them in another color.
+   */
+  const nextSound = (): VirtualSonicObject | null => {
+    const left = unplaced();
+    if (left.length === 0) return null;
+    const last = sonicObjectManager.lastColorKey();
+    const varied = left.filter((object) => colorKeyOf(object.color) !== last);
+    if (varied.length > 0) return random(varied);
+    const others = (Object.keys(colorMap) as (keyof ColorMap)[]).filter((key) => key !== last);
+    return { ...random(left), color: colorMap[random(others)] };
+  };
   const sonicObjectManager = createSonicObjectManager(
     app,
     pixiClasses,
     audio,
     dragController,
     hoverLabel,
-    ui,
+    {
+      ...ui,
+      openMenu: (info) => {
+        ui.openMenu(info);
+        refreshCursor();
+      },
+      closeMenu: () => {
+        ui.closeMenu();
+        refreshCursor();
+      },
+      sceneChanged: () => {
+        refreshCursor();
+        ui.sceneChanged();
+      },
+    },
     toAnchor,
     colorMap,
     lang,
@@ -174,13 +220,18 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
       return;
     }
     if (sonicObjects.length === 0) return;
+    const next = nextSound();
+    if (!next) {
+      ui.sceneFull();
+      return;
+    }
 
     const { x, y } = app.stage.toLocal(event.global);
-    const randomIndex = Math.floor(Math.random() * sonicObjects.length);
-    sonicObjectManager.instantiate(x, y, sonicObjects[randomIndex]);
+    sonicObjectManager.instantiate(x, y, next);
   }
 
   app.stage.eventMode = 'static';
+  refreshCursor();
   app.stage.hitArea = app.screen;
   app.stage.on('pointerdown', onStagePointerDown);
   app.stage.on('pointerup', dragController.onDragEnd);
@@ -412,7 +463,8 @@ function createSonicObjectManager(
     objInstance.position.set(x, y);
     objInstance.scale.set(0.75);
     objInstance.eventMode = 'static';
-    objInstance.cursor = 'pointer';
+    // The pointer wears the arrows over a sound: it is there to be moved.
+    objInstance.cursor = iconCursor('move');
     objInstance.hitArea = new Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
     objInstance.filters = [hoverLabel.defaultBlur];
     // Use correct label depending on language.
@@ -512,9 +564,21 @@ function createSonicObjectManager(
     }));
   }
 
+  /** The names of the sounds on the photograph. */
+  function placedNames(): Set<string> {
+    return new Set(Array.from(records.values(), (record) => record.sonicObject.name));
+  }
+
+  /** The color of the sound put down last, as it is now, or null with none on the photograph. */
+  function lastColorKey(): string | null {
+    return Array.from(records.values()).at(-1)?.colorKey ?? null;
+  }
+
   return {
     instantiate,
     getScene,
+    placedNames,
+    lastColorKey,
     erase,
     clear,
     openMenu,

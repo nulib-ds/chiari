@@ -18,6 +18,7 @@ import {
   writeAddress,
   type Words,
 } from './suonare-la-citta/share';
+import { ICONS, iconCursor } from './suonare-la-citta/icons';
 import type { SceneItem } from './suonare-la-citta/types';
 import type { EditMenuInfo, HoverLabelInfo } from './suonare-la-citta/app';
 
@@ -46,6 +47,7 @@ const LABELS = {
     share: 'Share',
     shareTitle: 'Share a link to the scene as it stands',
     linkCopied: 'Link copied',
+    sceneFull: 'Every sound is on the photo',
     shareHeading: 'Share your creation',
     titleLabel: 'Title (optional)',
     noteLabel: 'Note (optional)',
@@ -66,6 +68,7 @@ const LABELS = {
     edit: 'Edit',
     closeMenu: 'Close menu',
     color: 'Color',
+    colors: { b: 'Blue', g: 'Green', y: 'Yellow', p: 'Pink' } as Record<string, string>,
     delete: 'Delete',
   },
   it: {
@@ -81,6 +84,7 @@ const LABELS = {
     share: 'Condividi',
     shareTitle: "Condividi un link alla scena così com'è",
     linkCopied: 'Link copiato',
+    sceneFull: 'Tutti i suoni sono sulla foto',
     shareHeading: 'Condividi la tua creazione',
     titleLabel: 'Titolo (facoltativo)',
     noteLabel: 'Nota (facoltativa)',
@@ -101,6 +105,7 @@ const LABELS = {
     edit: 'Modifica',
     closeMenu: 'Chiudi il menu',
     color: 'Colore',
+    colors: { b: 'Blu', g: 'Verde', y: 'Giallo', p: 'Rosa' } as Record<string, string>,
     delete: 'Elimina',
   },
 };
@@ -149,13 +154,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(value, max));
 }
 
-/** The tip's icons, after Material's (Apache 2.0): a pencil, arrows four ways, a bin. */
-const ICONS = {
-  add: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
-  move: 'M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z',
-  remove: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
-};
-
 // The hover label and the edit menu sit over the photograph, so they are white on
 // black, readable over any part of it. What stands over the page instead (the
 // dialog, the note, the tip) is La Strada's, in ink on paper.
@@ -193,7 +191,10 @@ const overlayCss = `
   justify-content: space-between;
   gap: 16px;
 }
-.slc-menu__title { margin: 0; font-size: inherit; font-weight: inherit; color: #fff; }
+/* The sound's name as it is written, not in the capitals the site's headings take. */
+.slc-menu__title { margin: 0; font-size: inherit; font-weight: inherit; color: #fff; text-transform: none; letter-spacing: normal; }
+/* The colors, then Delete at the row's end. */
+.slc-menu__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .slc-menu__colors {
   display: flex;
   gap: 10px;
@@ -201,7 +202,6 @@ const overlayCss = `
   padding: 0;
   border: 0;
 }
-.slc-menu__legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 400; }
 .slc-swatch { position: relative; display: inline-block; cursor: pointer; }
 .slc-swatch input {
   position: absolute;
@@ -233,6 +233,12 @@ const overlayCss = `
 .slc-menu__button:hover { background: #fff; color: #000; }
 .slc-menu__button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .slc-menu__close { padding: 0 8px; line-height: 1.2; }
+/* Delete: the bin alone, 32px square, more than the 24px a target needs (WCAG 2.5.8);
+ * its name is said to a screen reader and shown under the pointer. The pointer
+ * wears the bin over it, and over Clear. */
+.slc-menu__delete { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: ${iconCursor('remove')}; }
+.slc-menu__delete svg { width: 20px; height: 20px; fill: currentColor; }
+.slc-bar .slc-clear:not(:disabled) { cursor: ${iconCursor('remove')}; }
 .slc-start {
   position: absolute;
   left: 50%;
@@ -353,6 +359,7 @@ export default function SuonareLaCitta() {
         openMenu: setMenu,
         closeMenu: () => setMenu(null),
         sceneChanged: followScene,
+        sceneFull: () => say(text.sceneFull),
       },
       {
         initialScene: opened.scene,
@@ -371,6 +378,13 @@ export default function SuonareLaCitta() {
       app.dispose();
     };
   }, [opened]);
+
+  /** A notice under the bar for a moment, said to a screen reader too. */
+  function say(words: string): void {
+    window.clearTimeout(noticeTimer.current);
+    setNotice(words);
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 2000);
+  }
 
   /** Focus on the bar's first control, for what closed from the keyboard and would leave focus on nothing. */
   const focusTools = () => toolsRef.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
@@ -425,9 +439,7 @@ export default function SuonareLaCitta() {
       return;
     }
     shareDialog.current?.close();
-    window.clearTimeout(noticeTimer.current);
-    setNotice(text.linkCopied);
-    noticeTimer.current = window.setTimeout(() => setNotice(null), 2000);
+    say(text.linkCopied);
   };
 
   /**
@@ -531,7 +543,7 @@ export default function SuonareLaCitta() {
           <div className="fx-strada__compare" role="group">
             <button
               type="button"
-              className="fx-strada__segment"
+              className="fx-strada__segment slc-clear"
               title={text.clearTitle}
               disabled={tip}
               onClick={() => appRef.current?.clear()}
@@ -683,39 +695,39 @@ export default function SuonareLaCitta() {
                 </button>
               </div>
 
-              <fieldset className="slc-menu__colors">
-                <legend className="slc-menu__legend">{text.color}</legend>
-                {COLOR_KEYS.map((key) => (
-                  <label key={key} className="slc-swatch" title={key}>
-                    <input
-                      type="radio"
-                      name="sonic-object-color"
-                      value={key}
-                      checked={menu.colorKey === key}
-                      onChange={() => appRef.current?.setSelectedColor(key)}
-                    />
-                    <span
-                      className="slc-swatch__chip"
-                      style={{ background: toCssColor((colorMap as Record<string, unknown>)[key]) }}
-                    />
-                    <span
-                      style={{
-                        position: 'absolute',
-                        width: 1,
-                        height: 1,
-                        overflow: 'hidden',
-                        clip: 'rect(0 0 0 0)',
-                      }}
-                    >
-                      {key}
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
+              <div className="slc-menu__row">
+                {/* Named Color for a screen reader; the swatches say it to the eye. */}
+                <fieldset className="slc-menu__colors" aria-label={text.color}>
+                  {COLOR_KEYS.map((key) => (
+                    <label key={key} className="slc-swatch" title={text.colors[key] ?? key}>
+                      <input
+                        type="radio"
+                        name="sonic-object-color"
+                        value={key}
+                        checked={menu.colorKey === key}
+                        onChange={() => appRef.current?.setSelectedColor(key)}
+                      />
+                      <span
+                        className="slc-swatch__chip"
+                        style={{ background: toCssColor((colorMap as Record<string, unknown>)[key]) }}
+                      />
+                      <span className="sr-only">{text.colors[key] ?? key}</span>
+                    </label>
+                  ))}
+                </fieldset>
 
-              <button type="button" className="slc-menu__button" onClick={() => appRef.current?.deleteSelected()}>
-                {text.delete}
-              </button>
+                <button
+                  type="button"
+                  className="slc-menu__button slc-menu__delete"
+                  aria-label={text.delete}
+                  title={text.delete}
+                  onClick={() => appRef.current?.deleteSelected()}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={ICONS.remove} />
+                  </svg>
+                </button>
+              </div>
             </div>
           )}
         </div>
