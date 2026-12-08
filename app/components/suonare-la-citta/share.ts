@@ -1,5 +1,9 @@
 import { colorMap, sonicObjectArray } from './sonic-objects';
+import { wordsOf, type Words } from '../la-strada/playthrough.mts';
 import type { SceneItem } from './types';
+
+export type { Words };
+export { cleanNote, cleanTitle, NOTE_MAX, TITLE_MAX } from '../la-strada/playthrough.mts';
 
 /*
  * The scene, shared, as La Strada shares its variation (LaStrada.client.tsx and
@@ -7,7 +11,9 @@ import type { SceneItem } from './types';
  * which is always a link to the scene as it stands. The address is rewritten (not
  * added to the history) a moment after each change, so Share only copies it, and a
  * page opened on one places every object where it was left, at once. A code that
- * is not a scene opens the page blank and leaves the address.
+ * is not a scene opens the page blank and leaves the address. A title and a note may
+ * go with it, and the day they were shared (`?title=`, `?note=`, `?date=`), kept and
+ * cleaned as La Strada keeps its own (wordsOf, in la-strada/playthrough.mts).
  *
  * A scene is written as `1`, the version of the format, then base64url of these
  * bits:
@@ -124,23 +130,68 @@ export function decodeScene(code: string | null | undefined): SceneItem[] | null
   }
 }
 
+/** No words: no title, no note, no day. */
+export const NO_WORDS: Words = { title: '', note: '', date: '' };
+
+/** The words the page was opened with, if any. */
+export function wordsAsked(search: string): Words {
+  return wordsOf(new URLSearchParams(search));
+}
+
+/** Today, as the sharer's own calendar has it: YYYY-MM-DD. */
+export function today(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * A day as it was typed at the head of a letter in the 1960s, in `locale`:
+ * "14 maggio 1964", "May 14, 1964". Written as the calendar date it is, whatever the
+ * reader's time zone.
+ */
+export function dated(date: string, locale: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  try {
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      Date.UTC(year, month - 1, day),
+    );
+  } catch {
+    return date;
+  }
+}
+
 /** The code the page was opened on, if any: null with none in the address. */
 export function sceneAskedFor(search: string): string | null {
   return new URLSearchParams(search).get(SHARE_PARAM);
 }
 
+/** A query with the words in it, or with none, keeping whatever else it has. */
+export function withWords(params: URLSearchParams, words: Words): URLSearchParams {
+  const put = (name: string, value: string | undefined) => (value ? params.set(name, value) : params.delete(name));
+  put('title', words.title);
+  put('note', words.note);
+  put('date', words.date);
+  return params;
+}
+
 /**
- * `href` with the scene in its query, or with none for an empty scene, keeping every
- * other parameter and the hash.
+ * `href` with the scene in its query, or with none for an empty scene, and the words
+ * left with it, keeping every other parameter and the hash.
  */
-export function addressFor(items: readonly SceneItem[], href: string): { url: string; truncated: boolean } {
+export function addressFor(
+  items: readonly SceneItem[],
+  href: string,
+  words: Words = NO_WORDS,
+): { url: string; truncated: boolean } {
   const url = new URL(href);
-  if (items.length === 0) {
-    url.searchParams.delete(SHARE_PARAM);
-    return { url: url.href, truncated: false };
+  let truncated = false;
+  if (items.length === 0) url.searchParams.delete(SHARE_PARAM);
+  else {
+    const encoded = encodeScene(items);
+    url.searchParams.set(SHARE_PARAM, encoded.code);
+    truncated = encoded.truncated;
   }
-  const { code, truncated } = encodeScene(items);
-  url.searchParams.set(SHARE_PARAM, code);
+  withWords(url.searchParams, words);
   return { url: url.href, truncated };
 }
 
