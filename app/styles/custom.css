@@ -1518,7 +1518,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 /* The home page: its words keep to the reading column, some 90 characters a
  * line, as on the prose pages (.fx-reading), while its pictures reach out to
  * the site's gutter, where the masthead starts: the opening photograph with
- * its drawn margins, the two Play pictures (.fx-pair) and any featured plate
+ * its drawn margins, the two Play choices (.fx-play) and any featured plate
  * (<FeaturedWork>) take the container's whole width, and the portrait floats
  * out to its right edge. --fx-pull is how far a picture reaches past the
  * column each side, as in the reading column. */
@@ -1532,7 +1532,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 /* The column's margins, not auto ones, so a heading as wide as its words
  * still starts at the column's left edge. */
-.fx-spread > :not(.fx-splash, .fx-pair, .fx-plate, .fx-portrait) {
+.fx-spread > :not(.fx-splash, .fx-pair, .fx-play, .fx-plate, .fx-portrait) {
   max-width: var(--fx-measure);
   margin-inline: max(0px, (100% - var(--fx-measure)) / 2);
 }
@@ -2313,6 +2313,120 @@ main .fx-pair__text {
   justify-content: center;
   margin-top: 1rem;
   color: var(--fx-ink);
+}
+
+/* The two Play choices (<PlayChoices>): each its ink button and its line first,
+ * then a screenshot of its page pinned at a slant, as a snapshot is, the two
+ * leaning opposite ways, with a play badge on it. Pointed at or focused, either
+ * link straightens the snapshot and lifts it off the page, and the badge grows
+ * and turns pink. Under reduced motion it changes at once. */
+.fx-play {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem 2.5rem;
+  margin: 3rem 0 0;
+}
+
+@media (min-width: 40rem) {
+  .fx-play {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fx-play__cell {
+  --fx-play-tilt: -1.6deg;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.fx-play__cell:nth-child(even) {
+  --fx-play-tilt: 1.4deg;
+}
+
+/* The line takes what room the other choice's longer line leaves, so the two
+ * snapshots start level. */
+main .fx-play__text {
+  flex: 1 0 auto;
+  margin: 0;
+}
+
+.fx-play__shot {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  margin-top: 0.6rem;
+  border: 1px solid var(--fx-ink);
+  background: var(--fx-paper);
+  rotate: var(--fx-play-tilt);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.12), 0 10px 24px rgb(0 0 0 / 0.08);
+  cursor: pointer;
+  transition:
+    rotate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease-out;
+}
+
+.fx-play__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fx-play__cell:has(a:hover, a:focus-visible) .fx-play__shot {
+  rotate: 0deg;
+  translate: 0 -6px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.14), 0 22px 40px rgb(0 0 0 / 0.16);
+}
+
+/* The badge: a disc of ink drawn by hand, a paper arrow in it, in the middle of
+ * the snapshot; pink, and a little larger, when the choice is pointed at. Its
+ * arrow is paper on ink, 21:1, and on the pink 4.6:1 (WCAG 1.4.11). */
+.fx-play__badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(3.5rem, 18%, 5.5rem);
+  height: auto;
+  translate: -50% -50%;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.25));
+  transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fx-play__disc {
+  fill: var(--fx-ink);
+  transition: fill 0.2s ease-out;
+}
+
+.fx-play__arrow {
+  fill: var(--fx-paper);
+}
+
+.fx-play__cell:has(a:hover, a:focus-visible) .fx-play__badge {
+  scale: 1.15;
+}
+
+.fx-play__cell:has(a:hover, a:focus-visible) .fx-play__disc {
+  fill: var(--fx-pink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-play__shot,
+  .fx-play__badge,
+  .fx-play__disc {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .fx-play__disc {
+    fill: CanvasText;
+  }
+
+  .fx-play__arrow {
+    fill: Canvas;
+  }
 }
 
 /* A portrait beside a paragraph (<Portrait>): floated left on wide screens so
