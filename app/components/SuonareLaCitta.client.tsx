@@ -37,6 +37,7 @@ const LABELS = {
   en: {
     by: 'by',
     photo: 'Photograph',
+    photoSource: 'Public domain, via Wikimedia Commons',
     tools: 'Sonic object tools',
     clear: 'Clear',
     clearTitle: 'Clear all sonic objects from the scene.',
@@ -74,6 +75,7 @@ const LABELS = {
   it: {
     by: 'di',
     photo: 'Fotografia',
+    photoSource: 'pubblico dominio, da Wikimedia Commons',
     tools: 'Strumenti degli oggetti sonori',
     clear: 'Svuota',
     clearTitle: 'Togli tutti gli oggetti sonori dalla scena.',
@@ -97,9 +99,9 @@ const LABELS = {
     dateLocale: 'it-IT',
     dismissNote: 'Chiudi la nota condivisa',
     howTo: 'Come si gioca',
-    add: 'Clicca la foto per aggiungere un suono.',
+    add: 'Clicca sulla foto per aggiungere un suono.',
     move: 'Trascina un suono: in alto è più forte, a destra più veloce.',
-    remove: 'Clicca un suono per cambiarne il colore o eliminarlo.',
+    remove: 'Clicca su un suono per cambiarne il colore o eliminarlo.',
     start: 'Inizia',
     dismissTip: 'Chiudi il suggerimento',
     edit: 'Modifica',
@@ -536,8 +538,8 @@ export default function SuonareLaCitta() {
           tools are disabled. */}
       <div className="fx-strada__bar slc-bar">
         <p className="fx-strada__credit">
-          “Suonare la città” {text.by} Giuseppe Chiari. {text.photo}: <a href={PHOTO}>Berit Wallenberg</a>, Public
-          domain, via Wikimedia Commons.
+          “Suonare la città” {text.by} Giuseppe Chiari. {text.photo}: <a href={PHOTO}>Berit Wallenberg</a>,{' '}
+          {text.photoSource}.
         </p>
         <div ref={toolsRef} role="toolbar" className="fx-strada__tools" aria-label={text.tools}>
           <div className="fx-strada__compare" role="group">
