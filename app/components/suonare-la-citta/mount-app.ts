@@ -10,7 +10,9 @@ import type { SceneItem, VirtualSonicObject } from './types';
 // ---------------------------------------------------------------------------
 export interface ApplicationHandle {
   dispose(): void;
-  setPaused(paused: boolean): void;
+  /** Start the sound, or resume it. Call it from a press: browsers start audio only from one. */
+  play(): void;
+  pause(): void;
   clear(): void;
   /** Close the edit menu, if open. */
   closeMenu(): void;
@@ -23,8 +25,14 @@ export interface ApplicationHandle {
 }
 
 export interface MountOptions {
-  /** Objects to place as soon as the exhibit is ready, e.g. decoded from a shared link. */
+  /**
+   * Objects to place as soon as the exhibit is ready, decoded from a shared link.
+   * Their sound is started at once, which a browser allows only where the visitor
+   * has let the site play sound; elsewhere it waits for the first press.
+   */
   initialScene?: readonly SceneItem[];
+  /** Called with whether sound is going out, each time that may have changed. */
+  onAudibleChange?: (audible: boolean) => void;
 }
 
 /**
@@ -34,7 +42,7 @@ export interface MountOptions {
 export function mountApplication(
   container: HTMLElement,
   ui: PixiAppUi,
-  { initialScene }: MountOptions = {},
+  { initialScene, onAudibleChange }: MountOptions = {},
 ): ApplicationHandle {
   let disposed = false;
   // Remembered so a pause requested before the audio manager exists still applies.
@@ -42,10 +50,15 @@ export function mountApplication(
   let audio: AudioManager | null = null;
   const controllerRef: PixiAppControllerRef = { current: null };
 
-  const unlockAudio = (): void => {
+  // Whether the sound has been asked for, by a press or a shared scene.
+  let asked = false;
+  const startAudio = (): void => {
+    asked = true;
     void audio?.start().catch((error: unknown) => console.error('Unable to start audio:', error));
   };
-  container.addEventListener('pointerdown', unlockAudio, { once: true });
+  // Every press on the canvas, not only the first: one made while the sounds are
+  // still loading would otherwise be spent before there is anything to start.
+  container.addEventListener('pointerdown', startAudio);
 
   // TODO this is a hack, as withBasePath doesn't handle the website root being website.com/chiari well.
   // Determine if withBasePath() returns https://*\/chiari\/*, if so, append "/chairi" to the marksPath and audioFilesPath variable
@@ -65,7 +78,12 @@ export function mountApplication(
       return;
     }
     audio = newAudio;
+    newAudio.onAudibleChange(() => onAudibleChange?.(newAudio.isAudible()));
     if (paused) void newAudio.setPaused(true).catch((error: unknown) => console.error('Unable to pause audio:', error));
+    // A shared scene is there to be heard: asked for now, it plays as soon as the
+    // browser lets it, at once where the visitor allows the site sound. So does one
+    // pressed for while the sounds loaded, where the browser remembers the press.
+    if (asked || initialScene?.length) startAudio();
 
     // Fetch and repair malformed point-only paths before PixiJS parses SVG geometry,
     // and resolve each sonic object's audio file path.
@@ -128,13 +146,18 @@ export function mountApplication(
     setSelectedColor(colorKey: string): void {
       controllerRef.current?.setSelectedColor(colorKey);
     },
-    setPaused(next: boolean): void {
-      paused = next;
-      void audio?.setPaused(next).catch((error: unknown) => console.error('Unable to pause audio:', error));
+    play(): void {
+      paused = false;
+      void audio?.setPaused(false).catch((error: unknown) => console.error('Unable to resume audio:', error));
+      startAudio();
+    },
+    pause(): void {
+      paused = true;
+      void audio?.setPaused(true).catch((error: unknown) => console.error('Unable to pause audio:', error));
     },
     dispose(): void {
       disposed = true;
-      container.removeEventListener('pointerdown', unlockAudio);
+      container.removeEventListener('pointerdown', startAudio);
       audio?.dispose();
       audio = null;
       controllerRef.current?.dispose();

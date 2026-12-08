@@ -41,6 +41,8 @@ export interface PixiAppUi {
   /** Open the edit menu, or update it if it's already open (moved, recolored). */
   openMenu(info: EditMenuInfo): void;
   closeMenu(): void;
+  /** The scene changed: an object was placed, moved, recolored or removed. */
+  sceneChanged(): void;
 }
 
 export interface PixiAppController {
@@ -145,6 +147,8 @@ export async function initializePixiApp(options: InitializePixiAppOptions): Prom
     },
     // A click (press and release without dragging) on a sonic object opens its edit menu.
     (target) => sonicObjectManager.openMenu(target),
+    // Put down somewhere new.
+    () => ui.sceneChanged(),
   );
   const sonicObjectManager = createSonicObjectManager(
     app,
@@ -236,6 +240,7 @@ function createDragController(
   app: Application,
   onDragged: (target: SmoothGraphics) => void,
   onClick: (target: SmoothGraphics) => void,
+  onDropped: (target: SmoothGraphics) => void,
 ) {
   let dragTarget: SmoothGraphics | null = null;
   let dragging = false;
@@ -277,6 +282,7 @@ function createDragController(
     app.stage.off('pointermove', onDragMove);
     // Released without moving past the threshold: treat it as a click.
     if (!wasDrag) onClick(target);
+    else onDropped(target);
   }
 
   function cancelIfDragging(target: SmoothGraphics): void {
@@ -426,6 +432,7 @@ function createSonicObjectManager(
     objInstance.on('pointerleave', hoverLabel.onHoverEnd, objInstance);
     app.stage.addChild(objInstance);
     audio.attach(objInstance, audioPath);
+    ui.sceneChanged();
   }
 
   function describe(target: SmoothGraphics): EditMenuInfo | null {
@@ -470,6 +477,7 @@ function createSonicObjectManager(
     colorizeMark(target, record.sonicObject.svgContext, colorMap[colorKey as keyof ColorMap]);
     record.colorKey = colorKey;
     repositionMenuIfOpen(target);
+    ui.sceneChanged();
   }
 
   function deleteSelected(): void {
@@ -484,6 +492,7 @@ function createSonicObjectManager(
     audio.remove(target);
     hoverLabel.releaseIfHovering(target);
     target.destroy();
+    ui.sceneChanged();
   }
 
   function clear(): void {

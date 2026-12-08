@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { mountApplication, type ApplicationHandle } from './suonare-la-citta/mount-app';
 import { colorMap } from './suonare-la-citta/sonic-objects';
-import { buildShareUrl, readSharedScene, removeShareParam } from './suonare-la-citta/share';
+import { addressFor, decodeScene, sceneAskedFor, writeAddress } from './suonare-la-citta/share';
 import type { SceneItem } from './suonare-la-citta/types';
 import type { EditMenuInfo, HoverLabelInfo } from './suonare-la-citta/app';
 
@@ -13,6 +13,19 @@ const fullBleedStyle: React.CSSProperties = {
   marginLeft: 'calc(50% - 50vw)',
   inset: 0,
 };
+
+/** How long the address waits after the scene's last change before it is written, as La Strada's does. */
+const ADDRESS_MS = 250;
+
+/**
+ * The scene the page was opened on: the objects in `?scene=`, or none. `asked` says
+ * whether the address had a code at all, so one that is not a scene can be dropped.
+ */
+function sceneOpened(): { asked: boolean; scene: SceneItem[] } {
+  if (typeof window === 'undefined') return { asked: false, scene: [] };
+  const code = sceneAskedFor(window.location.search);
+  return { asked: code !== null, scene: decodeScene(code) ?? [] };
+}
 
 const EDGE_MARGIN = 8;
 const ANCHOR_GAP = 6;
@@ -133,6 +146,24 @@ const overlayCss = `
 }
 .slc-share__url:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .slc-share__status { margin: 0; font-size: 14px; font-weight: 400; color: inherit; }
+.slc-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 20px;
+  border: 2px solid #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+}
+.slc-start:hover { text-decoration: underline; }
+/* A white ring in a black band, seen over light and dark parts of the photo alike. */
+.slc-start:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #000; }
 `;
 
 interface ShareDialogState {
@@ -151,10 +182,15 @@ export default function SuonareLaCitta() {
   const shareDialogRef = useRef<HTMLDivElement>(null);
   const shareInputRef = useRef<HTMLInputElement>(null);
   const appRef = useRef<ApplicationHandle | null>(null);
-  // The scene from the link, read once. Kept because the param is stripped from the
-  // URL below, and React dev StrictMode runs the mount effect twice.
-  const initialSceneRef = useRef<SceneItem[] | null>(null);
-  const [paused, setPaused] = useState(false);
+  // The scene from the link, read once, before anything is placed and the address
+  // starts to follow the scene.
+  const [opened] = useState(sceneOpened);
+  // Whether sound is going out. Until the first press it is not: browsers start audio
+  // only from one, unless the visitor has let the site play sound.
+  const [audible, setAudible] = useState(false);
+  // A shared scene, until it is first heard, offers Play over the canvas.
+  const [unheard, setUnheard] = useState(opened.scene.length > 0);
+  const addressTimer = useRef<number | undefined>(undefined);
   // Both are driven by the Pixi app; null means "not shown".
   const [hoverLabel, setHoverLabel] = useState<HoverLabelInfo | null>(null);
   const [menu, setMenu] = useState<EditMenuInfo | null>(null);
@@ -166,18 +202,22 @@ export default function SuonareLaCitta() {
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    // A shared link carries the scene in the query string. The app places it
-    // itself once the canvas is sized and the assets are loaded.
-    initialSceneRef.current ??= readSharedScene(window.location.search);
-    const initialScene = initialSceneRef.current;
+    // A code in the address that is not a scene opens the page blank, and leaves
+    // the address, as La Strada does with a variation that is not its score's.
+    if (opened.asked && opened.scene.length === 0) writeAddress(addressFor([], window.location.href).url);
 
-    // Now that the scene is captured, drop the param from the address bar. This
-    // keeps people from sharing a stale URL instead of using the Share button, and
-    // makes a reload start blank rather than snapping back to the shared scene.
-    const cleanHref = removeShareParam(window.location.href);
-    if (cleanHref !== window.location.href) {
-      window.history.replaceState(window.history.state, '', cleanHref);
-    }
+    // The address is always a link to the scene as it stands, written a moment after
+    // each change, so a reload keeps the scene and Share only has to copy it.
+    const followScene = (): void => {
+      window.clearTimeout(addressTimer.current);
+      addressTimer.current = window.setTimeout(() => {
+        const scene = appRef.current?.getScene();
+        if (scene) writeAddress(addressFor(scene, window.location.href).url);
+      }, ADDRESS_MS);
+    };
+
+    // The app places the shared scene itself once the canvas is sized and the
+    // assets are loaded, and starts its sound.
     const app = mountApplication(
       element,
       {
@@ -185,25 +225,35 @@ export default function SuonareLaCitta() {
         hideHoverLabel: () => setHoverLabel(null),
         openMenu: setMenu,
         closeMenu: () => setMenu(null),
+        sceneChanged: followScene,
       },
-      { initialScene },
+      {
+        initialScene: opened.scene,
+        onAudibleChange: (next) => {
+          setAudible(next);
+          if (next) setUnheard(false);
+        },
+      },
     );
     appRef.current = app;
 
     return () => {
+      window.clearTimeout(addressTimer.current);
       appRef.current = null;
       app.dispose();
     };
-  }, []);
+  }, [opened]);
 
-  /** Build a link for the current scene, copy it, and show it in the share dialog. */
+  /** Write the scene into the address now, copy that link, and show it in the share dialog. */
   async function shareScene(): Promise<void> {
     const scene = appRef.current?.getScene() ?? [];
     if (scene.length === 0) {
       setShare({ url: null, copied: false, truncated: false });
       return;
     }
-    const { url, truncated } = buildShareUrl(scene, window.location.href);
+    window.clearTimeout(addressTimer.current);
+    const { url, truncated } = addressFor(scene, window.location.href);
+    writeAddress(url);
     let copied = false;
     try {
       await navigator.clipboard.writeText(url);
@@ -254,10 +304,9 @@ export default function SuonareLaCitta() {
     if (menuId !== undefined) menuRef.current?.focus({ preventScroll: true });
   }, [menuId]);
 
-  function togglePaused(): void {
-    const next = !paused;
-    setPaused(next);
-    appRef.current?.setPaused(next);
+  function togglePlaying(): void {
+    if (audible) appRef.current?.pause();
+    else appRef.current?.play();
   }
 
   // Construct toolbar
@@ -279,6 +328,13 @@ export default function SuonareLaCitta() {
 
       {/* HTML overlay: same box as the container, so it never blocks the canvas except where a child opts in. */}
       <div ref={overlayRef} style={{ ...fullBleedStyle, pointerEvents: 'none' }}>
+        {/* A shared scene opens silent where the browser holds its sound until a
+            press: Play over the canvas, until it is first heard. */}
+        {unheard && !audible && (
+          <button type="button" className="slc-box slc-start" onClick={() => appRef.current?.play()}>
+            <i className="nf nf-md-play" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> Play
+          </button>
+        )}
         {/* Hover label: black box, white text, shown above the hovered object. */}
         {hoverLabel && (
           <div
@@ -458,12 +514,11 @@ export default function SuonareLaCitta() {
           <button
             type="button"
             className="fx-strada__segment"
-            aria-label={paused ? 'Play' : 'Pause'}
-            aria-pressed={paused}
-            title={paused ? 'Resume audio playback.' : 'Pause audio playback.'}
-            onClick={togglePaused}
+            aria-label={audible ? 'Pause' : 'Play'}
+            title={audible ? 'Pause audio playback.' : 'Resume audio playback.'}
+            onClick={togglePlaying}
           >
-            <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {paused ? 'Play' : 'Pause'}
+            <i className="nf nf-md-play_pause" aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }} /> {audible ? 'Pause' : 'Play'}
           </button>
         </div>
         <div className="fx-strada__compare" role="group" style={{ justifySelf: 'end' }}>

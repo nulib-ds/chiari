@@ -1,103 +1,159 @@
 import { colorMap, sonicObjectArray } from './sonic-objects';
 import type { SceneItem } from './types';
 
-/** Query-string parameter that carries the shared scene. */
-export const SHARE_PARAM = 'sonic-objects';
+/*
+ * The scene, shared, as La Strada shares its variation (LaStrada.client.tsx and
+ * la-strada/playthrough.mts): a few characters in the page's address, `?scene=`,
+ * which is always a link to the scene as it stands. The address is rewritten (not
+ * added to the history) a moment after each change, so Share only copies it, and a
+ * page opened on one places every object where it was left, at once. A code that
+ * is not a scene opens the page blank and leaves the address.
+ *
+ * A scene is written as `1`, the version of the format, then base64url of these
+ * bits:
+ *
+ *   6 bits   how many objects are placed (at most MAX_SHARED_OBJECTS)
+ *   then, for each, in the order they were placed (the last one on top):
+ *   5 bits   which sound: its place in sonicObjectArray
+ *   3 bits   its color: its place in colorMap's keys
+ *   10 bits  x, as a fraction of the canvas width, 0..1023
+ *   10 bits  y, as a fraction of the canvas height, 0..1023
+ *
+ * The canvas is what the audio maps to tempo and volume, so the scene sounds the
+ * same on any screen. 28 bits an object: about five characters each, 3 for an
+ * empty scene. New sounds and colors go at the end of their lists, so the places
+ * of those already shared stay put; a 33rd sound or a 9th color would need a new
+ * version.
+ */
 
-/** Cap on shared objects: keeps URLs short and bounds work done on untrusted input. */
+/** Query-string parameter that carries the shared scene. */
+export const SHARE_PARAM = 'scene';
+
+/** Cap on shared objects: keeps links short and bounds work done on untrusted input. */
 export const MAX_SHARED_OBJECTS = 50;
 
-// Compact wire format, one item per object:
-//
-//   <name>.<colorKey>.<x>.<y>      items joined with "_"
-//   e.g. airshow.b.512.340_comedyclub.g.100.800
-//
-// x and y are integers in 0..1000 (tenths of a percent of the canvas size).
-// Every separator and character used here is left unescaped by URLSearchParams,
-// so the link stays readable. Names are plain [a-z0-9] audio file identifiers.
-const ITEM_SEP = '_';
-const FIELD_SEP = '.';
-const SCALE = 1000;
+const VERSION = '1';
+const COUNT_BITS = 6;
+const SOUND_BITS = 5;
+const COLOR_BITS = 3;
+const PLACE_BITS = 10;
+const PLACE_MAX = (1 << PLACE_BITS) - 1;
 
-const defaultColorKeyByName = new Map<string, string>(
-  sonicObjectArray.map((object) => [object.audioFile, object.color]),
-);
+const SOUNDS = sonicObjectArray.map((object) => object.audioFile);
+const COLORS = Object.keys(colorMap);
 
-function isColorKey(key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(colorMap, key);
-}
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-function toWire(fraction: number): number {
-  if (!Number.isFinite(fraction)) return 0;
-  return Math.round(Math.min(1, Math.max(0, fraction)) * SCALE);
-}
-
-/** Encode a scene into the value of the `sonic-objects` parameter. */
-export function encodeScene(items: readonly SceneItem[]): { value: string; truncated: boolean } {
-  const known = items.filter((item) => defaultColorKeyByName.has(item.name));
-  const kept = known.slice(0, MAX_SHARED_OBJECTS);
-
-  const value = kept
-    .map((item) => {
-      const colorKey = isColorKey(item.colorKey) ? item.colorKey : defaultColorKeyByName.get(item.name)!;
-      return [item.name, colorKey, toWire(item.x), toWire(item.y)].join(FIELD_SEP);
-    })
-    .join(ITEM_SEP);
-
-  return { value, truncated: known.length > kept.length };
-}
-
-/**
- * Decode a parameter value. The input is untrusted (anyone can edit a URL), so
- * malformed or unknown entries are skipped instead of failing the whole scene.
- */
-export function decodeScene(value: string | null | undefined): SceneItem[] {
-  if (!value) return [];
-
-  const items: SceneItem[] = [];
-  for (const part of value.split(ITEM_SEP).slice(0, MAX_SHARED_OBJECTS)) {
-    const [name, colorKey, rawX, rawY, ...extra] = part.split(FIELD_SEP);
-    const defaultColorKey = defaultColorKeyByName.get(name ?? '');
-    if (extra.length > 0 || defaultColorKey === undefined) continue;
-    if (!/^\d{1,4}$/.test(rawX ?? '') || !/^\d{1,4}$/.test(rawY ?? '')) continue;
-
-    items.push({
-      name,
-      colorKey: colorKey && isColorKey(colorKey) ? colorKey : defaultColorKey,
-      x: Math.min(SCALE, Number(rawX)) / SCALE,
-      y: Math.min(SCALE, Number(rawY)) / SCALE,
-    });
+function toBase64url(bits: number[]): string {
+  let out = '';
+  for (let i = 0; i < bits.length; i += 6) {
+    let value = 0;
+    for (let j = 0; j < 6; j++) value = value * 2 + (bits[i + j] ?? 0);
+    out += ALPHABET[value];
   }
-  return items;
+  return out;
 }
 
-/** Read the shared scene out of a `location.search` string. */
-export function readSharedScene(search: string): SceneItem[] {
-  return decodeScene(new URLSearchParams(search).get(SHARE_PARAM));
+function fromBase64url(text: string): number[] | null {
+  const bits: number[] = [];
+  for (const c of text) {
+    const value = ALPHABET.indexOf(c);
+    if (value < 0) return null;
+    for (let j = 5; j >= 0; j--) bits.push((value >> j) & 1);
+  }
+  return bits;
+}
+
+function toPlace(fraction: number): number {
+  if (!Number.isFinite(fraction)) return 0;
+  return Math.round(Math.min(1, Math.max(0, fraction)) * PLACE_MAX);
+}
+
+/** The code for a scene, and whether objects past the cap were left out. */
+export function encodeScene(items: readonly SceneItem[]): { code: string; truncated: boolean } {
+  const known = items.filter((item) => SOUNDS.includes(item.name));
+  const kept = known.slice(0, MAX_SHARED_OBJECTS);
+  const bits: number[] = [];
+  const put = (value: number, width: number) => {
+    for (let j = width - 1; j >= 0; j--) bits.push((value >> j) & 1);
+  };
+  put(kept.length, COUNT_BITS);
+  for (const item of kept) {
+    const sound = SOUNDS.indexOf(item.name);
+    const color = COLORS.indexOf(item.colorKey);
+    put(sound, SOUND_BITS);
+    // An unknown color is written as the sound's own.
+    put(color >= 0 ? color : Math.max(0, COLORS.indexOf(sonicObjectArray[sound].color)), COLOR_BITS);
+    put(toPlace(item.x), PLACE_BITS);
+    put(toPlace(item.y), PLACE_BITS);
+  }
+  return { code: VERSION + toBase64url(bits), truncated: known.length > kept.length };
 }
 
 /**
- * Return `href` without the scene parameter, keeping every other query
- * parameter and the hash. Returns the input unchanged if the parameter is absent.
+ * The scene in a code, or null if it is not one: another version, a character out
+ * of place, a sound or color that isn't listed, too many objects, or bits to spare.
+ * Anyone can edit an address, so nothing in it is trusted.
  */
-export function removeShareParam(href: string): string {
-  const url = new URL(href);
-  if (!url.searchParams.has(SHARE_PARAM)) return href;
-  url.searchParams.delete(SHARE_PARAM);
-  return url.toString();
+export function decodeScene(code: string | null | undefined): SceneItem[] | null {
+  if (!code || code[0] !== VERSION) return null;
+  const bits = fromBase64url(code.slice(1));
+  if (!bits) return null;
+  let read = 0;
+  const take = (width: number) => {
+    if (read + width > bits.length) throw new RangeError('short');
+    let value = 0;
+    for (let j = 0; j < width; j++) value = value * 2 + bits[read++];
+    return value;
+  };
+  try {
+    const count = take(COUNT_BITS);
+    if (count > MAX_SHARED_OBJECTS) return null;
+    const items: SceneItem[] = [];
+    for (let i = 0; i < count; i++) {
+      const name = SOUNDS[take(SOUND_BITS)];
+      const colorKey = COLORS[take(COLOR_BITS)];
+      if (name === undefined || colorKey === undefined) return null;
+      items.push({ name, colorKey, x: take(PLACE_BITS) / PLACE_MAX, y: take(PLACE_BITS) / PLACE_MAX });
+    }
+    // What is left is the padding of the last character, and only that.
+    if (bits.length - read >= 6 || bits.slice(read).some(Boolean)) return null;
+    return items;
+  } catch {
+    return null;
+  }
+}
+
+/** The code the page was opened on, if any: null with none in the address. */
+export function sceneAskedFor(search: string): string | null {
+  return new URLSearchParams(search).get(SHARE_PARAM);
 }
 
 /**
- * Build a shareable link for the current page. Other query parameters and the
- * hash are preserved; only the scene parameter is replaced.
+ * `href` with the scene in its query, or with none for an empty scene, keeping every
+ * other parameter and the hash.
  */
-export function buildShareUrl(
-  items: readonly SceneItem[],
-  href: string,
-): { url: string; truncated: boolean } {
-  const { value, truncated } = encodeScene(items);
+export function addressFor(items: readonly SceneItem[], href: string): { url: string; truncated: boolean } {
   const url = new URL(href);
-  if (value) url.searchParams.set(SHARE_PARAM, value);
-  else url.searchParams.delete(SHARE_PARAM);
-  return { url: url.toString(), truncated };
+  if (items.length === 0) {
+    url.searchParams.delete(SHARE_PARAM);
+    return { url: url.href, truncated: false };
+  }
+  const { code, truncated } = encodeScene(items);
+  url.searchParams.set(SHARE_PARAM, code);
+  return { url: url.href, truncated };
+}
+
+/**
+ * Put `address` in the address bar in place of the page's own, if it is not there
+ * already: replaced, not added to the history. Never throwing: Safari refuses more
+ * than 100 changes of the address in 30 seconds, and throws.
+ */
+export function writeAddress(address: string): void {
+  if (address === window.location.href) return;
+  try {
+    window.history.replaceState(window.history.state, '', address);
+  } catch {
+    // Past the browser's limit: the next change writes it.
+  }
 }
