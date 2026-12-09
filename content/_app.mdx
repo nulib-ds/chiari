@@ -470,14 +470,25 @@ export const WORK_PREVIEWS = {
 
 export function wordsIn(value, lang) {
   // A IIIF language map's words in one language: the page's, else those
-  // marked with no language ("none"), else English, else the first it has.
-  // The same order as app/components/workLanguage.ts, which the work page
-  // itself is drawn with; this file is compiled alone and can't import it.
-  if (typeof value === "string") return value.replace(/\s+/g, " ").trim();
+  // marked with no language ("none"), else English, else the first it has,
+  // with the site's quotation marks (quotes). The same order as
+  // app/components/workLanguage.ts, which the work page itself is drawn
+  // with; this file is compiled alone and can't import it.
+  if (typeof value === "string") return quotes(value.replace(/\s+/g, " ").trim());
   if (!value || typeof value !== "object") return "";
   const strings = (key) => [].concat(value[key] || []).map((s) => String(s).trim()).filter(Boolean);
   const key = [lang, "none", "en", ...Object.keys(value)].find((k) => strings(k).length);
-  return key ? strings(key).join(" ").replace(/\s+/g, " ") : "";
+  return key ? quotes(strings(key).join(" ").replace(/\s+/g, " ")) : "";
+}
+
+export function quotes(text) {
+  // Quotation marks as the site sets them, in both languages: “ ”, with ‘ ’
+  // inside them. The catalog writes a few Italian titles and summaries with
+  // « » («L'arte è facile»). The same as quotes() in workLanguage.ts.
+  return String(text)
+    .replace(/«([^«»]*)»/g, (_, inner) => `“${inner.replace(/“([^“”]*)”/g, "‘$1’")}”`)
+    .replace(/«/g, "“")
+    .replace(/»/g, "”");
 }
 
 export function workManifest(slug) {
@@ -705,8 +716,50 @@ export function LanguageToggle({page, site}) {
 }
 
 export const HAND_LABEL_SIZE =
-  // Cap height of the main menu's drawn labels.
-  "1.1rem";
+  // Cap height of the main menu's drawn labels: 1.1rem, less in a phone menu
+  // too narrow for the longest at that size (--fx-nav-cap in custom.css).
+  "var(--fx-nav-cap, 1.1rem)";
+
+export function menuSections(node, sectionPages) {
+  // Canopy's header (node) with each phone menu item's pages as
+  // sectionPages(the item's address) gives them: {root, label}, where root
+  // is a navigation root ({children, isExpanded}) and label names its list;
+  // null for no pages; undefined to leave the item as Canopy drew it.
+  // Canopy keys each item (li.canopy-modal__nav-item) by its link's address;
+  // the item holds a row (the link, then the toggle if it has pages) and its
+  // pages (a NavigationTree, drawn from the root it is given).
+  if (Array.isArray(node)) {
+    const next = node.map((child) => menuSections(child, sectionPages));
+    return next.some((child, i) => child !== node[i]) ? next : node;
+  }
+  if (!React.isValidElement(node)) return node;
+  const {className, children} = node.props;
+  if (className === "canopy-modal__nav-item") {
+    const section = sectionPages(node.key);
+    const [row, pages] = [].concat(children);
+    const [link, toggle] = React.isValidElement(row) ? [].concat(row.props.children) : [];
+    if (section === undefined || !link) return node;
+    const has = !!(section && section.root.children && section.root.children.length);
+    // Canopy drew this item without pages: nothing here to give them to.
+    if (has && !(React.isValidElement(toggle) && React.isValidElement(pages))) return node;
+    const open = has && !!section.root.isExpanded;
+    return React.cloneElement(
+      node,
+      {
+        "data-canopy-nav-item": has ? "true" : undefined,
+        "data-expanded": open ? "true" : "false",
+        "data-default-expanded": open ? "true" : undefined,
+      },
+      React.cloneElement(row, undefined, link, has ? React.cloneElement(toggle, {"aria-expanded": open ? "true" : "false"}) : null),
+      has
+        ? React.cloneElement(pages, {root: section.root, "aria-label": section.label, "aria-hidden": open ? "false" : "true", hidden: !open})
+        : null,
+    );
+  }
+  if (children == null || typeof children !== "object") return node;
+  const next = menuSections(children, sectionPages);
+  return next === children ? node : React.cloneElement(node, undefined, ...[].concat(next));
+}
 
 export function ChiariHeader() {
   // Canopy's header with navigation.yml split in two: Watch, Play, Write and
@@ -739,32 +792,62 @@ export function ChiariHeader() {
   // Each main label is drawn in Chiari's hand at the language toggle's size
   // (falling back to type if <Hand> is unavailable); Canopy renders the label
   // as given inside its link. The head script gives each a random annotation
-  // and color, drawn under it on hover and for the current section.
+  // and color, drawn under it on hover and for the current section. Canopy
+  // also writes the label, as text, into the name of its toggle in the phone
+  // menu ("Toggle {content} navigation"), where a drawing read "[object
+  // Object]": the drawing comes in an array that reads as its words.
   const {Hand} = useMDXComponents();
-  const main = links.filter((link) => !isSecondary(link)).map((link, i) => ({
-    ...link,
-    label: (
-      <>
-        {Hand ? <Hand as="span" size={HAND_LABEL_SIZE} tracking={8}>{link.label || link.href}</Hand> : link.label || link.href}
-      </>
-    ),
-  }));
+  const main = links.filter((link) => !isSecondary(link)).map((link) => {
+    const words = link.label || link.href;
+    const drawn = Hand ? <Hand key="hand" as="span" size={HAND_LABEL_SIZE} tracking={8}>{words}</Hand> : null;
+    return {...link, label: drawn ? Object.assign([drawn], {toString: () => words}) : words};
+  });
+  // The phone menu lists a section's pages under it, from the page context's
+  // navigation roots (allRoots), which Canopy (2.0.3) looks up by the first
+  // folder of the section's address. On an Italian page that is always "it",
+  // so every section listed the whole Italian site. Canopy keys an Italian
+  // section's root at "it/<folder>" (it/giocare): give each section those
+  // pages, and those of its English-named folder for a page not yet in its
+  // Italian one (it/play/suonare-la-citta, under Giocare), as English pages
+  // have theirs. English items stay as Canopy draws them.
+  const roots = (context && context.navigation && context.navigation.allRoots) || {};
+  const sectionPages = (href) => {
+    if (!pageLocale) return undefined;
+    const parts = String(href).split(/[?#]/)[0].split("/").filter(Boolean);
+    const at = parts.indexOf(pageLocale.lang);
+    const folder = at >= 0 ? parts[at + 1] : "";
+    if (!folder) return undefined;
+    const found = [...new Set([folder, englishSegment(folder)])]
+      .map((name) => roots[`${pageLocale.lang}/${name}`])
+      .filter((section) => section && section.root);
+    if (!found.length) return null;
+    const root = {
+      ...found[0].root,
+      isExpanded: found.some((section) => section.root.isExpanded),
+      children: found.flatMap((section) => section.root.children || []),
+    };
+    const label = siteString(site, "common.phrases.nav_label", "{content} navigation").replace("{content}", found[0].title || folder);
+    return {root, label};
+  };
+  // The search button's word is the verb, where a language has one (Cerca;
+  // Canopy's own, common.nouns.search, is the noun, Ricerca). It names the
+  // button, its submit and the phone's search sheet. Canopy's header is
+  // called here, not drawn as an element, so its phone menu can be mended
+  // (menuSections) before it is drawn.
+  const header = CanopyHeader({
+    brandHref: home,
+    title: tagline,
+    navigation: main,
+    searchLabel: siteString(site, "common.actions.search"),
+    searchPlaceholder: "",
+    languageToggle: false,
+  });
   return (
     <div className="fx-masthead">
       {/* The header brand shows ART IS EASY, or L’ARTE È FACILE on Italian
           pages (an image, via CSS), over this line of text. The two together
           are the site's name, which ends each page's <title> (pageTags). */}
-      {/* The search button's word is the verb, where a language has one
-          (Cerca; Canopy's own, common.nouns.search, is the noun, Ricerca).
-          It names the button, its submit and the phone's search sheet. */}
-      <CanopyHeader
-        brandHref={home}
-        title={tagline}
-        navigation={main}
-        searchLabel={siteString(site, "common.actions.search")}
-        searchPlaceholder=""
-        languageToggle={false}
-      />
+      {menuSections(header, sectionPages)}
       <div className="fx-subbar">
         {secondary.length ? (
           <nav className="fx-secondary-nav" aria-label={siteString(site, "common.nouns.secondary_navigation", "Secondary")}>

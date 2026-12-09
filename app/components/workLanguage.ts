@@ -27,6 +27,24 @@ const LABELS: Record<string, Record<string, string>> = {
   },
 };
 
+/**
+ * Quotation marks as the site sets them, in both languages: “ ”, with ‘ ’
+ * inside them. The catalog writes a few Italian titles and summaries with
+ * « » («L'arte è facile»). The same as quotes() in content/_app.mdx.
+ */
+export function quotes(text: string): string {
+  return String(text)
+    .replace(/«([^«»]*)»/g, (_, inner: string) => `“${inner.replace(/“([^“”]*)”/g, "‘$1’")}”`)
+    .replace(/«/g, "“")
+    .replace(/»/g, "”");
+}
+
+/** A language map with the site's quotation marks in its strings (quotes). */
+export function quoted(map: LanguageMap | null): LanguageMap | null {
+  if (!map) return map;
+  return Object.fromEntries(Object.entries(map).map(([lang, strings]) => [lang, strings.map(quotes)]));
+}
+
 /** A label as Canopy matches it: trimmed, without a trailing colon, lowercase. */
 export function normalizeLabel(text: string): string {
   return String(text || "").trim().replace(/[:\s]+$/g, "").toLowerCase();
