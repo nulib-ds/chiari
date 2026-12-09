@@ -243,6 +243,49 @@ export const SEARCH_LABEL_TAGS =
   document.addEventListener("DOMContentLoaded", tag);
 })();`;
 
+export function workTitlesScript(titles) {
+  // Works' titles in the page's language in search: in the results under
+  // the search field, in the phone's search sheet and on the search page,
+  // all drawn in the browser from Canopy's search data, which has one title
+  // a work (workTitles). As each result appears, a work's title is swapped
+  // for the one its page gives in this page's language, and on the search
+  // page so is its picture's alt text, which repeats it (the picture can
+  // come after the title, as the card scrolls into view). React draws the
+  // search page's cards and may write another title into the same place,
+  // so the text is changed in place, and each changed title or alt text is
+  // marked with what it now says (data-fx-title), to be changed again only
+  // if something else is written there. Nothing to swap, no script.
+  if (!titles || !Object.keys(titles).length) return null;
+  return `(function () {
+  var titles = ${JSON.stringify(titles).replace(/</g, "\\u003c")};
+  var work = new RegExp("/(" + ${JSON.stringify(["works", SLUGS.it.works].join("|"))} + ")/[^/]+[.]html$");
+  function own(text) {
+    return Object.prototype.hasOwnProperty.call(titles, text) ? titles[text] : null;
+  }
+  function swap() {
+    var links = document.querySelectorAll(".canopy-search-teaser__item, .canopy-search-results a.canopy-card");
+    for (var i = 0; i < links.length; i++) {
+      if (!work.test(links[i].pathname)) continue;
+      var el = links[i].querySelector(".canopy-search-teaser__title, figcaption > span:first-child");
+      var title = el && el.getAttribute("data-fx-title") !== el.textContent ? own(el.textContent) : null;
+      if (title !== null) {
+        if (el.childNodes.length === 1 && el.firstChild.nodeType === 3) el.firstChild.nodeValue = title;
+        else el.textContent = title;
+        el.setAttribute("data-fx-title", title);
+      }
+      var img = links[i].querySelector("img[alt]");
+      var alt = img && img.getAttribute("data-fx-title") !== img.alt ? own(img.alt) : null;
+      if (alt !== null) {
+        img.alt = alt;
+        img.setAttribute("data-fx-title", alt);
+      }
+    }
+  }
+  new MutationObserver(swap).observe(document.documentElement, {childList: true, characterData: true, subtree: true});
+  document.addEventListener("DOMContentLoaded", swap);
+})();`;
+}
+
 export const KEYS_IN_USE =
   // Whether the visitor is getting round by keyboard: Tab, or Cmd/Ctrl+K
   // (which opens search), sets data-fx-keys on <html>, and a press of a
@@ -501,6 +544,47 @@ export function workManifest(slug) {
   }
 }
 
+export function workTitles(lang) {
+  // Each work's title in a language, as its own page gives it (wordsIn), by
+  // the title Canopy's search gives it: the first of its label's languages
+  // (firstLabelString in Canopy's iiif.js), English for most works, but
+  // Italian for Frammenti di testo, whose label puts Italian first. Only
+  // the titles that differ, and none that two works with the same search
+  // title would give different words. Read from the IIIF Collections in
+  // Canopy's cache, with every work's label: Canopy saves them before it
+  // fetches any Manifest, so on a build with no cache the first work pages
+  // have them all too, while their Manifests are still coming.
+  const dir = ".cache/iiif/collections";
+  const titles = {};
+  const clashes = new Set();
+  let files = [];
+  try {
+    files = fs.readdirSync(dir).filter((file) => file.endsWith(".json"));
+  } catch (_) {
+    return titles;
+  }
+  for (const file of files) {
+    let collection = null;
+    try {
+      collection = JSON.parse(fs.readFileSync(`${dir}/${file}`, "utf8"));
+    } catch (_) {
+      continue;
+    }
+    for (const item of [].concat((collection && collection.items) || [])) {
+      const label = item && item.type === "Manifest" ? item.label : null;
+      if (!label || typeof label !== "object") continue;
+      const first = Object.values(label)[0];
+      const shown = Array.isArray(first) && first.length ? String(first[0]) : "";
+      const own = wordsIn(label, lang);
+      if (!shown || !own || own === shown) continue;
+      if (Object.prototype.hasOwnProperty.call(titles, shown) && titles[shown] !== own) clashes.add(shown);
+      titles[shown] = own;
+    }
+  }
+  clashes.forEach((shown) => delete titles[shown]);
+  return titles;
+}
+
 export function workPreview(manifest, lang) {
   // A work page's link-preview picture (WORK_PREVIEWS), with alt text where
   // the picture is a stand-in. Null for a work with no image and no
@@ -581,6 +665,8 @@ export function Head({page}) {
   const notFound = path === "404.mdx";
   const anyNotFound = path.split("/").pop() === "404.mdx";
   const {tags, imageAlt} = pageTags(page || {});
+  const lang = page && SITE_DESCRIPTION[page.locale] ? page.locale : "en";
+  const titlesScript = workTitlesScript(workTitles(lang));
   return (
     <>
       {notFound ? <script dangerouslySetInnerHTML={{__html: movedPagesScript()}} /> : null}
@@ -601,6 +687,7 @@ export function Head({page}) {
       <Stylesheet />
       <script dangerouslySetInnerHTML={{__html: IIIF_SIZE_FALLBACK}} />
       <script dangerouslySetInnerHTML={{__html: SEARCH_LABEL_TAGS}} />
+      {titlesScript ? <script dangerouslySetInnerHTML={{__html: titlesScript}} /> : null}
       <script dangerouslySetInnerHTML={{__html: KEYS_IN_USE}} />
       <script dangerouslySetInnerHTML={{__html: ZOOM_SCRIPT}} />
       <script dangerouslySetInnerHTML={{__html: ANALYTICS_SCRIPT}} />
