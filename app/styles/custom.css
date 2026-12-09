@@ -666,16 +666,17 @@ main a:not([class]) :is(em, cite),
 
 /* The search field's underline is the black paint stroke alone: no ruled
  * line under it on focus (northwestern.css, Canopy 2). Reached by keyboard,
- * the field gets the site's focus outline instead, round the whole field as
- * round the folded Search button, since Canopy takes the input's own away
- * (WCAG 2.4.7). Clicked open, it has none, as a clicked button has none; the
- * caret shows where typing goes. data-fx-keys comes from KEYS_IN_USE in
- * _app.mdx, because a text field always matches :focus-visible. */
+ * the field gets the site's focus outline instead, round the whole field,
+ * since Canopy takes the input's own away (WCAG 2.4.7); the magnifier, its
+ * submit button, gets its own. Clicked, the field has none, as a clicked
+ * button has none; the caret shows where typing goes. data-fx-keys comes
+ * from KEYS_IN_USE in _app.mdx, because a text field always matches
+ * :focus-visible. */
 :is(.canopy-header, .canopy-modal--search) .canopy-search-form:focus-within {
   box-shadow: none;
 }
 
-html[data-fx-keys] :is(.canopy-header, .canopy-modal--search) .canopy-search-form:focus-within {
+html[data-fx-keys] :is(.canopy-header, .canopy-modal--search) .canopy-search-form:has(.canopy-search-form__input:focus) {
   outline: 2px solid var(--fx-ink);
   outline-offset: 3px;
 }
@@ -786,6 +787,26 @@ html[data-fx-keys] :is(.canopy-header, .canopy-modal--search) .canopy-search-for
   .canopy-header__desktop-search {
     position: relative;
     top: calc(var(--fx-mast-h) / 2 - 3.04rem);
+    width: var(--fx-lang-w);
+  }
+
+  /* The search field is as long as the toggle under it, their right ends
+   * together. The width is the toggle's own: English and Italiano, 15
+   * characters of Courier Prime (0.6em each) at 1rem, with 0.9em either
+   * side of each name. Set on both, it keeps them the same length should
+   * the names be drawn in another face, the two names sharing what is
+   * left. */
+  .fx-masthead {
+    --fx-lang-w: 12.6rem;
+  }
+
+  .fx-subbar .fx-lang {
+    width: var(--fx-lang-w);
+  }
+
+  .fx-subbar .fx-lang a {
+    flex: 1 1 auto;
+    text-align: center;
   }
 
   .fx-lang {
@@ -1010,58 +1031,64 @@ html[data-fx-keys] :is(.canopy-header, .canopy-modal--search) .canopy-search-for
 }
 
 /* Canopy's icon gives way to a magnifying glass written with the same black
- * brush as the field's underline (paint_circle.py → paint-magnifier.svg). */
+ * brush as the field's underline (paint_circle.py → paint-magnifier.svg),
+ * at the field's right end. It is the field's submit button, Canopy's,
+ * whose word (Search, Cerca) screen readers still read: pressed, it takes
+ * the query, or none, to the search page in the page's language (the
+ * form's action, /search/ or /it/cerca/). northwestern.css hides that
+ * button until it has keyboard focus, and then fills it in purple; here it
+ * is always the magnifier, and keyboard focus draws the site's outline
+ * round it. */
 :is(.canopy-header, .canopy-modal--search) .canopy-search-form__label svg {
   display: none;
 }
 
-:is(.canopy-header, .canopy-modal--search) .canopy-search-form__label::after {
-  content: "";
-  order: 2;
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__submit,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__submit:focus-visible {
+  position: static;
   flex: none;
   width: 1.45rem;
   height: 1.45rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: none;
+  white-space: nowrap;
+  text-indent: 100%;
   background: url("../images/marker/paint-magnifier.svg") center / contain no-repeat;
+  color: transparent;
+  cursor: pointer;
 }
 
 :is(.canopy-header, .canopy-modal--search) .canopy-search-form__input {
   color: var(--fx-ink);
 }
 
-/* Folded, search is the same field, only shorter: the black stroke under
- * it, no box, and the brush magnifier at its right end, with "Search" where
- * the query will go. Both are set to the right, so on opening the magnifier
- * stays put and the line runs on to the left. Keyboard focus draws the
- * site's outline round it, as round the field's input. */
+/* The field is always open, as long as the language toggle under it (its
+ * width is set with the toggle's, below): Canopy's Search button, which it
+ * would open out of, growing toward the brand, and go back into when left
+ * empty, is not drawn, so the field neither moves nor grows. Canopy's
+ * header script still opens and closes it, to no effect here; ⌘K still
+ * puts the caret in it. */
 .canopy-header .canopy-header__search-toggle {
-  justify-content: space-between;
-  gap: 1ch;
-  min-width: 8.5rem;
-  padding: 0 0 0.5rem;
-  border: none;
-  border-radius: 0;
-  background: url("../images/marker/paint-black.svg") left bottom / 100% 0.5rem no-repeat;
-  color: var(--fx-ink);
-}
-
-.canopy-header .canopy-header__search-toggle svg {
   display: none;
 }
 
-.canopy-header .canopy-header__search-toggle::after {
-  content: "";
-  flex: none;
-  width: 1.45rem;
-  height: 1.45rem;
-  background: url("../images/marker/paint-magnifier.svg") center / contain no-repeat;
+.canopy-header .canopy-header__search-field {
+  display: block;
+}
+
+.canopy-header .canopy-header__desktop-search .canopy-search-form {
+  animation: none;
 }
 
 /* The phone's search dialog is drawn as the masthead's field is: the rules
  * here that name it beside the masthead give it the black brush stroke, the
  * brush magnifier and the pink brush ×, and set its results as the
- * masthead's dropdown sets them. Below, what the masthead's field has from
- * northwestern.css: no box, and the Search button hidden until it has
- * keyboard focus (then shown as the masthead's is). The results follow the
+ * masthead's dropdown sets them, and its magnifier is its Search button,
+ * as the masthead's is. Below, what the masthead's field has from
+ * northwestern.css: no box. The results follow the
  * field on the dialog's own paper, without the dropdown's sheet; their left
  * padding is room for the marks drawn across the thumbnails. Canopy means
  * them to follow it (position: static in its dialog rule), but its own
@@ -1093,31 +1120,6 @@ html[data-fx-keys] :is(.canopy-header, .canopy-modal--search) .canopy-search-for
   padding: 0 0.2rem;
   border: none;
   background: transparent;
-}
-
-.canopy-modal--search .canopy-search-form__submit {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.canopy-modal--search .canopy-search-form__submit:focus-visible {
-  position: static;
-  width: auto;
-  height: 2rem;
-  padding: 0 0.75rem;
-  overflow: visible;
-  clip-path: none;
-  background: var(--nu-purple-100);
-  color: var(--nu-white);
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 700;
 }
 
 .canopy-modal--search .canopy-search-teaser {

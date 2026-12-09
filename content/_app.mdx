@@ -830,17 +830,19 @@ export function ChiariHeader() {
     const label = siteString(site, "common.phrases.nav_label", "{content} navigation").replace("{content}", found[0].title || folder);
     return {root, label};
   };
-  // The search button's word is the verb, where a language has one (Cerca;
-  // Canopy's own, common.nouns.search, is the noun, Ricerca). It names the
-  // button, its submit and the phone's search sheet. Canopy's header is
-  // called here, not drawn as an element, so its phone menu can be mended
-  // (mendMenu) before it is drawn.
+  // The search's word is the verb, where a language has one (Cerca;
+  // Canopy's own, common.nouns.search, is the noun, Ricerca). It is the
+  // field's placeholder, where the query will go, and it names the field's
+  // submit button (the magnifier), the phone's search button and its search
+  // sheet. Canopy's header is called here, not drawn as an element, so its
+  // phone menu can be mended (mendMenu) before it is drawn.
+  const searchWord = siteString(site, "common.actions.search");
   const header = CanopyHeader({
     brandHref: home,
     title: tagline,
     navigation: main,
-    searchLabel: siteString(site, "common.actions.search"),
-    searchPlaceholder: "",
+    searchLabel: searchWord,
+    searchPlaceholder: searchWord,
     languageToggle: false,
   });
   // The language toggle: on desktop it is placed under the search field
