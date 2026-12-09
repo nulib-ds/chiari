@@ -6,7 +6,7 @@
     "playthrough": "node app/scripts/la-strada/playthrough.mts",
     "prebuild": "npm run playthrough",
     "build": "canopy build",
-    "postbuild": "node app/scripts/sitemap.mts",
+    "postbuild": "node app/scripts/sitemap.mts && node app/scripts/fingerprint-styles.mts",
     "predev": "npm run playthrough",
     "dev": "canopy dev"
   },
