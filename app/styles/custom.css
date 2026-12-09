@@ -934,6 +934,24 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   margin: 0;
 }
 
+/* The phone menu's drawn labels, each as wide as its word and all the same
+ * size. Canopy shares a row out between the link and its toggle, so the
+ * longest words (COLLABORATE, COLLABORAZIONI) were drawn at about half size
+ * to fit their half: the link takes its word's width now, and the toggle the
+ * rest of the row. Where the menu is too narrow for the longest word at full
+ * size, COLLABORAZIONI (12.4 times its cap height wide) beside its toggle
+ * (2rem with the gap), as on a 320px screen, every label is drawn smaller
+ * alike: their cap height (HAND_LABEL_SIZE, content/_app.mdx) follows the
+ * menu's width. */
+.canopy-modal__nav {
+  container-type: inline-size;
+  --fx-nav-cap: min(1.1rem, (100cqi - 2rem) / 12.4);
+}
+
+.canopy-modal__nav .canopy-modal__nav-row > a {
+  flex: 0 1 auto;
+}
+
 /* Chiari's hand is always bold, the hand's way: the drawn outlines are traced
  * again with a round stroke in the same ink, as if pressed harder (glyph
  * units: cap = 100, so it scales with the size). word.py draws the same
@@ -964,8 +982,8 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   position: absolute;
   left: 50%;
   /* Mostly below the drawn word: the mark starts three-quarters of the way
-   * down the letters (HAND_LABEL_SIZE × 1.12 is the drawn line's height) and
-   * hangs below them. */
+   * down the letters (1.1rem, HAND_LABEL_SIZE in this row, × 1.12 is the
+   * drawn line's height) and hangs below them. */
   top: calc(var(--fx-nav-top) + 0.75 * 1.1rem * 1.12);
   z-index: -1;
   width: clamp(6em, 100% - 2 * var(--fx-nav-inset) + 1em, 10.5em);

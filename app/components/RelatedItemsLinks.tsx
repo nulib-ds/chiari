@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {withBasePath} from "@nulib/canopy/base-path";
 import {defaultRoute, localeRoute, pageLocale, usePageContext} from "./pageContext";
+import {quotes} from "./workLanguage";
 
 /**
  * Keeps a work page's related items in the page's language. Canopy's
@@ -24,7 +25,7 @@ const FIELDS: Record<string, Record<string, string>> = {
   it: {Date: "Data", Language: "Lingua", Subject: "Soggetto", Genre: "Genere"},
 };
 
-/** Each work's title in this language, by slug, where its manifest gives one. */
+/** Each work's title in this language, by slug, where its manifest gives one, with the site's quotation marks. */
 function titlesIn(locale: string): Record<string, string> {
   const titles: Record<string, string> = {};
   try {
@@ -33,7 +34,7 @@ function titlesIn(locale: string): Record<string, string> {
       if (!file.endsWith(".json")) continue;
       const label = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")).label || {};
       const title = Array.isArray(label[locale]) ? label[locale][0] : "";
-      if (title) titles[file.replace(/\.json$/, "")] = String(title);
+      if (title) titles[file.replace(/\.json$/, "")] = quotes(String(title));
     }
   } catch (_) {}
   return titles;
