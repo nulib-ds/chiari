@@ -1,6 +1,4 @@
 navigation:
-  - href: /it/chi-siamo
-    label: Chi Siamo
   - href: /it/guardare
     label: Guardare
   - href: /it/giocare
@@ -9,5 +7,7 @@ navigation:
     label: Scrivere
   - href: /it/collaborazioni
     label: Collaborazioni
+  - href: /it/chi-siamo
+    label: Chi Siamo
   - href: /it/cerca
     label: Opere

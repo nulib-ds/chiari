@@ -165,8 +165,6 @@
   main :is(p, li, dd, blockquote, figcaption, td) a:not(.fx-ink-button) *,
   .canopy-footer a,
   .canopy-footer a *,
-  .fx-secondary-nav a,
-  .fx-secondary-nav a *,
   .fx-partners__name,
   .fx-partners__name * {
     font-weight: 700 !important;
@@ -661,22 +659,24 @@ main a:not([class]) :is(em, cite),
 
 /* The masthead is drawing with its own underline; Canopy 2's swoosh under
  * the brand on hover and focus would double it. Focus keeps its outline. */
-.canopy-header .canopy-logo span::after {
+.canopy-header .canopy-logo span::after,
+.canopy-modal .canopy-modal__brand .canopy-logo span::after {
   content: none;
 }
 
 /* The search field's underline is the black paint stroke alone: no ruled
  * line under it on focus (northwestern.css, Canopy 2). Reached by keyboard,
- * the field gets the site's focus outline instead, round the whole field as
- * round the folded Search button, since Canopy takes the input's own away
- * (WCAG 2.4.7). Clicked open, it has none, as a clicked button has none; the
- * caret shows where typing goes. data-fx-keys comes from KEYS_IN_USE in
- * _app.mdx, because a text field always matches :focus-visible. */
-.canopy-header .canopy-search-form:focus-within {
+ * the field gets the site's focus outline instead, round the whole field,
+ * since Canopy takes the input's own away (WCAG 2.4.7); the magnifier, its
+ * submit button, gets its own. Clicked, the field has none, as a clicked
+ * button has none; the caret shows where typing goes. data-fx-keys comes
+ * from KEYS_IN_USE in _app.mdx, because a text field always matches
+ * :focus-visible. */
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form:focus-within {
   box-shadow: none;
 }
 
-html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
+html[data-fx-keys] :is(.canopy-header, .canopy-modal--search) .canopy-search-form:has(.canopy-search-form__input:focus) {
   outline: 2px solid var(--fx-ink);
   outline-offset: 3px;
 }
@@ -687,13 +687,41 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   display: none;
 }
 
+/* The header folds below 47.5rem (760px, a tablet held upright), not at
+ * Canopy's 70rem (1120px). From there up it shows the main nav, the search
+ * field and the language toggle (.fx-subbar), and hides the search and
+ * menu buttons and their dialogs. Canopy's rules for this are in its layer,
+ * at 70rem; these, outside any layer, win. Its header script reads the
+ * width from --canopy-desktop-breakpoint, so it closes an open dialog, and
+ * takes ⌘K for the field, from the same width. */
+:root {
+  --canopy-desktop-breakpoint: 47.5rem;
+}
+
+@media (min-width: 47.5rem) {
+  .canopy-header__menu,
+  .canopy-header__search-trigger {
+    display: none;
+  }
+
+  .canopy-header__desktop-search,
+  .canopy-header__desktop-nav,
+  .canopy-nav-links.canopy-header__desktop-nav {
+    display: flex;
+  }
+
+  .canopy-modal--nav,
+  .canopy-modal--search {
+    display: none !important;
+  }
+}
+
 .canopy-header__brand {
   padding: 3.5rem 0 2.25rem;
 }
 
-/* Secondary menu (About, Works), set as the links in copy are (below). On desktop it
- * sits in the brand row just left of the 265px search field; the brand row
- * gets a fixed height so the two line up. */
+/* The brand row gets a fixed height, so the search field and the language
+ * toggle under it can be placed from its middle (below). */
 .fx-masthead {
   position: relative;
   --fx-masthead-row: 11.5rem;
@@ -711,69 +739,25 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   padding-inline: var(--fx-gutter);
 }
 
-/* Below 70rem the secondary menu and language toggle share one small row
- * under the masthead; on desktop each is placed on its own (display:
- * contents). */
+/* The language toggle: on desktop it is placed on its own (display:
+ * contents, below), under the search field. Folded, below 47.5rem, it is in
+ * the phone menu instead (ChiariHeader, _app.mdx), and this row is not
+ * shown. */
 .fx-subbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--fx-line) 2rem;
-  padding: 0.6rem var(--fx-gutter);
+  display: none;
 }
 
-.fx-secondary-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1.5rem;
+/* In the phone menu the language toggle follows the sections. */
+.canopy-modal--nav .fx-lang {
+  align-self: flex-start;
+  margin-top: 0.5rem;
 }
 
-/* Set like the links in copy: bold black type over the links' pink paint
- * stroke, and circled in pink paint marker when pointed at or focused, as
- * the home page's copy links are. The current page is circled too. Each
- * link has its own loop, two of the Watch shelf's (paint-circle-2 and -4,
- * as masks filled pink), so neither repeats the other or the language
- * toggle's beside them. */
-.fx-secondary-nav a {
-  position: relative;
-  color: var(--fx-ink);
-  text-decoration: none;
-  /* The padding holds the row where it has always been. The words stand
-   * 0.26em into the line and end 0.61em above the link's foot, so the
-   * stroke ends 0.49em above it: 0.12em under the words, as in copy, and
-   * inside the loop. */
-  padding-bottom: 0.3em;
-  background: var(--fx-link-paint) left 0 bottom 0.49em / 100% 0.34em no-repeat;
-  white-space: nowrap;
-}
-
-.fx-secondary-nav a:is(:hover, :focus-visible) {
-  color: var(--fx-ink);
-}
-
-.fx-secondary-nav a:is(:hover, :focus-visible, [aria-current="page"])::after {
-  content: "";
-  position: absolute;
-  /* Round the words and their stroke, 0.4em over and under the words, as
-   * a copy link's loop is. */
-  inset: -0.14em -0.75em 0.21em;
-  background-color: var(--fx-pink);
-  -webkit-mask: url("../images/marker/paint-circle-2.svg") center / 100% 100% no-repeat;
-  mask: url("../images/marker/paint-circle-2.svg") center / 100% 100% no-repeat;
-  pointer-events: none;
-}
-
-.fx-secondary-nav a:nth-of-type(even):is(:hover, :focus-visible, [aria-current="page"])::after {
-  -webkit-mask-image: url("../images/marker/paint-circle-4.svg");
-  mask-image: url("../images/marker/paint-circle-4.svg");
-}
-
-@media (min-width: 70rem) {
+@media (min-width: 47.5rem) {
   /* On a tall window the masthead stands lower, so the page has more air
    * above it: nothing added up to 50rem of height, then a quarter of the
-   * height past that, up to 5rem. The secondary menu and the language
-   * toggle, placed from the masthead's top, move down with it. */
+   * height past that, up to 5rem. The language toggle, placed from the
+   * masthead's top, moves down with it. */
   .fx-masthead {
     --fx-mast-top: clamp(0rem, (100svh - 50rem) / 4, 5rem);
     padding-top: var(--fx-mast-top);
@@ -791,25 +775,45 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
     display: contents;
   }
 
-  /* At the main nav row's end, below the same top inset as its labels. */
+  /* The search field and the language toggle under it, at the brand row's
+   * right end: the toggle level with the tagline, the field standing over
+   * it, as far above it as the toggle's loop needs. With H the wordmark's
+   * height (--fx-mast-h): the brand is centred in its row, so the tagline's
+   * middle is H / 2 + 0.275rem below the row's (the wordmark, its 0.55rem
+   * margin, then a 1.2rem line); the toggle, 2.1rem tall, starts 1.05rem
+   * above that; the field, 2.73rem tall, ends 0.9rem above the toggle, its
+   * middle 3.04rem above the toggle's top. The toggle sits over Canopy's
+   * header (position: relative; z-index: 1). */
+  .canopy-header__desktop-search {
+    position: relative;
+    top: calc(var(--fx-mast-h) / 2 - 3.04rem);
+    width: var(--fx-lang-w);
+  }
+
+  /* The search field is as long as the toggle under it, their right ends
+   * together. The width is the toggle's own: English and Italiano, 15
+   * characters of Courier Prime (0.6em each) at 1rem, with 0.9em either
+   * side of each name. Set on both, it keeps them the same length should
+   * the names be drawn in another face, the two names sharing what is
+   * left. */
+  .fx-masthead {
+    --fx-lang-w: 12.6rem;
+  }
+
+  .fx-subbar .fx-lang {
+    width: var(--fx-lang-w);
+  }
+
+  .fx-subbar .fx-lang a {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
   .fx-lang {
     position: absolute;
     right: var(--fx-gutter);
-    top: calc(var(--fx-mast-top) + var(--fx-masthead-row) + var(--fx-nav-top) - 0.45rem);
+    top: calc(var(--fx-mast-top) + var(--fx-masthead-row) / 2 + var(--fx-mast-h) / 2 - 0.775rem);
     z-index: 2;
-  }
-
-  .fx-secondary-nav {
-    position: absolute;
-    top: var(--fx-mast-top);
-    right: calc(var(--fx-gutter) + 265px + 2rem);
-    height: var(--fx-masthead-row);
-    align-items: center;
-    /* Canopy's header is position: relative; z-index: 1 on white. */
-    z-index: 2;
-    /* Matches the search form's stroke padding so the labels share a line. */
-    padding: 0 0 0.5rem;
-    border-bottom: none;
   }
 }
 
@@ -827,11 +831,15 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
  * their letters match and the Italian runs about a tenth wider. The header
  * keeps its height when the language changes. The mark is drawing, not type,
  * so the typewriter rule's single size doesn't bind it: its height is fixed
- * here, growing a little with the window (1.2 × the size it had when the
+ * here (on the masthead, so the language toggle is placed by it too),
+ * growing a little with the window (1.2 × the size it had when the
  * main nav was large type and set it). 1214 / 278 and 1347 / 278 are the marks'
  * viewBox sizes. */
-.canopy-header .canopy-logo {
+.fx-masthead {
   --fx-mast-h: calc(1.2 * 0.6 * (12.842 * clamp(1.35rem, 1rem + 0.9vw, 1.85rem) + 9.15rem) * 278 / 1214);
+}
+
+.canopy-header .canopy-logo {
   display: block;
   width: fit-content;
   max-width: 100%;
@@ -855,11 +863,13 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   background-image: url("../images/glyphs/l-arte-e-facile.svg");
 }
 
-.canopy-header .canopy-logo::before {
+.canopy-header .canopy-logo::before,
+.canopy-modal .canopy-modal__brand .canopy-logo::before {
   margin-bottom: 0.55rem;
 }
 
-.canopy-header .canopy-logo span {
+.canopy-header .canopy-logo span,
+.canopy-modal .canopy-modal__brand .canopy-logo span {
   display: block;
   font-family: var(--font-sans);
   text-transform: none;
@@ -868,31 +878,22 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   white-space: nowrap;
 }
 
-/* Below 70rem the brand shares its row with the search and menu buttons,
+/* Folded, the brand shares its row with the search and menu buttons,
  * about 10rem with the gutters; the Italian line fills what is left, up to
  * 3.3rem tall. */
-@media (max-width: 70rem) {
+@media (max-width: 47.49rem) {
   .canopy-header .canopy-logo {
     --fx-mast-h: min(3.3rem, (100vw - 10rem) * 278 / 1347);
   }
 }
 
-/* The same wordmark brands the modals (filters, menu). The label stays in
- * the DOM, visually hidden, so the link reads "Art is easy, Chiari". */
+/* The same wordmark brands the dialogs (menu, search, filters), over the
+ * same typed line as in the header. */
 .canopy-modal .canopy-modal__brand .canopy-logo {
   --fx-mast-h: 2.5rem;
   display: block;
   width: fit-content;
   max-width: 100%;
-}
-
-.canopy-modal .canopy-modal__brand .canopy-logo span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Upstream sets this color with !important inside @layer components; an
@@ -910,11 +911,14 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   padding-bottom: 1.25rem;
 }
 
-/* The four main sections are drawn in Chiari's hand (<Hand> in ChiariHeader,
+/* The five sections are drawn in Chiari's hand (<Hand> in ChiariHeader,
  * _app.mdx), at the language toggle's size, one tab (4ch: a 2ch inset each
- * side) apart. Each gets a random annotation in a random paint color on
- * each load (the head script in _app.mdx), drawn under the word on hover
- * and kept under the current section. */
+ * side) apart. Where the row is too short for them at that size (the
+ * Italian ones, below about 1000px), they are drawn smaller, all alike: the
+ * links shrink in proportion to their drawings' widths, and each drawing
+ * scales down to its link. Each gets a random annotation in a random paint
+ * color on each load (the head script in _app.mdx), drawn under the word on
+ * hover and kept under the current section. */
 .canopy-header .canopy-nav-links a {
   --fx-nav-inset: calc(var(--fx-tab) / 2);
   position: relative;
@@ -925,8 +929,10 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   background: none;
 }
 
+/* The row is centred under the masthead. Its first and last links have the
+ * same inset outside their words, so the words are centred too. */
 .canopy-nav-links.canopy-header__desktop-nav {
-  margin-left: calc(var(--fx-tab) / -2);
+  justify-content: center;
 }
 
 .canopy-nav-links .fx-hand {
@@ -1018,57 +1024,168 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 /* Search: the form line is a black paint-marker stroke, kin to the main
  * menu's colored ones. */
-.canopy-header .canopy-search-form {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form {
   border-bottom: none;
   padding-bottom: 0.5rem;
   background: url("../images/marker/paint-black.svg") left bottom / 100% 0.5rem no-repeat;
 }
 
 /* Canopy's icon gives way to a magnifying glass written with the same black
- * brush as the field's underline (paint_circle.py → paint-magnifier.svg). */
-.canopy-header .canopy-search-form__label svg {
+ * brush as the field's underline (paint_circle.py → paint-magnifier.svg),
+ * at the field's right end. It is the field's submit button, Canopy's,
+ * whose word (Search, Cerca) screen readers still read: pressed, it takes
+ * the query, or none, to the search page in the page's language (the
+ * form's action, /search/ or /it/cerca/). northwestern.css hides that
+ * button until it has keyboard focus, and then fills it in purple; here it
+ * is always the magnifier, and keyboard focus draws the site's outline
+ * round it. */
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__label svg {
   display: none;
 }
 
-.canopy-header .canopy-search-form__label::after {
-  content: "";
-  order: 2;
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__submit,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__submit:focus-visible {
+  position: static;
   flex: none;
   width: 1.45rem;
   height: 1.45rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: none;
+  white-space: nowrap;
+  text-indent: 100%;
   background: url("../images/marker/paint-magnifier.svg") center / contain no-repeat;
+  color: transparent;
+  cursor: pointer;
 }
 
-.canopy-header .canopy-search-form__input {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__input {
   color: var(--fx-ink);
 }
 
-/* Folded, search is the same field, only shorter: the black stroke under
- * it, no box, and the brush magnifier at its right end, with "Search" where
- * the query will go. Both are set to the right, so on opening the magnifier
- * stays put and the line runs on to the left. Keyboard focus draws the
- * site's outline round it, as round the field's input. */
+/* The field is always open, as long as the language toggle under it (its
+ * width is set with the toggle's, below): Canopy's Search button, which it
+ * would open out of, growing toward the brand, and go back into when left
+ * empty, is not drawn, so the field neither moves nor grows. Canopy's
+ * header script still opens and closes it, to no effect here; ⌘K still
+ * puts the caret in it. */
 .canopy-header .canopy-header__search-toggle {
-  justify-content: space-between;
-  gap: 1ch;
-  min-width: 8.5rem;
-  padding: 0 0 0.5rem;
+  display: none;
+}
+
+.canopy-header .canopy-header__search-field {
+  display: block;
+}
+
+.canopy-header .canopy-header__desktop-search .canopy-search-form {
+  animation: none;
+}
+
+/* The phone's search dialog is drawn as the masthead's field is: the rules
+ * here that name it beside the masthead give it the black brush stroke, the
+ * brush magnifier and the pink brush ×, and set its results as the
+ * masthead's dropdown sets them, and its magnifier is its Search button,
+ * as the masthead's is. Below, what the masthead's field has from
+ * northwestern.css: no box. The results follow the
+ * field on the dialog's own paper, without the dropdown's sheet; their left
+ * padding is room for the marks drawn across the thumbnails. Canopy means
+ * them to follow it (position: static in its dialog rule), but its own
+ * dropdown rule, outside its layer, wins and hangs them below the field,
+ * where the dialog on a tablet, a card that clips, hid them. */
+.canopy-modal--search .canopy-search-form {
+  align-items: center;
   border: none;
   border-radius: 0;
-  background: url("../images/marker/paint-black.svg") left bottom / 100% 0.5rem no-repeat;
-  color: var(--fx-ink);
+  padding-top: 0;
+  padding-inline: 0;
 }
 
-.canopy-header .canopy-header__search-toggle svg {
-  display: none;
+.canopy-modal--search .canopy-search-form__label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
 }
 
-.canopy-header .canopy-header__search-toggle::after {
-  content: "";
-  flex: none;
+.canopy-modal--search .canopy-search-form__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2rem;
+  padding: 0 0.2rem;
+  border: none;
+  background: transparent;
+}
+
+.canopy-modal--search .canopy-search-teaser {
+  position: static;
+  margin: 1.25rem 0 0 -1.618rem;
+  padding: 0 0 1rem 1.618rem;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Folded, below 47.5rem, the header's search and menu buttons, the phone
+ * menu's section toggles and the dialogs' close buttons are written with the
+ * magnifier's brush (paint_circle.py): the magnifier itself, three bars
+ * (paint-menu.svg), a chevron (paint-chevron.svg) and a cross
+ * (paint-close.svg), all at the magnifier's size. Each is painted on
+ * Canopy's own icon, whose line is hidden, so it keeps that icon's place,
+ * and the chevron still turns over when its section opens. No box shows behind them when pointed at, as none
+ * shows behind the folded search field. In forced colors (Windows' contrast
+ * themes) Canopy's lines come back, in the theme's colors. */
+.canopy-header__search-icon,
+.canopy-header__menu-icon,
+.canopy-modal__nav-toggle-icon,
+.canopy-modal__close-icon {
   width: 1.45rem;
   height: 1.45rem;
-  background: url("../images/marker/paint-magnifier.svg") center / contain no-repeat;
+  background: center / contain no-repeat;
+}
+
+.canopy-header__search-icon {
+  background-image: url("../images/marker/paint-magnifier.svg");
+}
+
+.canopy-header__menu-icon {
+  background-image: url("../images/marker/paint-menu.svg");
+}
+
+.canopy-modal__nav-toggle-icon {
+  background-image: url("../images/marker/paint-chevron.svg");
+}
+
+.canopy-modal__close-icon {
+  background-image: url("../images/marker/paint-close.svg");
+}
+
+:is(.canopy-header__search-icon, .canopy-header__menu-icon, .canopy-modal__nav-toggle-icon, .canopy-modal__close-icon) path {
+  visibility: hidden;
+}
+
+.canopy-header .canopy-header__icon-button:hover,
+.canopy-modal .canopy-modal__close:hover {
+  background: none;
+}
+
+@media (forced-colors: active) {
+  .canopy-header__search-icon,
+  .canopy-header__menu-icon,
+  .canopy-modal__nav-toggle-icon,
+  .canopy-modal__close-icon {
+    background-image: none;
+  }
+
+  :is(.canopy-header__search-icon, .canopy-header__menu-icon, .canopy-modal__nav-toggle-icon, .canopy-modal__close-icon) path {
+    visibility: visible;
+  }
 }
 
 /* The browser's clear button (Chromium and Safari; Firefox draws none)
@@ -1116,17 +1233,17 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.14)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.06));
 }
 
-.canopy-header .canopy-search-teaser__list {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__list {
   gap: 0.6rem;
   padding: 0;
 }
 
-.canopy-header .canopy-search-teaser__label {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__label {
   padding: 0;
   margin-top: 1.75rem;
 }
 
-.canopy-header .canopy-search-teaser__label:first-child {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__label:first-child {
   margin-top: 0;
 }
 
@@ -1138,12 +1255,12 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
  * 1.1rem gap before the text. The panel's left padding is wider to make
  * room: the mark starts there and its box runs just into the text, so the
  * paint barely reaches it. */
-.canopy-header .canopy-search-teaser__item {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item {
   position: relative;
   overflow: visible;
 }
 
-.canopy-header .canopy-search-teaser__item::after {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item::after {
   content: "";
   position: absolute;
   top: calc(0.6rem + 32px);
@@ -1161,13 +1278,22 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   visibility: hidden;
 }
 
-.canopy-header .canopy-search-teaser__item:hover,
-.canopy-header .canopy-search-teaser__item:focus-visible {
+/* In the phone's search dialog the results reach the panel's edge, nearer
+ * the thumbnails than the dropdown's sheet is, so each mark is drawn a
+ * little shorter: from just inside that edge to where the dropdown's mark
+ * ends, the edge cutting none of it. */
+.canopy-modal--search .canopy-search-teaser__item::after {
+  left: -0.6rem;
+  width: calc((64px + 2.5rem) * 1.3 - 1.05rem);
+}
+
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:hover,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:focus-visible {
   background: none;
 }
 
-.canopy-header .canopy-search-teaser__item:hover::after,
-.canopy-header .canopy-search-teaser__item:focus-visible::after {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:hover::after,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:focus-visible::after {
   visibility: visible;
 }
 
@@ -1332,7 +1458,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 /* Keyboard focus also gets a plain outline, since some paint colors are
  * too light to signal focus on their own. */
-.canopy-header .canopy-search-teaser__item:focus-visible {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:focus-visible {
   outline: 2px solid var(--fx-ink);
   outline-offset: 2px;
 }
@@ -1347,7 +1473,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 
 /* The hovered or focused result's title is underlined in that paint, like
  * <Mark>: shown at once, no fade, repeated on each wrapped line. */
-.canopy-header .canopy-search-teaser__title,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__title,
 .canopy-search-results .canopy-card figcaption > span:first-child,
 .canopy-search-results .canopy-article-card h3 {
   align-self: flex-start;
@@ -1358,24 +1484,24 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   box-decoration-break: clone;
 }
 
-.canopy-header .canopy-search-teaser__item:is(:hover, :focus-visible) .canopy-search-teaser__title,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:is(:hover, :focus-visible) .canopy-search-teaser__title,
 .canopy-search-results .canopy-card:is(:hover, :focus-visible) figcaption > span:first-child,
 .canopy-search-results .canopy-article-card:is(:hover, :focus-visible) h3 {
   background-image: var(--fx-ann-paint);
 }
 
-.canopy-header .canopy-search-teaser__item,
-.canopy-header .canopy-search-teaser__item * {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item * {
   border-radius: var(--fx-radius);
 }
 
-.canopy-header .canopy-search-teaser__item {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item {
   gap: 1.1rem;
   padding: 0.6rem 0.75rem;
   margin-inline: -0.75rem;
 }
 
-.canopy-header .canopy-search-teaser__thumb {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__thumb {
   flex-basis: 64px;
   height: 64px;
   /* Shows when a work has no image, or its image fails to load. */
@@ -1385,36 +1511,36 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 /* On hover the thumbnail turns gray and fades back toward the paper,
  * like a light media scrim, so the paint mark drawn across it reads as paint on a page. A
  * short ease-out on the thumbnail only; the mark itself appears at once. */
-.canopy-header .canopy-search-teaser__thumb,
-.canopy-header .canopy-search-teaser__item:not(:has(.canopy-search-teaser__thumb))::before {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__thumb,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:not(:has(.canopy-search-teaser__thumb))::before {
   transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.canopy-header .canopy-search-teaser__thumb-img {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__thumb-img {
   transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1), filter 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.canopy-header .canopy-search-teaser__item:is(:hover, :focus-visible) .canopy-search-teaser__thumb,
-.canopy-header .canopy-search-teaser__item:not(:has(.canopy-search-teaser__thumb)):is(:hover, :focus-visible)::before {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:is(:hover, :focus-visible) .canopy-search-teaser__thumb,
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:not(:has(.canopy-search-teaser__thumb)):is(:hover, :focus-visible)::before {
   background-color: rgb(0 0 0 / 0.025);
 }
 
-.canopy-header .canopy-search-teaser__item:is(:hover, :focus-visible) .canopy-search-teaser__thumb-img {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:is(:hover, :focus-visible) .canopy-search-teaser__thumb-img {
   opacity: 0.4;
   filter: grayscale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .canopy-header .canopy-search-teaser__thumb,
-  .canopy-header .canopy-search-teaser__thumb-img,
-  .canopy-header .canopy-search-teaser__item::before {
+  :is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__thumb,
+  :is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__thumb-img,
+  :is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item::before {
     transition: none;
   }
 }
 
 /* Every result gets a square, even pages and works with no thumbnail, so
  * the rows line up. Same tint as image-less works on the search page. */
-.canopy-header .canopy-search-teaser__item:not(:has(.canopy-search-teaser__thumb))::before {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__item:not(:has(.canopy-search-teaser__thumb))::before {
   border-radius: var(--fx-radius);
   content: "";
   flex: 0 0 64px;
@@ -1422,14 +1548,14 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   background: rgb(0 0 0 / 0.05);
 }
 
-.canopy-header .canopy-search-teaser__text {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__text {
   gap: 0.3rem;
 }
 
-.canopy-header .canopy-search-teaser__title {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__title {
 }
 
-.canopy-header .canopy-search-teaser__meta {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-teaser__meta {
 }
 
 .canopy-search-teaser__label[data-fx-label="works"],
@@ -1447,7 +1573,7 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
 .canopy-search-teaser__label[data-fx-label="opere"] { background-image: url("../images/glyphs/label-opere.svg"); }
 .canopy-search-teaser__label[data-fx-label="pagine"] { background-image: url("../images/glyphs/label-pagine.svg"); }
 
-.canopy-header .canopy-search-form__input::-webkit-search-cancel-button {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
   width: 0.95rem;
@@ -1457,14 +1583,14 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   cursor: pointer;
 }
 
-.canopy-header .canopy-search-form__input::placeholder {
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form__input::placeholder {
   color: var(--fx-ink);
 }
 
 /* While search is in use, the header comes forward so its results panel
- * opens above the secondary menu and language toggle (z-index 2). The rest
- * of the time it stays at z-index 1, so its transparent box never covers
- * those links (Canopy 2 raises it to 20). */
+ * opens above the language toggle (z-index 2). The rest of the time it
+ * stays at z-index 1, so its transparent box never covers the toggle's
+ * links (Canopy 2 raises it to 20). */
 .fx-masthead .canopy-header {
   z-index: 1;
 }
@@ -1474,8 +1600,14 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
   z-index: 3;
 }
 
-/* The header search sits straight on the paper, without a frosted backdrop. */
-.canopy-header .canopy-search-form-shell {
+/* The results open over the toggle, under the field, so while they show
+ * the toggle is hidden: its loop would peek out above them. */
+.fx-masthead:has(.canopy-header [data-canopy-search-form-panel]:not([hidden])) .fx-subbar .fx-lang {
+  visibility: hidden;
+}
+
+/* The search field sits straight on the paper, without a frosted backdrop. */
+:is(.canopy-header, .canopy-modal--search) .canopy-search-form-shell {
   background-color: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -1486,8 +1618,8 @@ html[data-fx-keys] .canopy-header .canopy-search-form:focus-within {
  * one filled in ink with its name in the paper's white, and circled in pink
  * paint marker as it was when the two were drawn in Chiari's hand. Pointed
  * at, the other's name is underlined, as an ink button's is. On desktop it
- * sits at the right end of the main nav row, level with its labels; below
- * 70rem it shares the small row with About / Works. */
+ * sits under the search field, level with the tagline; folded, below
+ * 47.5rem, it is in the phone menu, under the sections. */
 .fx-lang {
   display: inline-flex;
   flex: none;

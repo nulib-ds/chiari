@@ -16,10 +16,12 @@ import {References} from "@nulib/canopy/ui/server";
     <div>
       <References />
       <WorkMetadata manifest={props.manifest} />
+      {/* The IIIF Manifest's address, left out for now: few visitors
+          know what one is.
       <Id
         id={props.manifest.id}
         title={<LocaleString id="common.misc.iiif_manifest">IIIF Manifest</LocaleString>}
-      />
+      /> */}
     </div>
   </div>
 </Container>

@@ -26,6 +26,9 @@ clear button), and paint-frame.svg with paint-frame-mask.svg (a sketched box
 for panels and the matching fill that masks a panel to it, both used as
 9-slice images; and paint-frame-pink.svg, the same box in pink, round the La
 Strada seek bar's block that is pointed at) with the same brush.
+And, for the folded header and its menu, paint-menu.svg (three bars, the
+menu button), paint-chevron.svg (a menu section's toggle) and
+paint-close.svg (a black cross, the dialogs' close button).
 """
 import math, os, random
 
@@ -283,11 +286,12 @@ def magnifier(seed=5, width=6.0, color="#000"):
             f'<path fill="{color}" d="{" ".join(lp + hp)}"/>{"".join(lf + hf)}</svg>\n')
 
 
-def close(seed=13, width=6.0, color="#E5199A"):
+def close(seed=13, width=6.0, color="#E5199A", strokes=None):
     """A clear (×) mark written in two crossing strokes on a 48 × 48 square,
-    each slightly bowed and running dry at the end."""
+    each slightly bowed and running dry at the end. strokes gives each
+    stroke's start, end and bow, for a cross in another hand."""
     rng = random.Random(seed)
-    strokes = [((10, 11), (38, 37), 1.6), ((37, 10), (11, 38), -1.4)]
+    strokes = strokes or [((10, 11), (38, 37), 1.6), ((37, 10), (11, 38), -1.4)]
     paths, fibres = [], []
     for (x0, y0), (x1, y1), bow in strokes:
         steps = 44
@@ -301,6 +305,57 @@ def close(seed=13, width=6.0, color="#E5199A"):
         p, f = brush(rng, centre, widths, width, color, jag=0.3, dry=0.84)
         paths += p
         fibres += f
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+            f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
+
+
+def bars(seed=7, width=5.4, color="#000"):
+    """Three bars (the menu button) written in three quick strokes on a 48 ×
+    48 square, each pulled left to right, a little uneven in length, lean and
+    bow, and running dry at its end."""
+    rng = random.Random(seed)
+    paths, fibres = [], []
+    for y in (12.5, 24.0, 35.5):
+        x0, x1 = 7 + rng.uniform(-1.2, 1.2), 41 + rng.uniform(-1.6, 1.6)
+        y0, y1 = y + rng.uniform(-1.0, 1.0), y + rng.uniform(-1.0, 1.0)
+        bow = rng.uniform(-1.0, 1.0)
+        steps = 44
+        centre, widths = [], []
+        for i in range(steps + 1):
+            u = i / steps
+            centre.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - bow * math.sin(math.pi * u)))
+            press = min(1, u / 0.1) * (1 - max(0, (u - 0.75) / 0.25) ** 1.3)
+            widths.append(max(0.4, width * (0.65 + 0.35 * press)))
+        p, f = brush(rng, centre, widths, width, color, jag=0.3, dry=0.86)
+        paths += p
+        fibres += f
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+            f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
+
+
+def chevron(seed=19, width=5.6, color="#000"):
+    """A chevron pointing down (a menu section's toggle) written in one stroke
+    on a 48 × 48 square: down to the point and up again, the turn rounded as
+    a quick hand rounds it, a little uneven, running dry at the end."""
+    rng = random.Random(seed)
+    a, b, c = (8.5, 15.5), (24.0, 32.0), (39.5, 14.5)
+
+    def at(p, q, t):
+        return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+    # Two straight legs joined by a short curve through the point.
+    p, q = at(a, b, 0.8), at(b, c, 0.2)
+    centre = [at(a, p, i / 24) for i in range(24)]
+    centre += [at(at(p, b, i / 12), at(b, q, i / 12), i / 12) for i in range(12)]
+    centre += [at(q, c, i / 24) for i in range(25)]
+    w_w = wobble(rng, amp=0.4)
+    steps = len(centre) - 1
+    widths = []
+    for i in range(steps + 1):
+        u = i / steps
+        press = min(1, u / 0.08) * (1 - max(0, (u - 0.8) / 0.2) ** 1.3)
+        widths.append(max(0.4, width * (0.65 + 0.35 * press) + w_w(u * 6) * press))
+    paths, fibres = brush(rng, centre, widths, width, color, jag=0.3, dry=0.88)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
             f'<path fill="{color}" d="{" ".join(paths)}"/>{"".join(fibres)}</svg>\n')
 
@@ -381,6 +436,15 @@ if __name__ == "__main__":
     path = os.path.join(OUT, "paint-close-pink.svg")
     open(path, "w").write(close())
     print(os.path.normpath(path))
+
+    # The folded header's menu button, its menu's section toggles and the
+    # dialogs' close button. The cross is the clear button's in another hand,
+    # since the search dialog shows both.
+    black_close = close(seed=37, color="#000", strokes=[((11, 10), (37, 38), -1.3), ((38, 11.5), (10.5, 37), 1.5)])
+    for name, svg in (("paint-menu.svg", bars()), ("paint-chevron.svg", chevron()), ("paint-close.svg", black_close)):
+        path = os.path.join(OUT, name)
+        open(path, "w").write(svg)
+        print(os.path.normpath(path))
 
     drawn, mask = frame()
     pink, _ = frame(color=COLORS["pink-"])

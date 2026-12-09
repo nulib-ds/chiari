@@ -28,7 +28,6 @@ common:
     section_navigation: "navigazione della sezione"
     content_navigation: "navigazione della pagina"
     primary_navigation: "Navigazione principale"
-    secondary_navigation: "Navigazione secondaria"
     language: "Lingua"
     metadata: "metadati"
     gallery: "galleria"
