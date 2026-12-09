@@ -22,7 +22,6 @@ common:
     section_navigation: "section navigation"
     content_navigation: "content navigation"
     primary_navigation: "Primary navigation"
-    secondary_navigation: "Secondary"
     language: "Language"
     metadata: "metadata"
     gallery: "gallery"

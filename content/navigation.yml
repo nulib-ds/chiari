@@ -1,6 +1,4 @@
 navigation:
-  - href: /about
-    label: About
   - href: /watch
     label: Watch
   - href: /play
@@ -9,5 +7,7 @@ navigation:
     label: Write
   - href: /collaborate
     label: Collaborate
+  - href: /about
+    label: About
   - href: /search
     label: Works

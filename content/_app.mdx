@@ -615,11 +615,11 @@ export const HEADER_TAGLINE = {
   it: "Giuseppe Chiari a 100 anni",
 };
 
-export const SECONDARY_SECTIONS =
-  // Sections that sit in the quiet secondary menu beside search instead of
-  // the main nav, matched on the last path segment's English name
-  // (`/about`, `/it/chi-siamo`).
-  ["about", "search"];
+export const UNLISTED_SECTIONS =
+  // Sections in navigation.yml that the header leaves out, matched on the
+  // last path segment's English name: Works (`/search`, `/it/cerca`), where
+  // the search field leads.
+  ["search"];
 
 export function navSection(href) {
   // The English name of the section a menu link leads to (/it/giocare → play).
@@ -677,8 +677,7 @@ export function movedPagesScript() {
 export function siteString(site, key, fallback) {
   // One of the page's locale strings (content/locale.yml, or content/it/locale.yml
   // over it), which Canopy hands the page context whole, this site's own two
-  // keys among them: common.actions.search, common.nouns.secondary_navigation
-  // and common.nouns.language.
+  // keys among them: common.actions.search and common.nouns.language.
   const value = String(key)
     .split(".")
     .reduce((node, part) => (node && typeof node === "object" ? node[part] : undefined), site && site.localeMessages);
@@ -720,22 +719,25 @@ export const HAND_LABEL_SIZE =
   // too narrow for the longest at that size (--fx-nav-cap in custom.css).
   "var(--fx-nav-cap, 1.1rem)";
 
-export function menuSections(node, sectionPages) {
-  // Canopy's header (node) with each phone menu item's pages as
-  // sectionPages(the item's address) gives them: {root, label}, where root
-  // is a navigation root ({children, isExpanded}) and label names its list;
-  // null for no pages; undefined to leave the item as Canopy drew it.
-  // Canopy keys each item (li.canopy-modal__nav-item) by its link's address;
-  // the item holds a row (the link, then the toggle if it has pages) and its
-  // pages (a NavigationTree, drawn from the root it is given).
+export function mendMenu(node, mend) {
+  // Canopy's header (node) with its phone menu mended:
+  // - Each item's pages as mend.sectionPages(the item's address) gives them:
+  //   {root, label}, where root is a navigation root ({children,
+  //   isExpanded}) and label names its list; null for no pages; undefined
+  //   to leave the item as Canopy drew it. Canopy keys each item
+  //   (li.canopy-modal__nav-item) by its link's address; the item holds a
+  //   row (the link, then the toggle if it has pages) and its pages (a
+  //   NavigationTree, drawn from the root it is given).
+  // - mend.more, elements added to the menu's dialog (Canopy's CanopyModal
+  //   with the id canopy-modal-nav) after its list of sections.
   if (Array.isArray(node)) {
-    const next = node.map((child) => menuSections(child, sectionPages));
+    const next = node.map((child) => mendMenu(child, mend));
     return next.some((child, i) => child !== node[i]) ? next : node;
   }
   if (!React.isValidElement(node)) return node;
-  const {className, children} = node.props;
+  const {className, children, id} = node.props;
   if (className === "canopy-modal__nav-item") {
-    const section = sectionPages(node.key);
+    const section = mend.sectionPages(node.key);
     const [row, pages] = [].concat(children);
     const [link, toggle] = React.isValidElement(row) ? [].concat(row.props.children) : [];
     if (section === undefined || !link) return node;
@@ -756,16 +758,17 @@ export function menuSections(node, sectionPages) {
         : null,
     );
   }
-  if (children == null || typeof children !== "object") return node;
-  const next = menuSections(children, sectionPages);
+  const next = children != null && typeof children === "object" ? mendMenu(children, mend) : children;
+  if (id === "canopy-modal-nav" && mend.more) return React.cloneElement(node, undefined, ...[].concat(next), ...mend.more);
   return next === children ? node : React.cloneElement(node, undefined, ...[].concat(next));
 }
 
 export function ChiariHeader() {
-  // Canopy's header with navigation.yml split in two: Watch, Play, Write and
-  // Collaborate stay in the main nav row; About and Works move to a plain
-  // secondary menu next to search. Every link stays in navigation.yml, so
-  // Canopy still resolves locale labels, /it/ routes and the current page.
+  // Canopy's header with navigation.yml's sections in its main nav row, in
+  // the file's order: Watch, Play, Write, Collaborate and About. Works, where
+  // the search field leads, is left out (UNLISTED_SECTIONS). Every link stays
+  // in navigation.yml, so Canopy still resolves locale labels, /it/ routes
+  // and the current page.
   // The page context is shared on globalThis (see getSafePageContext in
   // @nulib/canopy/ui).
   const PageContext = globalThis[Symbol.for("__CANOPY_PAGE_CONTEXT__")];
@@ -781,8 +784,6 @@ export function ChiariHeader() {
     ...link,
     isActive: link.isActive || pageSegments.includes(navSection(link.href)),
   }));
-  const isSecondary = (link) => SECONDARY_SECTIONS.includes(navSection(link.href));
-  const secondary = links.filter(isSecondary);
   // The brand leads to the home page in the page's language (/ or /it/), and
   // its tagline is in that language.
   const locales = (site.languageToggle && site.languageToggle.locales) || [];
@@ -797,7 +798,7 @@ export function ChiariHeader() {
   // menu ("Toggle {content} navigation"), where a drawing read "[object
   // Object]": the drawing comes in an array that reads as its words.
   const {Hand} = useMDXComponents();
-  const main = links.filter((link) => !isSecondary(link)).map((link) => {
+  const main = links.filter((link) => !UNLISTED_SECTIONS.includes(navSection(link.href))).map((link) => {
     const words = link.label || link.href;
     const drawn = Hand ? <Hand key="hand" as="span" size={HAND_LABEL_SIZE} tracking={8}>{words}</Hand> : null;
     return {...link, label: drawn ? Object.assign([drawn], {toString: () => words}) : words};
@@ -833,7 +834,7 @@ export function ChiariHeader() {
   // Canopy's own, common.nouns.search, is the noun, Ricerca). It names the
   // button, its submit and the phone's search sheet. Canopy's header is
   // called here, not drawn as an element, so its phone menu can be mended
-  // (menuSections) before it is drawn.
+  // (mendMenu) before it is drawn.
   const header = CanopyHeader({
     brandHref: home,
     title: tagline,
@@ -842,24 +843,17 @@ export function ChiariHeader() {
     searchPlaceholder: "",
     languageToggle: false,
   });
+  // The language toggle: on desktop it is placed under the search field
+  // (the subbar, custom.css); folded, it is in the phone menu, after the
+  // sections.
+  const languageToggle = <LanguageToggle page={page} site={site} />;
   return (
     <div className="fx-masthead">
       {/* The header brand shows ART IS EASY, or L’ARTE È FACILE on Italian
           pages (an image, via CSS), over this line of text. The two together
           are the site's name, which ends each page's <title> (pageTags). */}
-      {menuSections(header, sectionPages)}
-      <div className="fx-subbar">
-        {secondary.length ? (
-          <nav className="fx-secondary-nav" aria-label={siteString(site, "common.nouns.secondary_navigation", "Secondary")}>
-            {secondary.map((link) => (
-              <a key={link.href} href={link.href} aria-current={link.isActive ? "page" : undefined}>
-                {link.label || link.href}
-              </a>
-            ))}
-          </nav>
-        ) : null}
-        <LanguageToggle page={page} site={site} />
-      </div>
+      {mendMenu(header, {sectionPages, more: [languageToggle]})}
+      <div className="fx-subbar">{languageToggle}</div>
     </div>
   );
 }
