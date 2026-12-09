@@ -261,6 +261,25 @@ export const KEYS_IN_USE =
   }, true);
 })();`;
 
+export const GA_ID = "G-SBKEDNNFYW";
+
+export const ANALYTICS_SCRIPT =
+  // Google Analytics, loaded only on the published site so that visits to
+  // localhost, previews and the old GitHub Pages address are not counted.
+  // Canopy's <GoogleAnalytics> would load it everywhere.
+  `(function () {
+  var id = ${JSON.stringify(GA_ID)};
+  if (!id || location.hostname !== "chiari.northwestern.pub") return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", id);
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.appendChild(s);
+})();`;
+
 export const ZOOM_SCRIPT =
   // The lightbox for pictures with a "view larger" button (app/components/
   // Zoom.tsx): pressing it, or clicking its picture, opens the picture whole
@@ -573,6 +592,7 @@ export function Head({page}) {
       <script dangerouslySetInnerHTML={{__html: SEARCH_LABEL_TAGS}} />
       <script dangerouslySetInnerHTML={{__html: KEYS_IN_USE}} />
       <script dangerouslySetInnerHTML={{__html: ZOOM_SCRIPT}} />
+      <script dangerouslySetInnerHTML={{__html: ANALYTICS_SCRIPT}} />
     </>
   );
 }
